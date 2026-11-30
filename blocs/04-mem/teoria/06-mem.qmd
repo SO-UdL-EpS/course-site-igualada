@@ -24,7 +24,6 @@ format:
           <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
 ---
 
-
 ## Objectius de la sessió
 
 ::: {.objectius title="En acabar la sessió, has de ser capaç de"}
@@ -49,13 +48,13 @@ format:
 ::: nonincremental
 | Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
 |-----|---|---|---|---|----|----|---|----|---|---|---|---|
-| M1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 9 | 7 |
-| M2 | | 7 | 7 | 8 | 8 | 12 | 12 | 12 | 8 | 8 | 8 | 8 |
-| M3 | | | 5 | 5 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+| M1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 7 |
+| M2 | | 7 | 7 | 8 | 8 | 12 | 12 | 12 | 12 | 12 | 9 | 9 |
+| M3 | | | 5 | 5 | 10 | 10 | 10 | 10 | 10 | 5 | 5 | 5 |
 | Fallada | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | | ✓ | ✓ | ✓ | ✓ |
 :::
 
-**10 fallades.**
+**10 fallades.** Si diverses pàgines no es tornen a fer servir, s'expulsa la que fa més temps que és a memòria.
 :::
 
 ## FIFO i LRU
@@ -136,7 +135,6 @@ Preferim expulsar pàgines **netes** (D = 0): no cal escriure-les al disc.
 
 -   Les pàgines brutes es poden **escriure en segon pla** abans de necessitar-les com a víctimes.
 
-
 # Conjunt de treball
 
 ## Conjunt de treball i hiperpaginació
@@ -207,3 +205,4 @@ cat /proc/meminfo | head -20
 -   ***Page buffering***: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.
 -   Linux: `kswapd`, llistes actives/inactives (MGLRU), *swap*, OOM killer.
 :::
+

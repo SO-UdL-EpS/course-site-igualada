@@ -71,7 +71,6 @@ format:
 El temps d'accés deixa de ser previsible: un `load` pot trigar 1 ns o 8 ms segons si la pàgina és a memòria.
 :::
 
-
 ## Fallada de pàgina: què fa el SO
 
 1.  La MMU troba V = 0 i genera una **excepció**. El procés queda aturat a la instrucció.
@@ -81,8 +80,6 @@ El temps d'accés deixa de ser previsible: un `load` pot trigar 1 ns o 8 ms sego
 3.  Busca un **marc lliure**. Si no n'hi ha, en tria una **víctima** i, si té D = 1, l'escriu al disc.
 4.  Porta la pàgina (del fitxer, de l'àrea d'intercanvi, o la posa a zeros). Mentrestant, **executa un altre procés**.
 5.  Actualitza l'entrada (marc, V = 1) i **torna a executar la instrucció** que ha fallat.
-
-
 
 ## Tipus de fallades
 
@@ -94,7 +91,6 @@ El temps d'accés deixa de ser previsible: un `load` pot trigar 1 ns o 8 ms sego
 | **Copy-on-write** | Escriptura a una pàgina compartida marcada només lectura: se'n fa una còpia | ≈ µs (menor) |
 | **Il·legal** | Fora de regió o sense permís | Senyal `SIGSEGV` |
 :::
-
 
 ## *Copy-on-write*: demostració
 
@@ -144,8 +140,6 @@ on $p$ és la probabilitat de **fallada de pàgina**.
 4.  Si l'enunciat no dona el temps d'actualitzar la taula, compta'l com un accés a memòria ($T_a$).
 :::
 
-
-
 ## Exercici: paginació sense TLB
 
 Disc de l'exemple anterior ($T$ = 16 ms), $T_a$ = 4 µs, $p$ = 0,25, paginació amb la taula a memòria.
@@ -167,7 +161,6 @@ $$p \cdot 8\,\text{ms} \le 10\,\text{ns} → p \le 1{,}25 \cdot 10^{-6}$$
 2. Amb un SSD (100 µs): una cada 10 000.
 :::
 
-
 # Assignació de marcs
 
 ## Quants marcs per procés?
@@ -182,9 +175,8 @@ Instrucció 2 (pot quedar partida entre dues pàgines) + OP1 2 (punter + dada) +
 -   **Proporcional** a la mida $s_i$: $a_i = \left\lfloor \dfrac{s_i}{\sum_j s_j} \cdot m \right\rfloor$.
 
 ::: {.exemple .fragment title="8 marcs; P1 6 pàgines, P2 3, P3 2"}
-Igualitària: 2, 2, 2 (sobren 2). Proporcional: $\lfloor 4{,}36 \rfloor$, $\lfloor 2{,}18 \rfloor$, $\lfloor 1{,}09 \rfloor$ = 4, 2, 1 (sobra 1).
+Igualitària: 2, 2, 2 (sobren 2). Proporcional: $\lfloor 4{,}36 \rfloor$, $\lfloor 2{,}18 \rfloor$, $\lfloor 1{,}45 \rfloor$ = 4, 2, 1 (sobra 1).
 :::
-
 
 ## Reemplaçament local o global
 

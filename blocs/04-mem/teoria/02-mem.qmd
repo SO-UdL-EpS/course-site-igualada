@@ -42,12 +42,10 @@ format:
 
 ## Què passa sense protecció?
 
-
 ::::: columns
 ::: {.column width="40%"}
 
 [![Super Mario Land 2 - Memory Exploration](https://img.youtube.com/vi/FPzuYWbnln4/maxresdefault.jpg)](https://www.youtube.com/watch?v=FPzuYWbnln4)
-
 
 :::
 ::: {.column width="60%"}
@@ -123,8 +121,8 @@ Amb particions variables, el SO té una llista de forats lliures.
 
 -   Per a particions fixes: ***best-available-fit*** (la partició lliure més ajustada) i ***best-fit-only*** (la més ajustada de totes; si està ocupada, espera).
 
-::: {.exercici .fragment title="Forats lliures: 10, 4, 20, 18, 7, 9, 12, 15 MB (en aquest ordre)"}
-On van tres processos de 12, 10 i 9 MB amb *first fit*? I amb *best fit*?
+::: {.exercici .fragment title="Forats lliures: 100, 500, 200, 300 i 600 KB (en aquest ordre)"}
+On van processos de 210, 420, 110 i 430 KB amb *first fit*, *best fit* i *worst fit*?
 :::
 
 ## Compactació i *swapping*
@@ -173,14 +171,13 @@ La segmentació és base i límit **per a cada segment**. Cada segment ha de ser
 :::
 ::: {.column width="60%"}
 
-1.  Segment 3 < nombre de segments (4) ✓.
+1.  Segment 3 ≤ RLTS = 3 (índex del darrer segment) ✓.
 2.  Desplaçament 250H < límit 1000H ✓.
 3.  Física = 1500H + 250H = **1750H**.
 
 :::
 :::
 :::
-
 
 ## Protecció i compartició per segments
 
@@ -216,3 +213,4 @@ Dividir la memòria en trossos **tots de la mateixa mida**: qualsevol tros lliur
 -   *First fit*, *best fit*, *worst fit*; compactació i *swapping* com a pedaços.
 -   **Segmentació**: base i límit per a cada segment; protecció i compartició naturals; però continua la fragmentació externa.
 :::
+

@@ -38,8 +38,6 @@ format:
 -   Base i límit, segmentació i fragmentació externa.
 :::
 
-
-
 # Paginació
 
 ## La idea
@@ -58,7 +56,6 @@ format:
 :::
 
 -   El desplaçament **no es tradueix**: només el número de pàgina.
-
 
 ## Traducció pas a pas
 
@@ -92,10 +89,9 @@ format:
 En aquest curs, **D** (o M) vol dir **modificada**. No la confongueu amb *present a memòria*, que és el bit **V** (P a x86).
 :::
 
-
 ## Exemple: Problema 1
 
-Espai lògic de **2 MB**, memòria principal de **128 KB**, pàgines de **4 KB**.
+Espai lògic de **2 MB**, memòria principal de **128 KB**, pàgines de **4 KB**. Entrades de la taula que farem servir: TP[0] = 09H, TP[3] = 0FH, TP[5] = 0CH amb V = 0, TP[21] = 0AH, TP[23] = 0DH.
 
 ::::: columns
 ::: {.column width="40%"}
@@ -120,7 +116,6 @@ Espai lògic de **2 MB**, memòria principal de **128 KB**, pàgines de **4 KB**
 
 :::
 :::
-
 
 ## Què hem guanyat i què hem perdut
 
@@ -181,7 +176,6 @@ Adreça virtual de **48 bits**: **9 | 9 | 9 | 9 | 12**.
 -   **Pàgines grans**: una entrada de la PD pot apuntar directament a una pàgina de **2 MB**, i una de la PDPT, a una de **1 GB**.
 -   Amb **LA57** (processadors recents): **5 nivells** i 57 bits.
 
-
 ## Compartició amb pàgines
 
 -   Dues taules de pàgines poden apuntar al **mateix marc**.
@@ -198,7 +192,6 @@ Adreça virtual de **48 bits**: **9 | 9 | 9 | 9 | 12**.
 ::: {.concepte .fragment title="Linux avui"}
 x86-64 i ARM64 fan servir **només paginació multinivell**. Les **regions** de Linux recuperen la idea dels segments, però al programari: cada regió té permisos, però no hi ha cap taula de segments al maquinari.
 :::
-
 
 # Problema de síntesi
 
@@ -264,7 +257,6 @@ Les **50 primeres cel·les** estan ocupades, i de la resta, les **parelles** tam
 -   Només $P_A$ (512 B) hi cabria. Hi ha memòria lliure de sobres, però **fragmentada externament**: caldria compactar.
 :::
 ::::
-
 
 ## Segmentació paginada: esquema
 

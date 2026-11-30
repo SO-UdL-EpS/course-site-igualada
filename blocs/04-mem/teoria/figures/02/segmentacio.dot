@@ -3,8 +3,8 @@ digraph segmentacio {
   node [fontname="Helvetica", fontsize=13, shape=box, style=filled, fillcolor="#ffffff"];
   cpu  [label="CPU", shape=circle, fillcolor="#add8e6"];
   la   [label="{segment s = 3 | desplaçament d = 250H}", shape=record, fillcolor="#ffffe0"];
-  rlts [label="RLTS\n(nombre de segments)"]; rbts [label="RBTS"];
-  cmp1 [label="s < RLTS?", shape=diamond];
+  rlts [label="RLTS\n(darrer segment)"]; rbts [label="RBTS"];
+  cmp1 [label="s ≤ RLTS?", shape=diamond];
   mul  [label="× mida\nd'entrada", shape=circle];
   add  [label="+", shape=circle];
   ts   [label="Taula de segments|0: límit 200H, base 0000H|1: límit 500H, base 1000H|2: límit 100H, base 2000H|<e> 3: límit 1000H, base 1500H", shape=record, fillcolor="#fdf2e9"];

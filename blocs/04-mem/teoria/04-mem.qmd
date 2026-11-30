@@ -51,9 +51,8 @@ Memòria cau petita, dins de la MMU, que guarda traduccions recents **pàgina �
 :::
 
 -   Típicament de 64 a uns quants milers d'entrades, en un o dos nivells.
--   Les entrades petites (L1) són **totalment associatives**: es comparen totes alhora.
+-   La TLB L1 és petita i **molt associativa** (totalment associativa a moltes implementacions ARM; de 4 a 6 vies als x86 recents).
 -   Funciona per la **localitat**: un bucle fa milions d'accessos a unes poques pàgines.
-
 
 ## Encert i fallada de TLB
 
@@ -84,7 +83,6 @@ $$\text{TEA} = p \cdot (t_{TLB} + t_{MP}) + (1 - p) \cdot (t_{TLB} + n \cdot t_{
 - Només un 5 % més lent que sense traducció.
 - Amb $p$ = 0,90: 141 ns.
 :::
-
 
 ## Canvis de context i abast de la TLB
 
@@ -125,7 +123,6 @@ $ cat /proc/self/maps
 -   Cada línia és una **regió** (VMA): rang d'adreces, permisos, fitxer d'origen.
 -   `p` = privada (*copy-on-write*), `s` = compartida.
 
-
 ## Regions i taula de pàgines
 
 -   El nucli guarda, per a cada procés, la **llista de regions** (què és legal) i la **taula de pàgines** (què és a memòria ara).
@@ -138,18 +135,11 @@ $ cat /proc/self/maps
 -   `execve()`: crea les regions del programa i de l'intèrpret dinàmic.
 :::
 
-
 ## ASLR
 
 -   ***Address Space Layout Randomization***: el nucli col·loca el codi, el heap, la pila, les biblioteques i el `mmap` a adreces **aleatòries** a cada execució.
 -   Objectiu: que un atacant no pugui saber on és el codi que vol fer servir en un atac.
 -   Es controla amb `/proc/sys/kernel/randomize_va_space` (2 per defecte) i es pot desactivar per a un procés: `setarch -R ./programa`.
-
-::: notes
-**Temps: 2'.** Recordeu la demo de 06a: dues execucions donen adreces diferents. Amb `setarch -R`, sempre les mateixes. Per depurar és pràctic desactivar-lo (GDB ho fa per defecte).
-
-Requisit: el programa s'ha de compilar com a codi independent de la posició (PIE, per defecte a Debian). Per això el codi surt a adreces 0x55... i no a 0x400000.
-:::
 
 ## Usuari i nucli
 
@@ -175,8 +165,6 @@ Requisit: el programa s'ha de compilar com a codi independent de la posició (PI
 :::
 
 -   Debian arm64 fa servir pàgines de **4 KB** (`getconf PAGESIZE`); macOS i Linux natiu en Apple Silicon, **16 KB**.
-
-
 
 ## Resum
 
