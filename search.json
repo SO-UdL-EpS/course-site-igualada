@@ -7784,169 +7784,169 @@
   {
     "objectID": "blocs/04-mem/teoria/01-mem.html#objectius-de-la-sessió",
     "href": "blocs/04-mem/teoria/01-mem.html#objectius-de-la-sessió",
-    "title": "Gestió de la memòria (VI)",
+    "title": "Gestió de la memòria (I)",
     "section": "Objectius de la sessió",
-    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nAplicar OPT, FIFO, LRU i Clock a una seqüència de referències.\nExplicar l’anomalia de Belady i per què LRU i OPT no la tenen.\nDefinir el conjunt de treball i explicar la hiperpaginació i com s’evita.\nDescriure el page buffering i com reclama memòria Linux.\n\n\n\nPrerequisits — Necessites recordar\n\nFallada de pàgina, bits A (R) i D (M), reemplaçament local i global.",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nSituar cada nivell de la jerarquia de memòria pel seu ordre de magnitud de latència.\nExplicar la localitat temporal i espacial i reconèixer-la en un bucle.\nDescompondre una adreça en etiqueta, índex i desplaçament per a una memòria cau.\nCalcular el temps mitjà d’accés.\nRecordar com és l’espai d’adreces d’un procés i per què cal traduir-lo.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#opt-el-límit-teòric",
-    "href": "blocs/04-mem/teoria/01-mem.html#opt-el-límit-teòric",
-    "title": "Gestió de la memòria (VI)",
-    "section": "OPT: el límit teòric",
-    "text": "OPT: el límit teòric\n\nExpulsa la pàgina que trigarà més a tornar-se a fer servir.\nMinimitza el nombre de fallades, però cal conèixer el futur: s’usa com a referència.\n\n\nExemple — 3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n0\n0\n0\n0\n0\n8\n8\n8\n7\n\n\nM2\n\n7\n7\n8\n8\n12\n12\n12\n12\n12\n9\n9\n\n\nM3\n\n\n5\n5\n10\n10\n10\n10\n10\n5\n5\n5\n\n\nFallada\n✓\n✓\n✓\n✓\n✓\n✓\n\n\n✓\n✓\n✓\n✓\n\n\n\n10 fallades. Si diverses pàgines no es tornen a fer servir, s’expulsa la que fa més temps que és a memòria.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#ordres-de-magnitud",
+    "href": "blocs/04-mem/teoria/01-mem.html#ordres-de-magnitud",
+    "title": "Gestió de la memòria (I)",
+    "section": "Ordres de magnitud",
+    "text": "Ordres de magnitud\n\n\n\nNivell\nMida típica\nLatència aproximada\nSi 1 ns fos 1 segon\n\n\n\n\nRegistres\n&lt; 1 KB\n&lt; 1 ns\n&lt; 1 s\n\n\nCau L1\n32–64 KB\n≈ 1 ns\n1 s\n\n\nCau L2\n0,5–2 MB\n≈ 4 ns\n4 s\n\n\nCau L3\n8–64 MB\n≈ 15–40 ns\n≈ 30 s\n\n\nMemòria principal (DRAM)\n8–64 GB\n≈ 80–100 ns\n≈ 1,5 min\n\n\nSSD NVMe (lectura aleatòria 4 KB)\n0,5–4 TB\n≈ 20–100 µs\n≈ 1 dia\n\n\nDisc dur (HDD)\n1–20 TB\n≈ 5–10 ms\n≈ 3 mesos\n\n\n\n\nCada nivell és més gran, més barat i més lent que l’anterior.\nDel DRAM al disc dur hi ha un factor de ≈ 100 000.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#fifo-i-lru",
-    "href": "blocs/04-mem/teoria/01-mem.html#fifo-i-lru",
-    "title": "Gestió de la memòria (VI)",
-    "section": "FIFO i LRU",
-    "text": "FIFO i LRU\n\n\nFIFO: expulsa la que fa més temps que és a memòria.\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n8\n8\n8\n0\n0\n0\n0\n9\n9\n\n\nM2\n\n7\n7\n7\n10\n10\n10\n10\n8\n8\n8\n7\n\n\nM3\n\n\n5\n5\n5\n12\n12\n12\n12\n5\n5\n5\n\n\nF\n✓\n✓\n✓\n✓\n✓\n✓\n✓\n\n✓\n✓\n✓\n✓\n\n\n\n11 fallades.\n\nLRU: expulsa la que fa més temps que no es fa servir.\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n8\n8\n8\n0\n0\n0\n5\n5\n5\n\n\nM2\n\n7\n7\n7\n10\n10\n10\n10\n10\n10\n9\n9\n\n\nM3\n\n\n5\n5\n5\n12\n12\n12\n8\n8\n8\n7\n\n\nF\n✓\n✓\n✓\n✓\n✓\n✓\n✓\n\n✓\n✓\n✓\n✓\n\n\n\n11 fallades.\n\n\nAquesta seqüència té poca localitat: LRU no hi guanya res. Amb localitat, LRU s’acosta a OPT.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#localitat",
+    "href": "blocs/04-mem/teoria/01-mem.html#localitat",
+    "title": "Gestió de la memòria (I)",
+    "section": "Localitat",
+    "text": "Localitat\n\nLocalitat temporal: una adreça que s’ha fet servir es tornarà a fer servir aviat (variables d’un bucle, el codi del bucle).\nLocalitat espacial: si s’ha fet servir una adreça, aviat es faran servir les veïnes (recórrer un vector, executar instruccions seguides).\n\n\nLaboratori (Lab) — Recórrer una matriu de 4096 × 4096 enters (64 MB)\nfor (i = 0; i &lt; N; i++) for (j = 0; j &lt; N; j++) sum += A[i][j];   // per files\nfor (j = 0; j &lt; N; j++) for (i = 0; i &lt; N; i++) sum += A[i][j];   // per columnes\nper files: 0.043 s | per columnes: 0.204 s\n\n\nMateixes operacions, mateixes dades: ≈ 5 vegades més lent per columnes. Només ha canviat l’ordre dels accessos.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#anomalia-de-belady",
-    "href": "blocs/04-mem/teoria/01-mem.html#anomalia-de-belady",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Anomalia de Belady",
-    "text": "Anomalia de Belady\n1 2 3 4 1 2 5 1 2 3 4 5 amb FIFO: 9 fallades amb 3 marcs i 10 amb 4.\n\nMés memòria, més fallades. També passa amb Clock (9 i 10 amb la mateixa seqüència).\nNo passa amb LRU ni OPT: són algorismes de pila.\n\n\nDefinició — Algorisme de pila\nEl conjunt de pàgines a memòria amb \\(n\\) marcs és sempre un subconjunt del que hi hauria amb \\(n+1\\) marcs. Per tant, més marcs mai no poden donar més fallades.\n\n\nLRU: amb \\(n\\) marcs hi ha les \\(n\\) pàgines usades més recentment, que també són dins de les \\(n+1\\) més recents.\nFIFO: amb 4 marcs pot haver expulsat una pàgina que amb 3 marcs encara hi seria.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#com-funciona-una-memòria-cau",
+    "href": "blocs/04-mem/teoria/01-mem.html#com-funciona-una-memòria-cau",
+    "title": "Gestió de la memòria (I)",
+    "section": "Com funciona una memòria cau",
+    "text": "Com funciona una memòria cau\n\nLa cau guarda línies (blocs) de mida fixa, típicament 64 bytes.\nEncert (hit): la dada hi és. Fallada (miss): cal portar la línia sencera del nivell inferior.\nUna adreça física es divideix en tres camps:\n\n\n\n\n\netiqueta\níndex\ndesplaçament\n\n\n\n\nidentifica la línia\ntria el conjunt\nbyte dins de la línia\n\n\n\n\n\nConcepte — Temps mitjà d'accés (AMAT)\n\\[\\text{AMAT} = t_{encert} + \\text{taxa de fallades} \\cdot \\text{penalització de fallada}\\]",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#aproximar-lru-el-bit-de-referència",
-    "href": "blocs/04-mem/teoria/01-mem.html#aproximar-lru-el-bit-de-referència",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Aproximar LRU: el bit de referència",
-    "text": "Aproximar LRU: el bit de referència\n\nEl maquinari posa A = 1 (referenciada) en cada accés a una pàgina. El SO la pot posar a 0.\nClock (segona oportunitat): els marcs en cercle i una agulla.\n\nSi A = 0: víctima.\nSi A = 1: es posa A = 0 i l’agulla avança (segona oportunitat).\n\n\n\nExemple — 3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar\n11 fallades (en aquesta seqüència, igual que FIFO).\n\n\nSi totes tenen A = 1, l’agulla fa una volta sencera i Clock es comporta com FIFO.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#associativitat",
+    "href": "blocs/04-mem/teoria/01-mem.html#associativitat",
+    "title": "Gestió de la memòria (I)",
+    "section": "Associativitat",
+    "text": "Associativitat\n\n\n\n\n\n\n\n\nOrganització\nOn pot anar una línia\nComparacions per accés\n\n\n\n\nCorrespondència directa\nEn un sol lloc\n1\n\n\nAssociativa per conjunts (\\(k\\) vies)\nEn qualsevol de les \\(k\\) vies d’un conjunt\n\\(k\\) (en paral·lel)\n\n\nTotalment associativa\nEn qualsevol lloc\nTotes (en paral·lel)\n\n\n\n\nMés associativitat → menys fallades per conflicte, però maquinari més car i més lent.\nSi el conjunt és ple, cal triar una víctima: política de reemplaçament (LRU, aleatòria…).\n\n\nConcepte\nLa memòria principal fent de cau del disc és totalment associativa: qualsevol pàgina pot anar a qualsevol marc. Per això el reemplaçament hi és tan important.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#clock-amb-bits-a-i-d",
-    "href": "blocs/04-mem/teoria/01-mem.html#clock-amb-bits-a-i-d",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Clock amb bits A i D",
-    "text": "Clock amb bits A i D\nPreferim expulsar pàgines netes (D = 0): no cal escriure-les al disc.\n\n\n\nClasse\nA\nD\nSignificat\nPreferència\n\n\n\n\n0\n0\n0\nNi usada ni modificada\nMillor víctima\n\n\n1\n0\n1\nNo usada recentment, però bruta\nCal escriure-la abans\n\n\n2\n1\n0\nUsada, neta\n\n\n\n3\n1\n1\nUsada i bruta\nPitjor víctima\n\n\n\n\nLes pàgines brutes es poden escriure en segon pla abans de necessitar-les com a víctimes.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#exemple-la-l1-dun-x86-64",
+    "href": "blocs/04-mem/teoria/01-mem.html#exemple-la-l1-dun-x86-64",
+    "title": "Gestió de la memòria (I)",
+    "section": "Exemple: la L1 d’un x86-64",
+    "text": "Exemple: la L1 d’un x86-64\nL1 de dades de 32 KB, 8 vies, línies de 64 B.\n\nExercici — Quants bits té cada camp?\n\n\nSolució\n\nLínies: \\(32\\,\\text{KB} / 64\\,\\text{B} = 512\\). Conjunts: \\(512 / 8 = 64\\).\nDesplaçament: \\(\\log_2 64 =\\) 6 bits. Índex: \\(\\log_2 64 =\\) 6 bits. Etiqueta: la resta.\nÍndex + desplaçament = 12 bits = la mida d’una pàgina de 4 KB.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#conjunt-de-treball-i-hiperpaginació",
-    "href": "blocs/04-mem/teoria/01-mem.html#conjunt-de-treball-i-hiperpaginació",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Conjunt de treball i hiperpaginació",
-    "text": "Conjunt de treball i hiperpaginació\n\nDefinició — Conjunt de treball (Denning, 1968)\n\\(W(t, \\Delta)\\) = el conjunt de pàgines referenciades en les darreres \\(\\Delta\\) referències (o el darrer interval de temps \\(\\Delta\\)).\n\n\nSi cada procés té a memòria el seu conjunt de treball, té poques fallades.\nSi \\(\\sum_i |W_i| &gt;\\) marcs disponibles: els processos s’expulsen pàgines útils l’un a l’altre → fallades constants → hiperpaginació (thrashing).\nSímptoma: el disc treballa al 100 % i la CPU no fa res útil.\n\n\nError Comú\nUn planificador antic veia la CPU ociosa i admetia més processos. Amb hiperpaginació, això ho empitjora.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#escriptures",
+    "href": "blocs/04-mem/teoria/01-mem.html#escriptures",
+    "title": "Gestió de la memòria (I)",
+    "section": "Escriptures",
+    "text": "Escriptures\n\nEscriptura directa (write-through): s’escriu a la cau i al nivell inferior alhora.\nEscriptura diferida (write-back): s’escriu només a la cau i es marca la línia com a bruta (dirty). Es copia avall quan se n’expulsa.\n\n\nConcepte\nLa memòria virtual fa escriptura diferida: una pàgina modificada només s’escriu al disc quan se n’expulsa. Per això les pàgines tenen un bit D (dirty), i expulsar-ne una de bruta costa el doble.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#com-sevita",
-    "href": "blocs/04-mem/teoria/01-mem.html#com-sevita",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Com s’evita",
-    "text": "Com s’evita\n\nControl de càrrega: si \\(\\sum |W_i|\\) no hi cap, suspendre processos sencers (treure’ls de memòria) fins que hi càpiga.\nFreqüència de fallades (PFF): mesurar les fallades per segon de cada procés.\n\nMassa fallades → donar-li més marcs.\nMolt poques → treure-li’n.\nNo hi ha marcs per donar → suspendre algun procés.\n\nWSClock: Clock que, a més d’A, mira quant fa que no s’usa la pàgina.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#repàs-el-mapa-de-memòria",
+    "href": "blocs/04-mem/teoria/01-mem.html#repàs-el-mapa-de-memòria",
+    "title": "Gestió de la memòria (I)",
+    "section": "Repàs: el mapa de memòria",
+    "text": "Repàs: el mapa de memòria\n\n\nint global;                          // dades (bss)\nint main(int argc, char **argv) {\n    int local;                       // pila\n    int *din = malloc(4);            // heap\n    printf(\"main   %p\\n\", (void *) main);\n    printf(\"global %p\\n\", (void *) &global);\n    printf(\"heap   %p\\n\", (void *) din);\n    printf(\"local  %p\\n\", (void *) &local);\n}\n\n\nCodi: lectura i execució.\nDades i bss: variables globals.\nHeap: creix cap amunt amb malloc.\nPila: creix cap avall amb les crides.\nEntremig: biblioteques i regions de mmap.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#wsclock",
-    "href": "blocs/04-mem/teoria/01-mem.html#wsclock",
-    "title": "Gestió de la memòria (VI)",
-    "section": "WSClock",
-    "text": "WSClock\nCada pàgina guarda el temps de l’últim ús (actualitzat quan l’agulla la troba amb A = 1). Amb un llindar \\(\\tau\\):\n\nA = 1 → posar A = 0, actualitzar el temps de l’últim ús, avançar.\nA = 0 i edat &gt; τ (fora del conjunt de treball):\n\nD = 0 → víctima;\nD = 1 → programar l’escriptura al disc i avançar (serà neta més endavant).\n\nA = 0 i edat ≤ τ → és al conjunt de treball: avançar.\nSi es fa una volta sencera: triar una pàgina neta qualsevol, o esperar que acabi una escriptura.",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#dos-processos-la-mateixa-adreça",
+    "href": "blocs/04-mem/teoria/01-mem.html#dos-processos-la-mateixa-adreça",
+    "title": "Gestió de la memòria (I)",
+    "section": "Dos processos, la mateixa adreça",
+    "text": "Dos processos, la mateixa adreça\n$ ./adreces & ./adreces\nglobal 0x55d4c3a1c014        global 0x5601f2e3b014\n\nSi desactivem l’ASLR, tots dos processos imprimeixen la mateixa adreça per a global. I, en canvi, cada un té la seva variable.\nLes adreces que veu un procés no són adreces de la memòria física.\n\n\nReflexió — La pregunta de la unitat\nCom pot el sistema fer que molts processos facin servir les mateixes adreces sense trepitjar-se, sense que es puguin llegir l’un a l’altre, i sense que ho hagin de saber?",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#page-buffering",
-    "href": "blocs/04-mem/teoria/01-mem.html#page-buffering",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Page buffering",
-    "text": "Page buffering\n\nEl SO manté una reserva de marcs lliures. Una fallada agafa un marc de la reserva sense esperar cap escriptura.\nQuan la reserva baixa per sota d’un llindar, el SO hi afegeix víctimes:\n\nnetes → llista lliure;\nbrutes → llista de modificades → s’escriuen al disc en segon pla → llista lliure.\n\nUna pàgina de la llista lliure encara conserva el contingut: si es torna a referenciar, es recupera sense E/S (fallada menor).",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#tres-objectius",
+    "href": "blocs/04-mem/teoria/01-mem.html#tres-objectius",
+    "title": "Gestió de la memòria (I)",
+    "section": "Tres objectius",
+    "text": "Tres objectius\n\n\n\n\n\n\n\n\nObjectiu\nQuè vol dir\nExemple\n\n\n\n\nReubicació\nEl programa funciona sigui on sigui de la memòria física\nDos ./adreces a llocs diferents\n\n\nProtecció\nUn procés no pot accedir a la memòria d’un altre ni a la del nucli\n*(int *)0 = 1 → segmentation fault\n\n\nCompartició\nDiversos processos poden compartir memòria quan es vol\nEl codi de la libc, una sola còpia per a tothom\n\n\n\n\nA més, volem fer servir bé la memòria física: poc espai perdut i poc temps de traducció.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
-    "objectID": "blocs/04-mem/teoria/01-mem.html#com-ho-fa-linux",
-    "href": "blocs/04-mem/teoria/01-mem.html#com-ho-fa-linux",
-    "title": "Gestió de la memòria (VI)",
-    "section": "Com ho fa Linux",
-    "text": "Com ho fa Linux\n\nkswapd: fil del nucli que reclama memòria en segon pla quan els marcs lliures baixen de la marca d’aigua low fins a recuperar la high (és el page buffering).\nDues llistes per tipus de pàgina: actives i inactives (aproximació a LRU amb el bit A). Des de la 6.1, opcionalment MGLRU (diverses generacions).\nLes pàgines de fitxers netes simplement s’alliberen; les anònimes brutes van a l’àrea d’intercanvi (swap, o zram comprimida en memòria).\nSi no es pot reclamar res: l’OOM killer mata el procés que considera menys important.\n\n\nfree -h                         # memòria total, usada, cau de pàgines, swap\nvmstat 1                        # si i so: pàgines llegides i escrites de swap per segon\ncat /proc/meminfo | head -20",
+    "objectID": "blocs/04-mem/teoria/01-mem.html#quan-es-tradueixen-les-adreces",
+    "href": "blocs/04-mem/teoria/01-mem.html#quan-es-tradueixen-les-adreces",
+    "title": "Gestió de la memòria (I)",
+    "section": "Quan es tradueixen les adreces?",
+    "text": "Quan es tradueixen les adreces?\n\n\n\n\n\n\n\n\nMoment\nQui ho fa\nConseqüència\n\n\n\n\nCompilació\nEl compilador genera adreces físiques\nEl programa només pot anar en un lloc fix\n\n\nCàrrega\nEl carregador corregeix les adreces en carregar-lo\nNo es pot moure un cop carregat\n\n\nExecució\nEl maquinari (MMU) tradueix cada accés\nEs pot moure, protegir i compartir\n\n\n\n\nTots els SO d’ús general fan la traducció en temps d’execució.\nCost: una traducció per cada accés a memòria. Ha de ser molt ràpida: per això es fa per maquinari i amb memòries cau.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
     "objectID": "blocs/04-mem/teoria/01-mem.html#resum",
     "href": "blocs/04-mem/teoria/01-mem.html#resum",
-    "title": "Gestió de la memòria (VI)",
+    "title": "Gestió de la memòria (I)",
     "section": "Resum",
-    "text": "Resum\n\nResum\n\nOPT (referència), FIFO (simple, Belady), LRU (bo amb localitat, car), Clock (aproximació amb el bit A; també pot tenir Belady).\nAlgorismes de pila (LRU, OPT): més marcs mai no donen més fallades.\nConjunt de treball; si no hi cap: hiperpaginació. Solucions: control de càrrega, PFF, WSClock.\nPage buffering: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.\nLinux: kswapd, llistes actives/inactives (MGLRU), swap, OOM killer.",
+    "text": "Resum\n\nResum\n\nJerarquia: cada nivell és més gran i més lent; del DRAM al disc hi ha un factor ≈ 100 000.\nLocalitat temporal i espacial: és el que fa funcionar les memòries cau (i la memòria virtual).\nCau: etiqueta | índex | desplaçament; correspondència directa, associativa per conjunts, totalment associativa.\n\\(\\text{AMAT} = t_{encert} + \\text{taxa de fallades} \\cdot \\text{penalització}\\).\nCada procés veu les seves pròpies adreces: cal traduir-les en temps d’execució amb maquinari.",
     "crumbs": [
       "Inici",
       "Blocs",
       "Bloc 4. Gestió de Memòria i Memòria Virtual",
       "Teoria",
-      "Gestió de la memòria (VI)"
+      "Gestió de la memòria (I)"
     ]
   },
   {
