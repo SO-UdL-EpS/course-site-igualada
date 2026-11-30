@@ -1,0 +1,21 @@
+digraph paginacio {
+  rankdir=LR; nodesep=0.35; ranksep=0.5;
+  node [fontname="Helvetica", fontsize=13, shape=box, style=filled, fillcolor="#ffffff"];
+  cpu  [label="CPU", shape=circle, fillcolor="#add8e6"];
+  la   [label="{pàgina p = 36H | desplaçament d = 250H}", shape=record, fillcolor="#ffffe0"];
+  rltp [label="RLTP"]; rbtp [label="RBTP"];
+  cmp  [label="p ≤ RLTP?", shape=diamond];
+  mul  [label="× mida\nd'entrada", shape=circle];
+  add  [label="+", shape=circle];
+  tp   [label="Taula de pàgines|...|<e> TP[36H]: marc 02H, V = 1|...", shape=record, fillcolor="#fdf2e9"];
+  val  [label="V = 1?", shape=diamond];
+  pa   [label="{marc 02H | desplaçament 250H}", shape=record, fillcolor="#ffffe0"];
+  mem  [label="Memòria física\n2250H", fillcolor="#add8e6"];
+  exc  [label="Excepció\nal SO", fillcolor="#fde2e0", fontcolor="#c0392b"];
+  cpu -> la [label=" 36250H"];
+  la -> cmp; rltp -> cmp; cmp -> exc [label=" no"];
+  cmp -> mul [label=" sí"]; mul -> add; rbtp -> add; add -> tp:e;
+  tp:e -> val; val -> exc [label=" no"]; val -> pa [label=" sí"];
+  la -> pa [label=" d (no es tradueix)", style=dashed];
+  pa -> mem;
+}

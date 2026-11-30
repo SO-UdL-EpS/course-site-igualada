@@ -1,0 +1,211 @@
+---
+title: "Gestió de la memòria (V)"
+subtitle: "Memòria virtual i paginació sota demanda"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Explicar la **paginació sota demanda** com una memòria cau totalment associativa del disc.
+-   Descriure el tractament d'una **fallada de pàgina** i distingir-ne els tipus.
+-   Explicar el ***copy-on-write*** i mesurar fallades **menors** i **majors** a Linux.
+-   Calcular el **temps efectiu d'accés** amb fallades de pàgina amb una convenció explícita.
+-   Aplicar l'**assignació de marcs** (mínim, igualitària, proporcional) i distingir reemplaçament local i global.
+:::
+
+::: {.prerequisits title="Necessites recordar"}
+-   AMAT i escriptura diferida. 
+-   Taula de pàgines i bits V, A, D. 
+-   Regions.
+:::
+
+# Paginació sota demanda
+
+## La memòria principal com a cau del disc
+
+-   Una pàgina només es porta a memòria quan s'hi **accedeix** (sota demanda).
+-   La memòria principal fa de **cau** del disc:
+
+:::{.fragment}
+::: nonincremental
+| Cau | Memòria virtual |
+|-----------|-----------------|
+| Línia de 64 B | Pàgina de 4 KB |
+| Fallada de cau | **Fallada de pàgina** |
+| Penalització ≈ 100 ns | Penalització ≈ 100 µs (SSD) o ≈ 8 ms (HDD) |
+| Associativitat limitada | **Totalment associativa**: qualsevol pàgina a qualsevol marc |
+| Reemplaçament per maquinari | Reemplaçament pel **SO** |
+| *Write-back* amb bit *dirty* | *Write-back* amb bit **D** |
+:::
+:::
+
+## Què aconseguim
+
+-   Un procés pot ser **més gran** que la memòria física.
+-   Més processos a memòria alhora: cadascun només hi té el seu **conjunt de treball**.
+-   Arrencar un programa és ràpid: no cal carregar-lo sencer.
+-   Les pàgines que no es toquen **mai** (opcions d'un programa que no es fan servir) no ocupen memòria.
+
+::: {.errorcomu .fragment title="Cost"}
+El temps d'accés deixa de ser previsible: un `load` pot trigar 1 ns o 8 ms segons si la pàgina és a memòria.
+:::
+
+
+## Fallada de pàgina: què fa el SO
+
+1.  La MMU troba V = 0 i genera una **excepció**. El procés queda aturat a la instrucció.
+2.  El SO busca la **regió** que conté l'adreça:
+    -   cap regió, o permisos incorrectes → **accés il·legal**: `SIGSEGV`;
+    -   regió correcta → **fallada legítima**.
+3.  Busca un **marc lliure**. Si no n'hi ha, en tria una **víctima** i, si té D = 1, l'escriu al disc.
+4.  Porta la pàgina (del fitxer, de l'àrea d'intercanvi, o la posa a zeros). Mentrestant, **executa un altre procés**.
+5.  Actualitza l'entrada (marc, V = 1) i **torna a executar la instrucció** que ha fallat.
+
+
+
+## Tipus de fallades
+
+::: nonincremental
+| Tipus | Cas | Cost |
+|-----|-------------------|------|
+| **Menor** (*minor*) | La pàgina ja és a memòria (a la cau de pàgines, o és una pàgina nova de zeros): només cal actualitzar la taula | ≈ µs |
+| **Major** (*major*) | Cal llegir del disc | ≈ 100 µs (SSD) – 10 ms (HDD) |
+| **Copy-on-write** | Escriptura a una pàgina compartida marcada només lectura: se'n fa una còpia | ≈ µs (menor) |
+| **Il·legal** | Fora de regió o sense permís | Senyal `SIGSEGV` |
+:::
+
+
+## *Copy-on-write*: demostració
+
+``` c
+char *p = malloc(64 MB);       // crear la regió: cap marc
+memset(p, 1, 64 MB);           // tocar-la: una fallada per pàgina
+if (fork() == 0) {
+    escriure(p, 32 MB);        // el fill escriu la meitat
+    llegir(p + 32 MB, 32 MB);  // i llegeix l'altra meitat
+}
+```
+
+```
+malloc: 3 fallades | memset: 16385 fallades (16384 pàgines)
+fill: escriure 32 MB -> 8193 fallades
+fill: llegir 32 MB  -> 0 fallades
+```
+
+-   `fork()` **no copia** la memòria: les pàgines es comparteixen marcades com a només lectura.
+-   Només es copia una pàgina quan algú hi **escriu**: 8 192 pàgines = 32 MB.
+
+# Temps efectiu d'accés
+
+## Temps de portar una pàgina
+
+-   **Disc dur**: $T = T_{cerca} + T_{latència} + T_{transferència}$.
+    -   $T_{latència}$ = mitja volta: el temps mitjà perquè el **sector** passi per sota del capçal.
+    -   $T_{cerca}$ = moure el capçal fins a la **pista**.
+-   **SSD/NVMe**: no hi ha parts mecàniques; ≈ 20–100 µs per a una lectura aleatòria de 4 KB.
+
+::: {.exemple .fragment title="7 500 rpm, cerca 2 ms, 100 000 paraules/s, pàgines de 1 000 paraules"}
+-   $T_{latència} = \frac{1}{2} \cdot \frac{60}{7500}$ s = 4 ms.
+-   $T_{transferència} = \frac{1000}{100000}$ = 10 ms.
+-   $T$ = 2 + 4 + 10 = **16 ms**.
+:::
+
+## La fórmula i la convenció del curs
+
+$$\text{TEA} = (1 - p) \cdot T_{sense\ fallada} + p \cdot T_{amb\ fallada}$$
+
+on $p$ és la probabilitat de **fallada de pàgina**.
+
+::: {.examtip .fragment title="Convenció per comptar accessos"}
+1.  **Sense fallada**: accessos a les taules + 1 accés a la dada.
+2.  **Amb fallada**: accessos a les taules (es detecta la fallada) + portar la pàgina ($T$) + actualitzar la taula + **tornar a fer la traducció** (la instrucció es reinicia) + 1 accés a la dada.
+3.  Si la víctima té D = 1: un $T$ més per escriure-la.
+4.  Si l'enunciat no dona el temps d'actualitzar la taula, compta'l com un accés a memòria ($T_a$).
+:::
+
+
+
+## Exercici: paginació sense TLB
+
+Disc de l'exemple anterior ($T$ = 16 ms), $T_a$ = 4 µs, $p$ = 0,25, paginació amb la taula a memòria.
+
+::: fragment
+- Sense fallada: taula + dada = $2 T_a$ = 8 µs.
+- Amb fallada: taula + $T$ + actualitzar + taula + dada = $T + 4 T_a$ = 16,016 ms.
+- $\text{TEA} = 0{,}75 \cdot 8\,\mu s + 0{,}25 \cdot 16{,}016\,\text{ms} = 0{,}006 + 4{,}004 =$ 4,010 ms.
+:::
+
+::: {.exercici .fragment title="Quina p és acceptable?"}
+Amb $t_{MP}$ = 100 ns i fallades de 8 ms, quina $p$ fa que el sistema sigui com a molt un 10 % més lent?
+:::
+
+::: {.solucio .fragment}
+$$p \cdot 8\,\text{ms} \le 10\,\text{ns} → p \le 1{,}25 \cdot 10^{-6}$$ 
+
+1. Com a molt una fallada cada 800 000 accessos. 
+2. Amb un SSD (100 µs): una cada 10 000.
+:::
+
+
+# Assignació de marcs
+
+## Quants marcs per procés?
+
+-   **Mínim**: els que necessita la instrucció que més pàgines pot tocar, en el **pitjor cas** (cada element en una pàgina diferent).
+
+::: {.exemple .fragment title="Instrucció de 2 paraules, OP1 i OP2 indirectes, RES directe"}
+Instrucció 2 (pot quedar partida entre dues pàgines) + OP1 2 (punter + dada) + OP2 2 + RES 1 = **7 marcs**.
+:::
+
+-   **Igualitària**: $m$ marcs i $n$ processos → $\lfloor m/n \rfloor$ cadascun.
+-   **Proporcional** a la mida $s_i$: $a_i = \left\lfloor \dfrac{s_i}{\sum_j s_j} \cdot m \right\rfloor$.
+
+::: {.exemple .fragment title="8 marcs; P1 6 pàgines, P2 3, P3 2"}
+Igualitària: 2, 2, 2 (sobren 2). Proporcional: $\lfloor 4{,}36 \rfloor$, $\lfloor 2{,}18 \rfloor$, $\lfloor 1{,}09 \rfloor$ = 4, 2, 1 (sobra 1).
+:::
+
+
+## Reemplaçament local o global
+
+::: nonincremental
+| | **Local** | **Global** |
+|---|-----------|------------|
+| La víctima és... | una pàgina del **mateix** procés | qualsevol pàgina del sistema |
+| Avantatge | Un procés no perjudica els altres | Els marcs van on fan falta |
+| Inconvenient | Marcs ociosos en un procés i fallades en un altre | Un procés amb mala localitat pot "robar" marcs als altres |
+:::
+
+-   **Assignació** (quants marcs) i **abast del reemplaçament** (d'on surt la víctima) són dues decisions **independents**.
+-   Linux fa servir reemplaçament **global**, amb límits per grup (cgroups).
+-   `mlock()`: fixar pàgines a memòria; mai no seran víctimes.
+
+## Resum
+
+::: {.resum}
+-   Paginació sota demanda: la MP és una cau **totalment associativa** del disc, amb *write-back*.
+-   Fallada: excepció → comprovar la regió → marc lliure o víctima → portar la pàgina → reiniciar la instrucció.
+-   Fallades menors, majors, *copy-on-write* i il·legals. `fork()` + COW: només es copia el que s'escriu.
+-   TEA = $(1-p)\,T_{sense} + p\,T_{amb}$ amb la convenció del curs. Cal $p \lesssim 10^{-6}$.
+-   Assignació (mínim, igualitària, proporcional) i reemplaçament (local o global) són decisions independents.
+:::

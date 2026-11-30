@@ -1,0 +1,209 @@
+---
+title: "Gestió de la memòria (VI)"
+subtitle: "Reemplaçament de pàgines i conjunt de treball"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Aplicar **OPT**, **FIFO**, **LRU** i **Clock** a una seqüència de referències.
+-   Explicar l'**anomalia de Belady** i per què LRU i OPT no la tenen.
+-   Definir el **conjunt de treball** i explicar la **hiperpaginació** i com s'evita.
+-   Descriure el ***page buffering*** i com reclama memòria Linux.
+:::
+
+::: {.prerequisits title="Necessites recordar"}
+-   Fallada de pàgina, bits A (R) i D (M), reemplaçament local i global.
+:::
+
+# Algorismes de reemplaçament
+
+## OPT: el límit teòric
+
+-   Expulsa la pàgina que **trigarà més** a tornar-se a fer servir.
+-   Minimitza el nombre de fallades, però cal **conèixer el futur**: s'usa com a referència.
+
+::: {.exemple .fragment title="3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7"}
+::: nonincremental
+| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
+|-----|---|---|---|---|----|----|---|----|---|---|---|---|
+| M1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 9 | 7 |
+| M2 | | 7 | 7 | 8 | 8 | 12 | 12 | 12 | 8 | 8 | 8 | 8 |
+| M3 | | | 5 | 5 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+| Fallada | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | | ✓ | ✓ | ✓ | ✓ |
+:::
+
+**10 fallades.**
+:::
+
+## FIFO i LRU
+
+::::: columns
+::: {.column width="50%"}
+**FIFO**: expulsa la que fa **més temps que és a memòria**.
+
+::: nonincremental
+| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | 0 | 0 | 0 | 8 | 8 | 8 | 0 | 0 | 0 | 0 | 9 | 9 |
+| M2 | | 7 | 7 | 7 | 10 | 10 | 10 | 10 | 8 | 8 | 8 | 7 |
+| M3 | | | 5 | 5 | 5 | 12 | 12 | 12 | 12 | 5 | 5 | 5 |
+| F | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ |
+:::
+
+**11 fallades.**
+:::
+
+::: {.column width="50%"}
+**LRU**: expulsa la que fa **més temps que no es fa servir**.
+
+::: nonincremental
+| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | 0 | 0 | 0 | 8 | 8 | 8 | 0 | 0 | 0 | 5 | 5 | 5 |
+| M2 | | 7 | 7 | 7 | 10 | 10 | 10 | 10 | 10 | 10 | 9 | 9 |
+| M3 | | | 5 | 5 | 5 | 12 | 12 | 12 | 8 | 8 | 8 | 7 |
+| F | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ |
+:::
+
+**11 fallades.**
+:::
+:::::
+
+-   Aquesta seqüència té **poca localitat**: LRU no hi guanya res. Amb localitat, LRU s'acosta a OPT.
+
+## Anomalia de Belady
+
+**1 2 3 4 1 2 5 1 2 3 4 5** amb FIFO: **9 fallades** amb 3 marcs i **10** amb 4.
+
+-   Més memòria, més fallades. **També passa amb Clock** (9 i 10 amb la mateixa seqüència).
+-   **No** passa amb LRU ni OPT: són **algorismes de pila**.
+
+::: {.definicio .fragment title="Algorisme de pila"}
+El conjunt de pàgines a memòria amb $n$ marcs és **sempre un subconjunt** del que hi hauria amb $n+1$ marcs. Per tant, més marcs mai no poden donar més fallades.
+:::
+
+-   LRU: amb $n$ marcs hi ha les $n$ pàgines usades més recentment, que també són dins de les $n+1$ més recents.
+-   FIFO: amb 4 marcs pot haver expulsat una pàgina que amb 3 marcs encara hi seria.
+
+## Aproximar LRU: el bit de referència
+
+-   El maquinari posa **A = 1** (referenciada) en cada accés a una pàgina. El SO la pot posar a 0.
+-   **Clock** (segona oportunitat): els marcs en cercle i una agulla.
+    -   Si A = 0: **víctima**.
+    -   Si A = 1: es posa A = 0 i l'agulla avança (segona oportunitat).
+
+::: {.exemple .fragment title="3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar"}
+**11 fallades** (en aquesta seqüència, igual que FIFO).
+:::
+
+-   Si totes tenen A = 1, l'agulla fa una volta sencera i Clock es comporta com **FIFO**.
+
+## Clock amb bits A i D
+
+Preferim expulsar pàgines **netes** (D = 0): no cal escriure-les al disc.
+
+::: nonincremental
+| Classe | A | D | Significat | Preferència |
+|:---:|:---:|:---:|-----------|:---:|
+| 0 | 0 | 0 | Ni usada ni modificada | **Millor víctima** |
+| 1 | 0 | 1 | No usada recentment, però bruta | Cal escriure-la abans |
+| 2 | 1 | 0 | Usada, neta | |
+| 3 | 1 | 1 | Usada i bruta | Pitjor víctima |
+:::
+
+-   Les pàgines brutes es poden **escriure en segon pla** abans de necessitar-les com a víctimes.
+
+
+# Conjunt de treball
+
+## Conjunt de treball i hiperpaginació
+
+::: {.definicio title="Conjunt de treball (Denning, 1968)"}
+$W(t, \Delta)$ = el conjunt de pàgines referenciades en les darreres $\Delta$ referències (o el darrer interval de temps $\Delta$).
+:::
+
+-   Si cada procés té a memòria el seu conjunt de treball, té poques fallades.
+-   Si $\sum_i |W_i| >$ marcs disponibles: els processos s'expulsen pàgines útils l'un a l'altre → fallades constants → **hiperpaginació** (*thrashing*).
+-   Símptoma: el disc treballa al 100 % i la CPU **no fa res útil**.
+
+::: {.errorcomu .fragment}
+Un planificador antic veia la CPU ociosa i admetia **més** processos. Amb hiperpaginació, això ho empitjora.
+:::
+
+## Com s'evita
+
+-   **Control de càrrega**: si $\sum |W_i|$ no hi cap, **suspendre** processos sencers (treure'ls de memòria) fins que hi càpiga.
+-   **Freqüència de fallades** (PFF): mesurar les fallades per segon de cada procés.
+    -   Massa fallades → donar-li **més marcs**.
+    -   Molt poques → **treure-li'n**.
+    -   No hi ha marcs per donar → suspendre algun procés.
+-   **WSClock**: Clock que, a més d'A, mira **quant fa** que no s'usa la pàgina.
+
+## WSClock
+
+Cada pàgina guarda el **temps de l'últim ús** (actualitzat quan l'agulla la troba amb A = 1). Amb un llindar $\tau$:
+
+1.  A = 1 → posar A = 0, actualitzar el temps de l'últim ús, avançar.
+2.  A = 0 i **edat > τ** (fora del conjunt de treball):
+    -   D = 0 → **víctima**;
+    -   D = 1 → programar l'escriptura al disc i avançar (serà neta més endavant).
+3.  A = 0 i edat ≤ τ → és al conjunt de treball: avançar.
+4.  Si es fa una volta sencera: triar una pàgina neta qualsevol, o esperar que acabi una escriptura.
+
+# A la pràctica
+
+## *Page buffering*
+
+-   El SO manté una reserva de **marcs lliures**. Una fallada agafa un marc de la reserva sense esperar cap escriptura.
+-   Quan la reserva baixa per sota d'un llindar, el SO hi **afegeix** víctimes:
+    -   netes → llista lliure;
+    -   brutes → llista de modificades → s'escriuen al disc en segon pla → llista lliure.
+-   Una pàgina de la llista lliure **encara conserva el contingut**: si es torna a referenciar, es recupera sense E/S (**fallada menor**).
+
+## Com ho fa Linux
+
+-   **`kswapd`**: fil del nucli que reclama memòria en segon pla quan els marcs lliures baixen de la marca d'aigua *low* fins a recuperar la *high* (és el *page buffering*).
+-   Dues llistes per tipus de pàgina: **actives** i **inactives** (aproximació a LRU amb el bit A). Des de la 6.1, opcionalment **MGLRU** (diverses generacions).
+-   Les pàgines de fitxers netes simplement s'**alliberen**; les anònimes brutes van a l'àrea d'**intercanvi** (*swap*, o *zram* comprimida en memòria).
+-   Si no es pot reclamar res: l'***OOM killer*** mata el procés que considera menys important.
+
+::: {.fragment}
+``` bash
+free -h                         # memòria total, usada, cau de pàgines, swap
+vmstat 1                        # si i so: pàgines llegides i escrites de swap per segon
+cat /proc/meminfo | head -20
+```
+:::
+
+## Resum
+
+::: {.resum}
+-   **OPT** (referència), **FIFO** (simple, Belady), **LRU** (bo amb localitat, car), **Clock** (aproximació amb el bit A; també pot tenir Belady).
+-   Algorismes de **pila** (LRU, OPT): més marcs mai no donen més fallades.
+-   **Conjunt de treball**; si no hi cap: **hiperpaginació**. Solucions: control de càrrega, PFF, WSClock.
+-   ***Page buffering***: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.
+-   Linux: `kswapd`, llistes actives/inactives (MGLRU), *swap*, OOM killer.
+:::

@@ -1,0 +1,321 @@
+---
+title: "Gestió de la memòria (III)"
+subtitle: "Paginació i taules multinivell"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Traduir una adreça lògica a física amb una **taula de pàgines**.
+-   Calcular els bits de cada camp i la **mida de la taula** a partir dels paràmetres del sistema.
+-   Explicar per què una taula plana no és viable i com la resol la **paginació multinivell**.
+-   Descriure la paginació de **x86-64**: 4 nivells, 48 bits, pàgines de 4 KB, 2 MB i 1 GB.
+-   Situar la **segmentació paginada** com a mecanisme històric.
+:::
+
+::: {.prerequisits title="Necessites recordar..."}
+-   Base i límit, segmentació i fragmentació externa.
+:::
+
+
+
+# Paginació
+
+## La idea
+
+-   L'espai lògic es divideix en **pàgines** de mida fixa (típicament **4 KB**).
+-   La memòria física es divideix en **marcs** (cel·les) de la **mateixa** mida.
+-   Qualsevol pàgina pot anar a **qualsevol** marc: no cal contigüitat.
+-   La **taula de pàgines** del procés diu, per a cada pàgina, en quin marc és.
+
+:::{.fragment}
+::: nonincremental
+| Adreça lògica | → | Adreça física |
+|:---:|:---:|:---:|
+| pàgina $p$ \| desplaçament $d$ | $\text{marc} = TP[p]$ | marc \| desplaçament $d$ |
+:::
+:::
+
+-   El desplaçament **no es tradueix**: només el número de pàgina.
+
+
+## Traducció pas a pas
+
+![](figures/02/paginacio.svg){width="75%"}
+
+::: {.exemple .fragment title="Pàgines de 4 KB (12 bits de desplaçament). Adreça lògica 36250H"}
+1.  $p$ = 36H, $d$ = 250H (els 12 bits baixos).
+2.  $p$ = 36H ≤ RLTP (la darrera pàgina vàlida) ✓.
+3.  Entrada $TP[36H]$ a l'adreça $\text{RBTP} + 36H \cdot (\text{mida d'entrada})$: marc **02H**, vàlida ✓.
+4.  Física = 02H \| 250H = **2250H**.
+:::
+
+## Entrades de la taula de pàgines
+
+**Model genèric**: número de marc + bits de control.
+
+::: nonincremental
+| Bit | Significat |
+|-----|-----------|
+| V | Entrada vàlida (la pàgina existeix i és a memòria) |
+| R / W / X | Permisos de lectura, escriptura i execució |
+| A (o Ref) | Referenciada: el maquinari la marca en accedir-hi |
+| D (o M) | Modificada (*dirty*): el maquinari la marca en escriure-hi |
+:::
+
+:::{.concepte .fragment title="x86-64 real"}
+64 bits per entrada: P (present), R/W, U/S (accessible des de mode usuari), A, D, NX (no executable), marc als bits 12–51.
+:::
+
+::: {.errorcomu .fragment title="Notació"}
+En aquest curs, **D** (o M) vol dir **modificada**. No la confongueu amb *present a memòria*, que és el bit **V** (P a x86).
+:::
+
+
+## Exemple: Problema 1
+
+Espai lògic de **2 MB**, memòria principal de **128 KB**, pàgines de **4 KB**.
+
+::::: columns
+::: {.column width="40%"}
+
+-   Desplaçament: $\log_2 4096 = 12$ bits.
+-   Pàgina: $21 - 12 = 9$ bits 
+-   $2^9$ = **512 entrades** a la taula.
+-   Marcs: $\frac{128 \text{KB}}{4 \text{KB}} = 32$ 
+-   $c$ =  5 bits. 
+-   Adreça física: $5 + 12 = 17$ bits.
+
+:::
+::: {.column width="60%"}
+
+| Adreça lògica | $p$ | $d$ | Marc | Física |
+|---------------|-----|-----|------|--------|
+| 015253H | 15H (21) | 253H | 0AH | **0A253H** |
+| 003204H | 3 | 204H | 0FH | **0F204H** |
+| 0H | 0 | 000H | 09H | **09000H** |
+| 017253H | 17H (23) | 253H | 0DH | **0D253H** |
+| 005100H | 5 | 100H | 0CH, **V = 0** | **excepció** |
+
+:::
+:::
+
+
+## Què hem guanyat i què hem perdut
+
+-   ✓ **Cap fragmentació externa**: qualsevol marc lliure serveix.
+-   ✓ Assignar i alliberar és trivial: una llista de marcs lliures.
+-   ✓ Protecció per pàgina i **compartició**: dues taules que apunten al mateix marc.
+-   ✗ **Fragmentació interna**: de mitjana, mitja pàgina per regió.
+-   ✗ Un accés a memòria en necessita **dos** (taula + dada): ho resol la *TLB*.
+-   ✗ La taula pot ser **enorme**.
+
+# La mida de la taula
+
+## Una taula plana és inviable
+
+::: {.exercici title="Quant ocupa la taula de pàgines d'un procés?"}
+-   32 bits, pàgines de 4 KB, entrades de 4 B.
+-   48 bits (x86-64), pàgines de 4 KB, entrades de 8 B.
+:::
+
+::: fragment
+-   32 bits: $2^{32} / 2^{12} = 2^{20}$ entrades × 4 B = **4 MB per procés**.
+-   48 bits: $2^{48} / 2^{12} = 2^{36}$ entrades × 8 B = **512 GB per procés**.
+:::
+
+-   I la majoria d'entrades estarien **buides**: un procés típic fa servir uns quants megabytes repartits entre el codi (adreces baixes) i la pila (adreces altes).
+
+## Paginació de dos nivells
+
+32 bits, pàgines de 4 KB, entrades de 4 B: adreça = **10 | 10 | 12**.
+
+-   El primer camp indexa un **directori** de 1024 entrades.
+-   Cada entrada del directori apunta a una **taula de pàgines** de 1024 entrades (o és buida).
+-   Cada taula de segon nivell cobreix $1024 \times 4\,\text{KB} = 4\,\text{MB}$ d'espai lògic.
+
+::: {.exemple title="Procés amb 4 MB de codi a baix i 4 MB de pila a dalt"}
+-   Taula plana: **4 MB**.
+-   Dos nivells: 1 directori + 2 taules = $3 \times 4\,\text{KB}$ = **12 KB**.
+:::
+
+-   Les taules de segon nivell només existeixen si cobreixen alguna pàgina usada.
+-   Cada nivell ocupa exactament **una pàgina**, i les taules també es poden paginar.
+
+## x86-64: quatre nivells
+
+Adreça virtual de **48 bits**: **9 | 9 | 9 | 9 | 12**.
+
+::: nonincremental
+| Bits | Nivell | Entrades |
+|------|--------|----------|
+| 47–39 | PML4 | 512 |
+| 38–30 | PDPT | 512 |
+| 29–21 | PD | 512 |
+| 20–12 | PT | 512 |
+| 11–0 | desplaçament | – |
+:::
+
+-   Entrades de 8 B: $512 \times 8 = 4\,\text{KB}$, una pàgina per taula. El registre **CR3** apunta a la PML4 del procés.
+-   **Pàgines grans**: una entrada de la PD pot apuntar directament a una pàgina de **2 MB**, i una de la PDPT, a una de **1 GB**.
+-   Amb **LA57** (processadors recents): **5 nivells** i 57 bits.
+
+
+## Compartició amb pàgines
+
+-   Dues taules de pàgines poden apuntar al **mateix marc**.
+-   La `libc` és a la memòria física **una sola vegada**, encara que la facin servir 200 processos.
+-   Cada procés la pot veure a una adreça lògica **diferent** (ASLR).
+-   El mateix mecanisme permet el ***copy-on-write*** després d'un `fork()`.
+
+## Segmentació paginada
+
+-   Combina les dues: adreça = **segment | pàgina | desplaçament**. Cada **segment** té la seva **taula de pàgines**.
+-   Taula de segments: (límit, base de la taula de pàgines). Taula de pàgines: marcs.
+-   x86 de 32 bits (segments sobre paginació).
+
+::: {.concepte .fragment title="Linux avui"}
+x86-64 i ARM64 fan servir **només paginació multinivell**. Les **regions** de Linux recuperen la idea dels segments, però al programari: cada regió té permisos, però no hi ha cap taula de segments al maquinari.
+:::
+
+
+# Problema de síntesi
+
+## Els mateixos processos, tres sistemes 
+
+::: {.exercici title="Enunciat"}
+Pàgines de **512 B**, MP de **2 MB**, paraules d'1 B. Un procés té com a molt **4 segments** de com a molt **4 KB**. Totes les taules són a MP.
+
+::: nonincremental
+| | P1 | P2 |
+|:--|:-:|:-:|
+| Codi $P_A$ (512 B) | X | X |
+| Codi $P_B$ (2560 B) | X | |
+| Dades $D_L$ (1024 B) | X | X |
+| Pila (1 KB) | pròpia | pròpia |
+:::
+
+Les **50 primeres cel·les** estan ocupades, i de la resta, les **parelles** també. Quina informació (i quina mida) ha de guardar el SO per traduir les adreces dels dos processos amb **paginació**, **segmentació** i **segmentació paginada**?
+:::
+
+## Paginació: mides i pàgines
+
+:::: fragment
+::: {.solucio title="Esquema"}
+-   Espai lògic màxim: $4 \cdot 4$ KB = 16 KB = **32 pàgines** → $p$ = **5 bits**, $d$ = **9 bits**.
+-   2 MB / 512 B = 4096 cel·les → $c$ = **12 bits**; adreça física de 21 bits.
+-   RLTP **1 B** · RBTP **3 B** · entrada **2 B** (×2).
+:::
+::::
+
+:::: fragment
+::: nonincremental
+| | $P_A$ | $P_B$ | $D_L$ | Pila | Total |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| P1 | 1 | 5 | 2 | 2 | **10** |
+| P2 | 1 | – | 2 | 2 | **5** |
+:::
+::::
+
+## Paginació: contingut de la cel·la 51
+
+:::: fragment
+::: nonincremental
+| Adreça | Contingut | Mida |
+|:--|:--|:-:|
+| $51 \cdot 2^9 + 0$ | RLTP P1 = 9 | 1 B |
+| $51 \cdot 2^9 + 1$ | RBTP P1 = $51 \cdot 2^9 + 4$ | 3 B |
+| $+4 \ldots +22$ | 53 · 55 · 57 · 59 · 61 · 63 · 65 · 67 · 69 · 71 | 10 × 2 B |
+| $51 \cdot 2^9 + 24$ | RLTP P2 = 4 | 1 B |
+| $51 \cdot 2^9 + 25$ | RBTP P2 = $51 \cdot 2^9 + 28$ | 3 B |
+| $+28 \ldots +36$ | 53 · 65 · 67 · 73 · 75 | 5 × 2 B |
+:::
+
+**24 + 14 = 38 B.** P2 repeteix 53, 65 i 67: amb paginació no es poden compartir **taules**, només marcs.
+::::
+
+## Segmentació: es pot?
+
+:::: fragment
+::: {.solucio title="No"}
+-   Cada segment necessita **bytes contigus**: $P_B$ (2560 B), $D_L$ (1024 B) i les piles (1 KB) fan més d'una cel·la.
+-   Les cel·les lliures són senars i **aïllades**: cap forat no passa de 512 B.
+-   Només $P_A$ (512 B) hi cabria. Hi ha memòria lliure de sobres, però **fragmentada externament**: caldria compactar.
+:::
+::::
+
+
+## Segmentació paginada: esquema
+
+:::: fragment
+::: {.solucio title="Camps i mides"}
+-   Adreça lògica: $s$ = **2 bits** | $d_1$ = **12 bits**, i $d_1$ = $p$ (**3 bits**) | $d_2$ (**9 bits**).
+-   RLTS **1 B** · RBTS **3 B**.
+-   Taula de segments: límit (mida, fins a 4096 → 13 bits → **2 B**) + base de la taula de pàgines (21 bits → **3 B**) = **5 B** (×5).
+-   Taula de pàgines de cada segment: cel·la, 12 bits → **2 B** (×2).
+-   $s \le$ RLTS? → entrada a RBTS + $5s$ → $d_1 <$ límit? → entrada a base + $2p$ → física = $c \,\|\, d_2$.
+:::
+::::
+
+## Segmentació paginada: contingut de la cel·la 51
+
+:::: fragment
+::: nonincremental
+| $+$ | Contingut | $+$ | Contingut |
+|:-:|:--|:-:|:--|
+| 0 | RLTS P1 = 3 (1 B) | 24 | RLTS P2 = 2 (1 B) |
+| 1 | RBTS P1 = $51 \cdot 2^9 + 4$ (3 B) | 25 | RBTS P2 = $51 \cdot 2^9 + 28$ (3 B) |
+| 4 | $P_A$: 512, base $+43$ | 28 | $P_A$: 512, base $+43$ |
+| 9 | $P_B$: 2560, base $+45$ | 33 | $D_L$: 1024, base $+55$ |
+| 14 | $D_L$: 1024, base $+55$ | 38 | pila: 1024, base $+63$ |
+| 19 | pila: 1024, base $+59$ | | |
+:::
+
+Taules de pàgines (2 B per entrada) a partir de $+43$: $P_A$ **53** · $P_B$ **55 57 59 61 63** · $D_L$ **65 67** · pila P1 **69 71** · pila P2 **73 75**.
+
+**Total: 67 B.** Les taules de $P_A$ i $D_L$ són **compartides**: les dues entrades de segment apunten a la mateixa taula.
+::::
+
+## Què ens diu el problema
+
+::: nonincremental
+| | Paginació | Segmentació | Segmentació paginada |
+|:--|:-:|:-:|:-:|
+| Es pot carregar? | Sí | **No** (fragmentació externa) | Sí |
+| Informació del SO | 38 B | – | 67 B |
+| Es comparteix | Marcs | Segments | Segments **i** taules |
+:::
+
+-   La paginació és la més barata, però compartir i protegir es fa **pàgina a pàgina**.
+-   La segmentació paginada costa un nivell més de taules, però comparteix i protegeix **per regió**: si $D_L$ creix, només canvia una taula.
+-   Els SO actuals fan servir paginació (multinivell) al maquinari i recuperen les regions **al programari** (les VMA de Linux).
+
+## Resum
+
+::: {.resum}
+-   Paginació: pàgines i marcs de la mateixa mida; la taula tradueix el número de pàgina; el desplaçament no canvia.
+-   Sense fragmentació externa; fragmentació interna de mitja pàgina per regió.
+-   Taula simple: 4 MB (32 bits) o 512 GB (48 bits) per procés. Solució: **multinivell**.
+-   x86-64: **9 | 9 | 9 | 9 | 12**, CR3, pàgines de 4 KB, 2 MB i 1 GB; LA57 amb 5 nivells.
+:::

@@ -1,0 +1,21 @@
+digraph segmentacio {
+  rankdir=LR; nodesep=0.35; ranksep=0.5;
+  node [fontname="Helvetica", fontsize=13, shape=box, style=filled, fillcolor="#ffffff"];
+  cpu  [label="CPU", shape=circle, fillcolor="#add8e6"];
+  la   [label="{segment s = 3 | desplaçament d = 250H}", shape=record, fillcolor="#ffffe0"];
+  rlts [label="RLTS\n(nombre de segments)"]; rbts [label="RBTS"];
+  cmp1 [label="s < RLTS?", shape=diamond];
+  mul  [label="× mida\nd'entrada", shape=circle];
+  add  [label="+", shape=circle];
+  ts   [label="Taula de segments|0: límit 200H, base 0000H|1: límit 500H, base 1000H|2: límit 100H, base 2000H|<e> 3: límit 1000H, base 1500H", shape=record, fillcolor="#fdf2e9"];
+  cmp2 [label="d < límit?", shape=diamond];
+  sum  [label="base + d", shape=circle];
+  mem  [label="Memòria física\n1750H", fillcolor="#add8e6"];
+  exc  [label="Excepció\nal SO", fillcolor="#fde2e0", fontcolor="#c0392b"];
+  cpu -> la [label=" 3:250H"];
+  la -> cmp1; rlts -> cmp1; cmp1 -> exc [label=" no"];
+  cmp1 -> mul [label=" sí"]; mul -> add; rbts -> add; add -> ts:e;
+  ts:e -> cmp2 [label=" límit"]; la -> cmp2 [label=" d", style=dashed];
+  cmp2 -> exc [label=" no"]; cmp2 -> sum [label=" sí"]; ts:e -> sum [label=" base"];
+  sum -> mem;
+}

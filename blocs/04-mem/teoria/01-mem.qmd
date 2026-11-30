@@ -1,0 +1,215 @@
+---
+title: "Gestió de la memòria (I)"
+subtitle: "Jerarquia de memòria, localitat i memòries cau"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Situar cada nivell de la **jerarquia de memòria** pel seu ordre de magnitud de latència.
+-   Explicar la **localitat temporal i espacial** i reconèixer-la en un bucle.
+-   Descompondre una adreça en **etiqueta, índex i desplaçament** per a una memòria cau.
+-   Calcular el **temps mitjà d'accés**.
+-   Recordar com és l'**espai d'adreces** d'un procés i per què cal traduir-lo.
+:::
+
+# La jerarquia de memòria
+
+## Ordres de magnitud
+
+::: nonincremental
+| Nivell | Mida típica | Latència aproximada | Si 1 ns fos 1 segon |
+|--------|------------|---------------------|---------------------|
+| Registres | < 1 KB | < 1 ns | < 1 s |
+| Cau L1 | 32–64 KB | ≈ 1 ns | 1 s |
+| Cau L2 | 0,5–2 MB | ≈ 4 ns | 4 s |
+| Cau L3 | 8–64 MB | ≈ 15–40 ns | ≈ 30 s |
+| Memòria principal (DRAM) | 8–64 GB | ≈ 80–100 ns | ≈ 1,5 min |
+| SSD NVMe (lectura aleatòria 4 KB) | 0,5–4 TB | ≈ 20–100 µs | ≈ 1 dia |
+| Disc dur (HDD) | 1–20 TB | ≈ 5–10 ms | ≈ 3 mesos |
+:::
+
+-   Cada nivell és **més gran, més barat i més lent** que l'anterior.
+-   Del DRAM al disc dur hi ha un factor de **≈ 100 000**.
+
+## Localitat
+
+-   **Localitat temporal**: una adreça que s'ha fet servir es tornarà a fer servir aviat (variables d'un bucle, el codi del bucle).
+-   **Localitat espacial**: si s'ha fet servir una adreça, aviat es faran servir les veïnes (recórrer un vector, executar instruccions seguides).
+
+::: {.laboratori title="Recórrer una matriu de 4096 × 4096 enters (64 MB)" .fragment}
+``` c
+for (i = 0; i < N; i++) for (j = 0; j < N; j++) sum += A[i][j];   // per files
+for (j = 0; j < N; j++) for (i = 0; i < N; i++) sum += A[i][j];   // per columnes
+```
+```
+per files: 0.043 s | per columnes: 0.204 s
+```
+:::
+
+-   Mateixes operacions, mateixes dades: **≈ 5 vegades més lent** per columnes. Només ha canviat l'ordre dels accessos.
+
+# Memòries cau
+
+## Com funciona una memòria cau
+
+-   La cau guarda **línies** (blocs) de mida fixa, típicament **64 bytes**.
+-   **Encert** (*hit*): la dada hi és. **Fallada** (*miss*): cal portar la línia sencera del nivell inferior.
+-   Una adreça física es divideix en tres camps:
+
+::: {.fragment}
+::: nonincremental
+| etiqueta | índex | desplaçament |
+|:--------:|:-----:|:------------:|
+| identifica la línia | tria el **conjunt** | byte dins de la línia |
+:::
+:::
+
+::: {.concepte title="Temps mitjà d'accés (AMAT)" .fragment}
+$$\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització de fallada}$$
+:::
+
+
+## Associativitat
+
+::: nonincremental
+| Organització | On pot anar una línia | Comparacions per accés |
+|--------------|----------------------|------------------------|
+| **Correspondència directa** | En un sol lloc | 1 |
+| **Associativa per conjunts** ($k$ vies) | En qualsevol de les $k$ vies d'un conjunt | $k$ (en paral·lel) |
+| **Totalment associativa** | En qualsevol lloc | Totes (en paral·lel) |
+:::
+
+-   Més associativitat → menys fallades per **conflicte**, però maquinari més car i més lent.
+-   Si el conjunt és ple, cal triar una **víctima**: política de **reemplaçament** (LRU, aleatòria...).
+
+::: {.concepte .fragment}
+La memòria principal fent de cau del disc és **totalment associativa**: qualsevol pàgina pot anar a qualsevol marc. Per això el **reemplaçament** hi és tan important.
+:::
+
+
+## Exemple: la L1 d'un x86-64
+
+L1 de dades de **32 KB**, **8 vies**, línies de **64 B**.
+
+::: {.exercici title="Quants bits té cada camp?"}
+:::
+
+::: {.solucio .fragment}
+-   Línies: $32\,\text{KB} / 64\,\text{B} = 512$. Conjunts: $512 / 8 = 64$.
+-   Desplaçament: $\log_2 64 = $ **6 bits**. Índex: $\log\_2 64 = $ **6 bits**. Etiqueta: la resta.
+-   Índex + desplaçament = **12 bits** = la mida d'una pàgina de 4 KB.
+:::
+
+
+
+## Escriptures
+
+-   **Escriptura directa** (*write-through*): s'escriu a la cau i al nivell inferior alhora.
+-   **Escriptura diferida** (*write-back*): s'escriu només a la cau i es marca la línia com a **bruta** (*dirty*). Es copia avall quan se n'expulsa.
+
+::: {.concepte .fragment}
+La memòria virtual fa **escriptura diferida**: una pàgina modificada només s'escriu al disc quan se n'expulsa. Per això les pàgines tenen un bit **D** (*dirty*), i expulsar-ne una de bruta costa el doble.
+:::
+
+
+# L'espai d'adreces d'un procés
+
+## Repàs: el mapa de memòria
+
+::::: columns
+::: {.column width="55%"}
+``` c
+int global;                          // dades (bss)
+int main(int argc, char **argv) {
+    int local;                       // pila
+    int *din = malloc(4);            // heap
+    printf("main   %p\n", (void *) main);
+    printf("global %p\n", (void *) &global);
+    printf("heap   %p\n", (void *) din);
+    printf("local  %p\n", (void *) &local);
+}
+```
+:::
+
+::: {.column width="45%"}
+-   **Codi**: lectura i execució.
+-   **Dades** i **bss**: variables globals.
+-   **Heap**: creix cap amunt amb `malloc`.
+-   **Pila**: creix cap avall amb les crides.
+-   Entremig: biblioteques i regions de `mmap`.
+:::
+:::::
+
+
+## Dos processos, la mateixa adreça
+
+``` bash
+$ ./adreces & ./adreces
+global 0x55d4c3a1c014        global 0x5601f2e3b014
+```
+
+-   Si desactivem l'ASLR, tots dos processos imprimeixen **la mateixa adreça** per a `global`. I, en canvi, cada un té la seva variable.
+-   Les adreces que veu un procés **no són** adreces de la memòria física.
+
+::: {.reflexio title="La pregunta de la unitat"}
+Com pot el sistema fer que molts processos facin servir les mateixes adreces sense trepitjar-se, sense que es puguin llegir l'un a l'altre, i sense que ho hagin de saber?
+:::
+
+## Tres objectius
+
+::: nonincremental
+| Objectiu | Què vol dir | Exemple |
+|----------|------------|---------|
+| **Reubicació** | El programa funciona sigui on sigui de la memòria física | Dos `./adreces` a llocs diferents |
+| **Protecció** | Un procés no pot accedir a la memòria d'un altre ni a la del nucli | `*(int *)0 = 1` → *segmentation fault* |
+| **Compartició** | Diversos processos poden compartir memòria quan es vol | El codi de la `libc`, una sola còpia per a tothom |
+:::
+
+-   A més, volem fer servir **bé** la memòria física: poc espai perdut i poc temps de traducció.
+
+## Quan es tradueixen les adreces?
+
+::: nonincremental
+| Moment | Qui ho fa | Conseqüència |
+|--------|-----------|--------------|
+| **Compilació** | El compilador genera adreces físiques | El programa només pot anar en un lloc fix |
+| **Càrrega** | El carregador corregeix les adreces en carregar-lo | No es pot moure un cop carregat |
+| **Execució** | El **maquinari** (MMU) tradueix cada accés | Es pot moure, protegir i compartir |
+:::
+
+-   Tots els SO d'ús general fan la traducció en **temps d'execució**.
+-   Cost: una traducció per **cada** accés a memòria. Ha de ser molt ràpida: per això es fa per maquinari i amb memòries cau.
+
+
+## Resum
+
+::: {.resum}
+-   Jerarquia: cada nivell és més gran i més lent; del DRAM al disc hi ha un factor ≈ 100 000.
+-   **Localitat** temporal i espacial: és el que fa funcionar les memòries cau (i la memòria virtual).
+-   Cau: **etiqueta | índex | desplaçament**; correspondència directa, associativa per conjunts, totalment associativa.
+-   $\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització}$.
+-   Cada procés veu les seves **pròpies adreces**: cal traduir-les en temps d'execució amb maquinari.
+:::
+

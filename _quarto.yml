@@ -103,7 +103,16 @@ website:
                 - href: blocs/03-sched/activitats/02-sched.qmd
                 - href: blocs/03-sched/activitats/03-sched.qmd
 
-
+        - section: "Bloc 4. Gestió de Memòria i Memòria Virtual"
+          contents:
+            - section: "Teoria"
+              contents:
+                - href: blocs/04-mem/teoria/01-mem.qmd
+                - href: blocs/04-mem/teoria/02-mem.qmd
+                - href: blocs/04-mem/teoria/03-mem.qmd
+                - href: blocs/04-mem/teoria/04-mem.qmd
+                - href: blocs/04-mem/teoria/05-mem.qmd
+                - href: blocs/04-mem/teoria/06-mem.qmd
 
         - section: "Bloc 5 · Shell Scripting"
           contents:

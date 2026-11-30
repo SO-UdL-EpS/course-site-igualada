@@ -1,0 +1,190 @@
+---
+title: "Gestió de la memòria (IV)"
+subtitle: "TLB i la memòria d'un procés a Linux"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Explicar què és la **TLB**, com s'organitza i què passa en un canvi de context.
+-   Calcular el **temps efectiu d'accés** amb TLB i taules multinivell.
+-   Llegir `/proc/<pid>/maps` i identificar-hi les regions d'un procés.
+-   Explicar l'**ASLR**, la divisió usuari/nucli i per què hi ha **KPTI**.
+-   Enumerar les diferències principals entre la traducció de **x86-64** i **ARM64**.
+:::
+
+::: {.prerequisits title="Necessites recordar"}
+-   Memòries cau i AMAT. 
+-   Paginació multinivell.
+:::
+
+# TLB
+
+## El problema
+
+-   Amb 4 nivells, traduir una adreça sense ajuda vol dir **4 accessos** a memòria per a les taules + **1** per a la dada.
+-   Cada `load` o `store` seria **5 vegades** més lent.
+
+::: {.definicio  .fragment title="TLB (Translation Lookaside Buffer)"}
+Memòria cau petita, dins de la MMU, que guarda traduccions recents **pàgina → marc** (amb els permisos).
+:::
+
+-   Típicament de 64 a uns quants milers d'entrades, en un o dos nivells.
+-   Les entrades petites (L1) són **totalment associatives**: es comparen totes alhora.
+-   Funciona per la **localitat**: un bucle fa milions d'accessos a unes poques pàgines.
+
+
+## Encert i fallada de TLB
+
+::: nonincremental
+| | Què passa |
+|---|-----------|
+| **Encert** | La TLB dona el marc en ≈ 1 cicle → accés a la dada |
+| **Fallada** | Cal recórrer la taula de pàgines (*page walk*) → s'omple la TLB → accés a la dada |
+| **Fallada de TLB + pàgina no vàlida** | Excepció de **fallada de pàgina** → el SO |
+:::
+
+-   A **x86-64** i **ARM64**, el recorregut el fa el **maquinari**.
+-   En altres arquitectures (MIPS, alguns RISC), la fallada de TLB és una excepció i el recorregut el fa el **SO**.
+
+::: {.errorcomu .fragment title="Fallada de TLB ≠ fallada de pàgina"}
+Una fallada de TLB costa desenes o centenars de nanosegons i la resol el maquinari. Una fallada de pàgina pot costar mil·lisegons i la resol el SO. Una fallada de TLB **no** implica una fallada de pàgina.
+:::
+
+## Temps efectiu d'accés amb TLB
+
+Amb $p$ = taxa d'encerts de la TLB i $n$ nivells de taula:
+
+$$\text{TEA} = p \cdot (t_{TLB} + t_{MP}) + (1 - p) \cdot (t_{TLB} + n \cdot t_{MP} + t_{MP})$$
+
+::: {.exemple .fragment title="x86-64 (n = 4), t_TLB = 1 ns, t_MP = 100 ns, p = 0,99"}
+- Encert: $1 + 100 = 101$ ns. Fallada: $1 + 4 \cdot 100 + 100 = 501$ ns.
+- $\text{TEA} = 0{,}99 \cdot 101 + 0{,}01 \cdot 501 = 99{,}99 + 5{,}01 = 105$ ns.
+- Només un 5 % més lent que sense traducció.
+- Amb $p$ = 0,90: 141 ns.
+:::
+
+
+## Canvis de context i abast de la TLB
+
+-   Cada procés té la seva taula: en canviar de procés, les entrades de la TLB **ja no valen**.
+    -   Opció 1: **buidar** la TLB (car: el procés nou comença amb fallades).
+    -   Opció 2: etiquetar cada entrada amb un identificador de l'espai d'adreces: **PCID** a x86, **ASID** a ARM.
+-   **Abast de la TLB** = entrades × mida de pàgina. 1536 entrades × 4 KB = **6 MB**.
+    -   Amb pàgines de **2 MB**, les mateixes entrades cobreixen **3 GB**: per això les bases de dades i les màquines virtuals fan servir pàgines grans.
+
+## TLB i cau en paral·lel
+
+- La L1 de dades s'indexa amb bits de l'adreça **virtual** i es compara l'etiqueta amb l'adreça **física** (VIPT).
+- Així la cau busca el conjunt **mentre** la TLB tradueix.
+- Només funciona si els bits d'índex i desplaçament de la cau **són dins del desplaçament de pàgina**:
+
+::: {.fragment}
+$$\frac{\text{mida de la cau}}{\text{nombre de vies}} \le \text{mida de pàgina}$$
+
+-   L1 de 32 KB amb 8 vies: $32\,\text{KB} / 8 = 4\,\text{KB}$
+:::
+
+# La memòria d'un procés a Linux
+
+## `/proc/<pid>/maps`
+
+``` bash
+$ cat /proc/self/maps
+5581d8a00000-5581d8a02000 r--p 00000000 08:01 1835   /usr/bin/cat
+5581d8a02000-5581d8a07000 r-xp 00002000 08:01 1835   /usr/bin/cat
+5581d8a0c000-5581d8a0d000 rw-p 0000b000 08:01 1835   /usr/bin/cat
+5581d9b1e000-5581d9b3f000 rw-p 00000000 00:00 0      [heap]
+7f2a1c600000-7f2a1c628000 r--p 00000000 08:01 2370   /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2a1c628000-7f2a1c7bd000 r-xp 00028000 08:01 2370   /usr/lib/x86_64-linux-gnu/libc.so.6
+7ffd4c1e9000-7ffd4c20a000 rw-p 00000000 00:00 0      [stack]
+7ffd4c3f0000-7ffd4c3f2000 r-xp 00000000 00:00 0      [vdso]
+```
+
+-   Cada línia és una **regió** (VMA): rang d'adreces, permisos, fitxer d'origen.
+-   `p` = privada (*copy-on-write*), `s` = compartida.
+
+
+## Regions i taula de pàgines
+
+-   El nucli guarda, per a cada procés, la **llista de regions** (què és legal) i la **taula de pàgines** (què és a memòria ara).
+-   Una regió pot existir **sense** que cap de les seves pàgines tingui marc assignat.
+-   Quan el procés hi accedeix per primer cop: fallada de pàgina → el nucli comprova que l'adreça és dins d'una regió → assigna el marc.
+
+::: {.concepte .fragment title="Crides que creen regions"}
+-   `mmap()`: projectar un fitxer o reservar memòria anònima.
+-   `brk()`: fer créixer el heap.
+-   `execve()`: crea les regions del programa i de l'intèrpret dinàmic.
+:::
+
+
+## ASLR
+
+-   ***Address Space Layout Randomization***: el nucli col·loca el codi, el heap, la pila, les biblioteques i el `mmap` a adreces **aleatòries** a cada execució.
+-   Objectiu: que un atacant no pugui saber on és el codi que vol fer servir en un atac.
+-   Es controla amb `/proc/sys/kernel/randomize_va_space` (2 per defecte) i es pot desactivar per a un procés: `setarch -R ./programa`.
+
+::: notes
+**Temps: 2'.** Recordeu la demo de 06a: dues execucions donen adreces diferents. Amb `setarch -R`, sempre les mateixes. Per depurar és pràctic desactivar-lo (GDB ho fa per defecte).
+
+Requisit: el programa s'ha de compilar com a codi independent de la posició (PIE, per defecte a Debian). Per això el codi surt a adreces 0x55... i no a 0x400000.
+:::
+
+## Usuari i nucli
+
+-   Adreces **canòniques** (48 bits): els bits 63–48 són còpia del bit 47.
+    -   Usuari: `0x0000000000000000` – `0x00007fffffffffff`.
+    -   Nucli: `0xffff800000000000` – `0xffffffffffffffff`.
+-   Les entrades de la meitat alta de la PML4 són **les mateixes** per a tots els processos.
+-   La protecció la dona el bit **U/S** de les entrades, no la divisió.
+-   **KPTI** (des de 2018, per Meltdown): en mode usuari, el procés té una taula on el nucli **no hi és** (excepte un mínim per entrar-hi).
+
+## x86-64 i ARM64
+
+::: nonincremental
+| | x86-64 | ARM64 (AArch64) |
+|---|--------|-----------------|
+| Mida de pàgina | 4 KB (2 MB, 1 GB) | **4 KB, 16 KB o 64 KB** (granularitat configurable) |
+| Nivells amb 4 KB i 48 bits | 4 (PML4, PDPT, PD, PT) | 4 (L0, L1, L2, L3) |
+| Registre de la taula | CR3 (una taula) | **TTBR0** (usuari) i **TTBR1** (nucli): **dues** taules |
+| Separació usuari/nucli | Adreces canòniques, meitat alta compartida | El bit més alt tria TTBR0 o TTBR1 |
+| Identificador d'espai | PCID (12 bits) | ASID (8 o 16 bits) |
+| Permisos | R/W, U/S, NX | AP (accés), UXN, PXN (no executable a usuari / nucli) |
+| Bits A i D | Sempre per maquinari | Per maquinari o per programari (segons la implementació) |
+:::
+
+-   Debian arm64 fa servir pàgines de **4 KB** (`getconf PAGESIZE`); macOS i Linux natiu en Apple Silicon, **16 KB**.
+
+
+
+## Resum
+
+::: {.resum}
+-   **TLB**: cau de traduccions; encert ≈ 1 cicle; fallada → recorregut de 4 nivells per maquinari.
+-   TEA amb TLB i $n$ nivells: $p(t_{TLB} + t_{MP}) + (1-p)(t_{TLB} + (n+1)\,t_{MP})$.
+-   Canvi de context: buidar la TLB o fer servir PCID/ASID. Abast de la TLB i pàgines grans.
+-   Linux: **regions** (`/proc/<pid>/maps`) + taula de pàgines. ASLR. U/S i KPTI.
+-   ARM64: mateixa idea; granularitat 4/16/64 KB, TTBR0/TTBR1, ASID.
+:::
+

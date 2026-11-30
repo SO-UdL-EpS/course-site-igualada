@@ -1,0 +1,218 @@
+---
+title: "Gestió de la memòria (II)"
+subtitle: "Base i límit, particions i segmentació"
+author: "Jordi Mateo Fornés"
+format:
+  revealjs:
+    theme: [simple, ../../../_extensions/udl-course/styles/revealjs.scss, ../../../styles/slides.scss]
+    filters: [../../../_extensions/udl-course/components.lua]
+    transition: fade
+    slide-number: true
+    incremental: true
+    chalkboard: false
+    slide-level: 2
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    code-line-numbers: false
+    footer: 'Sistemes Operatius (SO) &nbsp; <a href="/index.html" class="home-link" aria-label="Inici"><svg class="home-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 52 C27 43 39 31 60 12 C78 30 93 42 108 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 48 C25 64 25 76 24 87 C35 84 45 85 53 87 M95 48 C95 64 95 76 97 87 C87 84 77 85 68 87" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 87V70 C51 64 55 60 60 60 C65 60 69 64 69 70V87Z" fill="currentColor"/><path d="M82 29V17 C82 14 84 13 87 13H94 C96 13 97 15 96 17 C94 20 93 24 94 32Z" fill="currentColor"/></svg></a>'
+    include-in-header:
+      - text: |
+          <link rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css">
+          <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
+---
+
+## Objectius de la sessió
+
+::: {.objectius title="En acabar la sessió, has de ser capaç de"}
+-   Explicar la traducció amb **registres base i límit** i el maquinari que la fa.
+-   Distingir **fragmentació interna** i **externa** i aplicar *first fit*, *best fit* i *worst fit*.
+-   Traduir una adreça **segmentada** i detectar un accés fora de límits.
+-   Justificar per què cap d'aquests mecanismes no és suficient i cal la **paginació**.
+:::
+
+::: {.prerequisits}
+-   Reubicació, protecció i compartició.
+-   Traducció en temps d'execució.
+:::
+
+# Base i límit
+
+## Què passa sense protecció?
+
+
+::::: columns
+::: {.column width="40%"}
+
+[![Super Mario Land 2 - Memory Exploration](https://img.youtube.com/vi/FPzuYWbnln4/maxresdefault.jpg)](https://www.youtube.com/watch?v=FPzuYWbnln4)
+
+
+:::
+::: {.column width="60%"}
+
+::: {.exemple title="Super Mario Land 2 (Game Boy, 1992)"}
+-   Amb un *glitch* conegut, Mario surt dels límits del nivell.
+-   Cada bloc del nivell és **un byte de memòria**. Fora del mapa no hi ha "res": hi ha **la resta de la memòria**, que el motor dibuixa com si fossin blocs.
+-   Trencar un d'aquests blocs **escriu** en aquell byte. Un *speedrun* assistit arriba als crèdits finals en 2'28" manipulant així la memòria.
+:::
+
+-   La Game Boy no té **MMU**: tota adreça és física i qualsevol codi pot llegir i escriure a tot arreu.
+-   En un joc, és una curiositat. En un SO multiprocés, és un procés llegint o escrivint la memòria d'un altre o del nucli.
+-   Cal que el **maquinari** comprovi **cada accés**. El mecanisme més simple: base i límit.
+
+:::
+:::
+
+## Registres base i límit
+
+-   Cada procés ocupa una zona **contigua** de memòria física.
+-   La MMU té dos registres, que el SO carrega en cada canvi de context:
+    -   **base**: on comença la zona a la memòria física;
+    -   **límit**: quina mida té.
+-   Per a cada adreça lògica $a$:
+
+:::{.fragment}
+$$\text{si } a < \text{límit}: \quad \text{física} = \text{base} + a \qquad \text{si no: excepció}$$
+:::
+
+::: {.exemple .fragment title="base = 40 000, límit = 16 000"}
+-   $a$ = 1 200 → física 41 200 ✓
+-   $a$ = 17 000 → $17\,000 \ge 16\,000$ → **excepció** (el SO mata el procés)
+:::
+
+## Qui fa què
+
+::: nonincremental
+| | Maquinari (MMU) | Sistema operatiu |
+|------------|-----------------|------------------|
+| A cada accés | Compara amb el límit i suma la base | – |
+| En crear un procés | – | Busca una zona lliure prou gran |
+| En un canvi de context | – | Desa i restaura base i límit |
+| Si hi ha excepció | Salta al nucli | Mata el procés (*segmentation fault*) |
+:::
+
+-   Com que la comparació i la suma es fan en paral·lel a l'accés, el cost és gairebé nul.
+
+# Assignació contigua
+
+## Particions fixes i variables
+
+-   **Particions fixes**: la memòria es divideix en zones de mida fixa en arrencar.
+    -   Un procés de 7 MB en una partició de 10 MB perd 3 MB: **fragmentació interna**.
+-   **Particions variables**: a cada procés se li dona exactament el que necessita.
+    -   Sense fragmentació interna. Però, en acabar processos, queden **forats** de mides diverses: **fragmentació externa**.
+
+::: {.definicio title="Fragmentació" .fragment}
+-   **Interna**: memòria assignada a un procés que el procés no fa servir.
+-   **Externa**: memòria lliure que no es pot fer servir perquè està dividida en forats massa petits.
+:::
+
+## On posem el procés?
+
+Amb particions variables, el SO té una llista de forats lliures.
+
+::: nonincremental
+| Política | Tria | Comentari |
+|---|------|-----------|
+| **First fit** | El primer forat prou gran | Ràpida; deixa forats petits al principi |
+| **Best fit** | El forat **més petit** prou gran | Recorre tota la llista; deixa forats minúsculs inútils |
+| **Worst fit** | El forat **més gran** | Deixa forats grans; a la pràctica funciona pitjor |
+:::
+
+-   Per a particions fixes: ***best-available-fit*** (la partició lliure més ajustada) i ***best-fit-only*** (la més ajustada de totes; si està ocupada, espera).
+
+::: {.exercici .fragment title="Forats lliures: 10, 4, 20, 18, 7, 9, 12, 15 MB (en aquest ordre)"}
+On van tres processos de 12, 10 i 9 MB amb *first fit*? I amb *best fit*?
+:::
+
+## Compactació i *swapping*
+
+-   **Compactació**: moure els processos per ajuntar tots els forats en un.
+    -   Només és possible amb reubicació **dinàmica** (cal canviar només el registre base).
+    -   És cara: copiar gigabytes de memòria atura el sistema.
+-   ***Swapping***: treure un procés **sencer** a disc per fer lloc i tornar-lo a portar més tard (potser a un altre lloc).
+    -   Copiar un procés de 1 GB a un disc de 200 MB/s triga 5 s, i tornar-lo a portar, uns altres 5.
+
+::: {.reflexio .fragment title="El problema"}
+Amb assignació contigua, un procés necessita **tota** la seva memòria **junta**. Què passaria si en pogués tenir trossos a qualsevol lloc?
+:::
+
+# Segmentació
+
+## Segmentació: la visió del programador
+
+-   Un programa no és un bloc: és **codi**, **dades**, **pila**, **biblioteques**...
+-   **Segmentació**: cada part és un **segment** independent, amb la seva base i el seu límit.
+-   Adreça lògica: **(segment, desplaçament)**.
+-   Cada procés té una **taula de segments**: una entrada (base, límit, permisos) per segment.
+
+::: {.concepte .fragment title="Base i límit, multiplicat"}
+La segmentació és base i límit **per a cada segment**. Cada segment ha de ser contigu, però els segments poden estar a llocs diferents de la memòria física.
+:::
+
+## Traducció segmentada
+
+![](figures/02/segmentacio.svg){width="75%"}
+
+::: {.exemple title="Adreça lògica 3:250H"}
+
+::::: columns
+::: {.column width="40%"}
+
+::: nonincremental
+| Seg. | Límit | Base |
+|:---:|:---:|:---:|
+| 0 | 200H | 0000H |
+| 1 | 500H | 1000H |
+| 2 | 100H | 2000H |
+| 3 | 1000H | 1500H |
+:::
+
+:::
+::: {.column width="60%"}
+
+1.  Segment 3 < nombre de segments (4) ✓.
+2.  Desplaçament 250H < límit 1000H ✓.
+3.  Física = 1500H + 250H = **1750H**.
+
+:::
+:::
+:::
+
+
+## Protecció i compartició per segments
+
+-   Cada entrada de la taula té **permisos**: el segment de codi, lectura i execució; el de dades, lectura i escriptura.
+-   **Compartir** un segment = posar la **mateixa base** a les taules de dos processos.
+
+:::{.fragment}
+::: nonincremental
+| | Procés 1 | Procés 2 |
+|---|----------|----------|
+| Segment 0 (codi de la `libc`) | base 5000H | base **5000H** |
+| Segment 1 (dades) | base 8000H | base 9000H |
+:::
+:::
+
+-   Com que el segment és una unitat **lògica**, té sentit protegir-lo i compartir-lo sencer.
+
+## Problemes de la segmentació
+
+-   Cada segment ha de ser **contigu**: tornem a tenir **fragmentació externa** i necessitat de compactació.
+-   Un segment que creix (heap, pila) pot no tenir lloc al costat.
+-   Els segments són de mida variable: la gestió de forats és la mateixa que a les particions variables.
+
+::: {.concepte .fragment}
+Dividir la memòria en trossos **tots de la mateixa mida**: qualsevol tros lliure serveix per a qualsevol necessitat. És la **paginació**.
+:::
+
+## Resum
+
+::: {.resum}
+-   **Base i límit**: $a <$ límit → física = base + $a$. Reubicació i protecció amb dos registres.
+-   **Particions fixes** → fragmentació interna. **Variables** → fragmentació externa.
+-   *First fit*, *best fit*, *worst fit*; compactació i *swapping* com a pedaços.
+-   **Segmentació**: base i límit per a cada segment; protecció i compartició naturals; però continua la fragmentació externa.
+:::
