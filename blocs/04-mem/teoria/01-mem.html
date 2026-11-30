@@ -11,7 +11,7 @@
   <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Jordi Mateo Fornés">
-  <title>Sistemes Operatius – Gestió de la memòria (I)</title>
+  <title>Sistemes Operatius – Gestió de la memòria (VI)</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -202,8 +202,8 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Gestió de la memòria (I)</h1>
-  <p class="subtitle">Jerarquia de memòria, localitat i memòries cau</p>
+  <h1 class="title">Gestió de la memòria (VI)</h1>
+  <p class="subtitle">Reemplaçament de pàgines i conjunt de treball</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -219,325 +219,463 @@ Jordi Mateo Fornés
 <div class="objectius udl-component udl-objectius" title="En acabar la sessió, has de ser capaç de">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-objectius"></use></svg><span>Objectius d'Aprenentatge — En acabar la sessió, has de ser capaç de</span></div>
 <ul>
-<li class="fragment">Situar cada nivell de la <strong>jerarquia de memòria</strong> pel seu ordre de magnitud de latència.</li>
-<li class="fragment">Explicar la <strong>localitat temporal i espacial</strong> i reconèixer-la en un bucle.</li>
-<li class="fragment">Descompondre una adreça en <strong>etiqueta, índex i desplaçament</strong> per a una memòria cau.</li>
-<li class="fragment">Calcular el <strong>temps mitjà d’accés</strong>.</li>
-<li class="fragment">Recordar com és l’<strong>espai d’adreces</strong> d’un procés i per què cal traduir-lo.</li>
+<li class="fragment">Aplicar <strong>OPT</strong>, <strong>FIFO</strong>, <strong>LRU</strong> i <strong>Clock</strong> a una seqüència de referències.</li>
+<li class="fragment">Explicar l’<strong>anomalia de Belady</strong> i per què LRU i OPT no la tenen.</li>
+<li class="fragment">Definir el <strong>conjunt de treball</strong> i explicar la <strong>hiperpaginació</strong> i com s’evita.</li>
+<li class="fragment">Descriure el <strong><em>page buffering</em></strong> i com reclama memòria Linux.</li>
+</ul>
+</div>
+<div class="prerequisits udl-component udl-prerequisits" title="Necessites recordar">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-prerequisits"></use></svg><span>Prerequisits — Necessites recordar</span></div>
+<ul>
+<li class="fragment">Fallada de pàgina, bits A (R) i D (M), reemplaçament local i global.</li>
 </ul>
 </div>
 </section>
 <section>
-<section id="la-jerarquia-de-memòria" class="title-slide slide level1 center">
-<h1>La jerarquia de memòria</h1>
+<section id="algorismes-de-reemplaçament" class="title-slide slide level1 center">
+<h1>Algorismes de reemplaçament</h1>
 
 </section>
-<section id="ordres-de-magnitud" class="slide level2">
-<h2>Ordres de magnitud</h2>
+<section id="opt-el-límit-teòric" class="slide level2">
+<h2>OPT: el límit teòric</h2>
+<ul>
+<li class="fragment">Expulsa la pàgina que <strong>trigarà més</strong> a tornar-se a fer servir.</li>
+<li class="fragment">Minimitza el nombre de fallades, però cal <strong>conèixer el futur</strong>: s’usa com a referència.</li>
+</ul>
+<div class="exemple fragment udl-component udl-exemple" title="3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple — 3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7</span></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
-<th>Nivell</th>
-<th>Mida típica</th>
-<th>Latència aproximada</th>
-<th>Si 1 ns fos 1 segon</th>
+<th>Ref</th>
+<th>0</th>
+<th>7</th>
+<th>5</th>
+<th>8</th>
+<th>10</th>
+<th>12</th>
+<th>0</th>
+<th>10</th>
+<th>8</th>
+<th>5</th>
+<th>9</th>
+<th>7</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Registres</td>
-<td>&lt; 1 KB</td>
-<td>&lt; 1 ns</td>
-<td>&lt; 1 s</td>
+<td>M1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
 </tr>
 <tr class="even">
-<td>Cau L1</td>
-<td>32–64 KB</td>
-<td>≈ 1 ns</td>
-<td>1 s</td>
+<td>M2</td>
+<td></td>
+<td>7</td>
+<td>7</td>
+<td>8</td>
+<td>8</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>9</td>
+<td>9</td>
 </tr>
 <tr class="odd">
-<td>Cau L2</td>
-<td>0,5–2 MB</td>
-<td>≈ 4 ns</td>
-<td>4 s</td>
+<td>M3</td>
+<td></td>
+<td></td>
+<td>5</td>
+<td>5</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
 </tr>
 <tr class="even">
-<td>Cau L3</td>
-<td>8–64 MB</td>
-<td>≈ 15–40 ns</td>
-<td>≈ 30 s</td>
+<td>Fallada</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 </tr>
+</tbody>
+</table>
+<p><strong>10 fallades.</strong> Si diverses pàgines no es tornen a fer servir, s’expulsa la que fa més temps que és a memòria.</p>
+</div>
+</section>
+<section id="fifo-i-lru" class="slide level2">
+<h2>FIFO i LRU</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>FIFO</strong>: expulsa la que fa <strong>més temps que és a memòria</strong>.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Ref</th>
+<th>0</th>
+<th>7</th>
+<th>5</th>
+<th>8</th>
+<th>10</th>
+<th>12</th>
+<th>0</th>
+<th>10</th>
+<th>8</th>
+<th>5</th>
+<th>9</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
 <tr class="odd">
-<td>Memòria principal (DRAM)</td>
-<td>8–64 GB</td>
-<td>≈ 80–100 ns</td>
-<td>≈ 1,5 min</td>
+<td>M1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>9</td>
+<td>9</td>
 </tr>
 <tr class="even">
-<td>SSD NVMe (lectura aleatòria 4 KB)</td>
-<td>0,5–4 TB</td>
-<td>≈ 20–100 µs</td>
-<td>≈ 1 dia</td>
+<td>M2</td>
+<td></td>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
 </tr>
 <tr class="odd">
-<td>Disc dur (HDD)</td>
-<td>1–20 TB</td>
-<td>≈ 5–10 ms</td>
-<td>≈ 3 mesos</td>
+<td>M3</td>
+<td></td>
+<td></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>11 fallades.</strong></p>
+</div><div class="column" style="width:50%;">
+<p><strong>LRU</strong>: expulsa la que fa <strong>més temps que no es fa servir</strong>.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Ref</th>
+<th>0</th>
+<th>7</th>
+<th>5</th>
+<th>8</th>
+<th>10</th>
+<th>12</th>
+<th>0</th>
+<th>10</th>
+<th>8</th>
+<th>5</th>
+<th>9</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>M2</td>
+<td></td>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>M3</td>
+<td></td>
+<td></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>11 fallades.</strong></p>
+</div></div>
+<ul>
+<li class="fragment">Aquesta seqüència té <strong>poca localitat</strong>: LRU no hi guanya res. Amb localitat, LRU s’acosta a OPT.</li>
+</ul>
+</section>
+<section id="anomalia-de-belady" class="slide level2">
+<h2>Anomalia de Belady</h2>
+<p><strong>1 2 3 4 1 2 5 1 2 3 4 5</strong> amb FIFO: <strong>9 fallades</strong> amb 3 marcs i <strong>10</strong> amb 4.</p>
+<ul>
+<li class="fragment">Més memòria, més fallades. <strong>També passa amb Clock</strong> (9 i 10 amb la mateixa seqüència).</li>
+<li class="fragment"><strong>No</strong> passa amb LRU ni OPT: són <strong>algorismes de pila</strong>.</li>
+</ul>
+<div class="definicio fragment udl-component udl-definicio" title="Algorisme de pila">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-definicio"></use></svg><span>Definició — Algorisme de pila</span></div>
+<p>El conjunt de pàgines a memòria amb <span class="math inline">\(n\)</span> marcs és <strong>sempre un subconjunt</strong> del que hi hauria amb <span class="math inline">\(n+1\)</span> marcs. Per tant, més marcs mai no poden donar més fallades.</p>
+</div>
+<ul>
+<li class="fragment">LRU: amb <span class="math inline">\(n\)</span> marcs hi ha les <span class="math inline">\(n\)</span> pàgines usades més recentment, que també són dins de les <span class="math inline">\(n+1\)</span> més recents.</li>
+<li class="fragment">FIFO: amb 4 marcs pot haver expulsat una pàgina que amb 3 marcs encara hi seria.</li>
+</ul>
+</section>
+<section id="aproximar-lru-el-bit-de-referència" class="slide level2">
+<h2>Aproximar LRU: el bit de referència</h2>
+<ul>
+<li class="fragment">El maquinari posa <strong>A = 1</strong> (referenciada) en cada accés a una pàgina. El SO la pot posar a 0.</li>
+<li class="fragment"><strong>Clock</strong> (segona oportunitat): els marcs en cercle i una agulla.
+<ul>
+<li class="fragment">Si A = 0: <strong>víctima</strong>.</li>
+<li class="fragment">Si A = 1: es posa A = 0 i l’agulla avança (segona oportunitat).</li>
+</ul></li>
+</ul>
+<div class="exemple fragment udl-component udl-exemple" title="3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple — 3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar</span></div>
+<p><strong>11 fallades</strong> (en aquesta seqüència, igual que FIFO).</p>
+</div>
+<ul>
+<li class="fragment">Si totes tenen A = 1, l’agulla fa una volta sencera i Clock es comporta com <strong>FIFO</strong>.</li>
+</ul>
+</section>
+<section id="clock-amb-bits-a-i-d" class="slide level2">
+<h2>Clock amb bits A i D</h2>
+<p>Preferim expulsar pàgines <strong>netes</strong> (D = 0): no cal escriure-les al disc.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Classe</th>
+<th style="text-align: center;">A</th>
+<th style="text-align: center;">D</th>
+<th>Significat</th>
+<th style="text-align: center;">Preferència</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td>Ni usada ni modificada</td>
+<td style="text-align: center;"><strong>Millor víctima</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td>No usada recentment, però bruta</td>
+<td style="text-align: center;">Cal escriure-la abans</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td>Usada, neta</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td>Usada i bruta</td>
+<td style="text-align: center;">Pitjor víctima</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li class="fragment">Cada nivell és <strong>més gran, més barat i més lent</strong> que l’anterior.</li>
-<li class="fragment">Del DRAM al disc dur hi ha un factor de <strong>≈ 100 000</strong>.</li>
-</ul>
-</section>
-<section id="localitat" class="slide level2">
-<h2>Localitat</h2>
-<ul>
-<li class="fragment"><strong>Localitat temporal</strong>: una adreça que s’ha fet servir es tornarà a fer servir aviat (variables d’un bucle, el codi del bucle).</li>
-<li class="fragment"><strong>Localitat espacial</strong>: si s’ha fet servir una adreça, aviat es faran servir les veïnes (recórrer un vector, executar instruccions seguides).</li>
-</ul>
-<div class="laboratori fragment udl-component udl-laboratori" title="Recórrer una matriu de 4096 × 4096 enters (64 MB)">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-laboratori"></use></svg><span>Laboratori (Lab) — Recórrer una matriu de 4096 × 4096 enters (64 MB)</span></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span>i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> <span class="cf">for</span> <span class="op">(</span>j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> N<span class="op">;</span> j<span class="op">++)</span> sum <span class="op">+=</span> A<span class="op">[</span>i<span class="op">][</span>j<span class="op">];</span>   <span class="co">// per files</span></span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span>j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> N<span class="op">;</span> j<span class="op">++)</span> <span class="cf">for</span> <span class="op">(</span>i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> sum <span class="op">+=</span> A<span class="op">[</span>i<span class="op">][</span>j<span class="op">];</span>   <span class="co">// per columnes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>per files: 0.043 s | per columnes: 0.204 s</code></pre>
-</div>
-<ul>
-<li class="fragment">Mateixes operacions, mateixes dades: <strong>≈ 5 vegades més lent</strong> per columnes. Només ha canviat l’ordre dels accessos.</li>
+<li class="fragment">Les pàgines brutes es poden <strong>escriure en segon pla</strong> abans de necessitar-les com a víctimes.</li>
 </ul>
 </section></section>
 <section>
-<section id="memòries-cau" class="title-slide slide level1 center">
-<h1>Memòries cau</h1>
+<section id="conjunt-de-treball" class="title-slide slide level1 center">
+<h1>Conjunt de treball</h1>
 
 </section>
-<section id="com-funciona-una-memòria-cau" class="slide level2">
-<h2>Com funciona una memòria cau</h2>
+<section id="conjunt-de-treball-i-hiperpaginació" class="slide level2">
+<h2>Conjunt de treball i hiperpaginació</h2>
+<div class="definicio udl-component udl-definicio" title="Conjunt de treball (Denning, 1968)">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-definicio"></use></svg><span>Definició — Conjunt de treball (Denning, 1968)</span></div>
+<p><span class="math inline">\(W(t, \Delta)\)</span> = el conjunt de pàgines referenciades en les darreres <span class="math inline">\(\Delta\)</span> referències (o el darrer interval de temps <span class="math inline">\(\Delta\)</span>).</p>
+</div>
 <ul>
-<li class="fragment">La cau guarda <strong>línies</strong> (blocs) de mida fixa, típicament <strong>64 bytes</strong>.</li>
-<li class="fragment"><strong>Encert</strong> (<em>hit</em>): la dada hi és. <strong>Fallada</strong> (<em>miss</em>): cal portar la línia sencera del nivell inferior.</li>
-<li class="fragment">Una adreça física es divideix en tres camps:</li>
+<li class="fragment">Si cada procés té a memòria el seu conjunt de treball, té poques fallades.</li>
+<li class="fragment">Si <span class="math inline">\(\sum_i |W_i| &gt;\)</span> marcs disponibles: els processos s’expulsen pàgines útils l’un a l’altre → fallades constants → <strong>hiperpaginació</strong> (<em>thrashing</em>).</li>
+<li class="fragment">Símptoma: el disc treballa al 100 % i la CPU <strong>no fa res útil</strong>.</li>
+</ul>
+<div class="errorcomu fragment udl-component udl-errorcomu">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-errorcomu"></use></svg><span>Error Comú</span></div>
+<p>Un planificador antic veia la CPU ociosa i admetia <strong>més</strong> processos. Amb hiperpaginació, això ho empitjora.</p>
+</div>
+</section>
+<section id="com-sevita" class="slide level2">
+<h2>Com s’evita</h2>
+<ul>
+<li class="fragment"><strong>Control de càrrega</strong>: si <span class="math inline">\(\sum |W_i|\)</span> no hi cap, <strong>suspendre</strong> processos sencers (treure’ls de memòria) fins que hi càpiga.</li>
+<li class="fragment"><strong>Freqüència de fallades</strong> (PFF): mesurar les fallades per segon de cada procés.
+<ul>
+<li class="fragment">Massa fallades → donar-li <strong>més marcs</strong>.</li>
+<li class="fragment">Molt poques → <strong>treure-li’n</strong>.</li>
+<li class="fragment">No hi ha marcs per donar → suspendre algun procés.</li>
+</ul></li>
+<li class="fragment"><strong>WSClock</strong>: Clock que, a més d’A, mira <strong>quant fa</strong> que no s’usa la pàgina.</li>
+</ul>
+</section>
+<section id="wsclock" class="slide level2">
+<h2>WSClock</h2>
+<p>Cada pàgina guarda el <strong>temps de l’últim ús</strong> (actualitzat quan l’agulla la troba amb A = 1). Amb un llindar <span class="math inline">\(\tau\)</span>:</p>
+<ol type="1">
+<li class="fragment">A = 1 → posar A = 0, actualitzar el temps de l’últim ús, avançar.</li>
+<li class="fragment">A = 0 i <strong>edat &gt; τ</strong> (fora del conjunt de treball):
+<ul>
+<li class="fragment">D = 0 → <strong>víctima</strong>;</li>
+<li class="fragment">D = 1 → programar l’escriptura al disc i avançar (serà neta més endavant).</li>
+</ul></li>
+<li class="fragment">A = 0 i edat ≤ τ → és al conjunt de treball: avançar.</li>
+<li class="fragment">Si es fa una volta sencera: triar una pàgina neta qualsevol, o esperar que acabi una escriptura.</li>
+</ol>
+</section></section>
+<section>
+<section id="a-la-pràctica" class="title-slide slide level1 center">
+<h1>A la pràctica</h1>
+
+</section>
+<section id="page-buffering" class="slide level2">
+<h2><em>Page buffering</em></h2>
+<ul>
+<li class="fragment">El SO manté una reserva de <strong>marcs lliures</strong>. Una fallada agafa un marc de la reserva sense esperar cap escriptura.</li>
+<li class="fragment">Quan la reserva baixa per sota d’un llindar, el SO hi <strong>afegeix</strong> víctimes:
+<ul>
+<li class="fragment">netes → llista lliure;</li>
+<li class="fragment">brutes → llista de modificades → s’escriuen al disc en segon pla → llista lliure.</li>
+</ul></li>
+<li class="fragment">Una pàgina de la llista lliure <strong>encara conserva el contingut</strong>: si es torna a referenciar, es recupera sense E/S (<strong>fallada menor</strong>).</li>
+</ul>
+</section>
+<section id="com-ho-fa-linux" class="slide level2">
+<h2>Com ho fa Linux</h2>
+<ul>
+<li class="fragment"><strong><code>kswapd</code></strong>: fil del nucli que reclama memòria en segon pla quan els marcs lliures baixen de la marca d’aigua <em>low</em> fins a recuperar la <em>high</em> (és el <em>page buffering</em>).</li>
+<li class="fragment">Dues llistes per tipus de pàgina: <strong>actives</strong> i <strong>inactives</strong> (aproximació a LRU amb el bit A). Des de la 6.1, opcionalment <strong>MGLRU</strong> (diverses generacions).</li>
+<li class="fragment">Les pàgines de fitxers netes simplement s’<strong>alliberen</strong>; les anònimes brutes van a l’àrea d’<strong>intercanvi</strong> (<em>swap</em>, o <em>zram</em> comprimida en memòria).</li>
+<li class="fragment">Si no es pot reclamar res: l’<strong><em>OOM killer</em></strong> mata el procés que considera menys important.</li>
 </ul>
 <div class="fragment">
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th style="text-align: center;">etiqueta</th>
-<th style="text-align: center;">índex</th>
-<th style="text-align: center;">desplaçament</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">identifica la línia</td>
-<td style="text-align: center;">tria el <strong>conjunt</strong></td>
-<td style="text-align: center;">byte dins de la línia</td>
-</tr>
-</tbody>
-</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">free</span> <span class="at">-h</span>                         <span class="co"># memòria total, usada, cau de pàgines, swap</span></span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">vmstat</span> 1                        <span class="co"># si i so: pàgines llegides i escrites de swap per segon</span></span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /proc/meminfo <span class="kw">|</span> <span class="fu">head</span> <span class="at">-20</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="concepte fragment udl-component udl-concepte" title="Temps mitjà d'accés (AMAT)">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte — Temps mitjà d'accés (AMAT)</span></div>
-<p><span class="math display">\[\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització de fallada}\]</span></p>
-</div>
-</section>
-<section id="associativitat" class="slide level2">
-<h2>Associativitat</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 23%">
-<col style="width: 36%">
-<col style="width: 40%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Organització</th>
-<th>On pot anar una línia</th>
-<th>Comparacions per accés</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Correspondència directa</strong></td>
-<td>En un sol lloc</td>
-<td>1</td>
-</tr>
-<tr class="even">
-<td><strong>Associativa per conjunts</strong> (<span class="math inline">\(k\)</span> vies)</td>
-<td>En qualsevol de les <span class="math inline">\(k\)</span> vies d’un conjunt</td>
-<td><span class="math inline">\(k\)</span> (en paral·lel)</td>
-</tr>
-<tr class="odd">
-<td><strong>Totalment associativa</strong></td>
-<td>En qualsevol lloc</td>
-<td>Totes (en paral·lel)</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li class="fragment">Més associativitat → menys fallades per <strong>conflicte</strong>, però maquinari més car i més lent.</li>
-<li class="fragment">Si el conjunt és ple, cal triar una <strong>víctima</strong>: política de <strong>reemplaçament</strong> (LRU, aleatòria…).</li>
-</ul>
-<div class="concepte fragment udl-component udl-concepte">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte</span></div>
-<p>La memòria principal fent de cau del disc és <strong>totalment associativa</strong>: qualsevol pàgina pot anar a qualsevol marc. Per això el <strong>reemplaçament</strong> hi és tan important.</p>
-</div>
-</section>
-<section id="exemple-la-l1-dun-x86-64" class="slide level2">
-<h2>Exemple: la L1 d’un x86-64</h2>
-<p>L1 de dades de <strong>32 KB</strong>, <strong>8 vies</strong>, línies de <strong>64 B</strong>.</p>
-<div class="exercici udl-component udl-exercici" title="Quants bits té cada camp?">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exercici"></use></svg><span>Exercici — Quants bits té cada camp?</span></div>
-</div>
-<div class="solucio fragment udl-component udl-solucio">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució</span></div>
-<ul>
-<li class="fragment">Línies: <span class="math inline">\(32\,\text{KB} / 64\,\text{B} = 512\)</span>. Conjunts: <span class="math inline">\(512 / 8 = 64\)</span>.</li>
-<li class="fragment">Desplaçament: $_2 64 = $ <strong>6 bits</strong>. Índex: $_2 64 = $ <strong>6 bits</strong>. Etiqueta: la resta.</li>
-<li class="fragment">Índex + desplaçament = <strong>12 bits</strong> = la mida d’una pàgina de 4 KB.</li>
-</ul>
-</div>
-</section>
-<section id="escriptures" class="slide level2">
-<h2>Escriptures</h2>
-<ul>
-<li class="fragment"><strong>Escriptura directa</strong> (<em>write-through</em>): s’escriu a la cau i al nivell inferior alhora.</li>
-<li class="fragment"><strong>Escriptura diferida</strong> (<em>write-back</em>): s’escriu només a la cau i es marca la línia com a <strong>bruta</strong> (<em>dirty</em>). Es copia avall quan se n’expulsa.</li>
-</ul>
-<div class="concepte fragment udl-component udl-concepte">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte</span></div>
-<p>La memòria virtual fa <strong>escriptura diferida</strong>: una pàgina modificada només s’escriu al disc quan se n’expulsa. Per això les pàgines tenen un bit <strong>D</strong> (<em>dirty</em>), i expulsar-ne una de bruta costa el doble.</p>
-</div>
-</section></section>
-<section>
-<section id="lespai-dadreces-dun-procés" class="title-slide slide level1 center">
-<h1>L’espai d’adreces d’un procés</h1>
-
-</section>
-<section id="repàs-el-mapa-de-memòria" class="slide level2">
-<h2>Repàs: el mapa de memòria</h2>
-<div class="columns">
-<div class="column" style="width:55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> global<span class="op">;</span>                          <span class="co">// dades (bss)</span></span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">**</span>argv<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> local<span class="op">;</span>                       <span class="co">// pila</span></span>
-<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>din <span class="op">=</span> malloc<span class="op">(</span><span class="dv">4</span><span class="op">);</span>            <span class="co">// heap</span></span>
-<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"main   </span><span class="sc">%p\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> main<span class="op">);</span></span>
-<span id="cb3-6"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"global </span><span class="sc">%p\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>global<span class="op">);</span></span>
-<span id="cb3-7"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"heap   </span><span class="sc">%p\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> din<span class="op">);</span></span>
-<span id="cb3-8"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"local  </span><span class="sc">%p\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>local<span class="op">);</span></span>
-<span id="cb3-9"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:45%;">
-<ul>
-<li class="fragment"><strong>Codi</strong>: lectura i execució.</li>
-<li class="fragment"><strong>Dades</strong> i <strong>bss</strong>: variables globals.</li>
-<li class="fragment"><strong>Heap</strong>: creix cap amunt amb <code>malloc</code>.</li>
-<li class="fragment"><strong>Pila</strong>: creix cap avall amb les crides.</li>
-<li class="fragment">Entremig: biblioteques i regions de <code>mmap</code>.</li>
-</ul>
-</div></div>
-</section>
-<section id="dos-processos-la-mateixa-adreça" class="slide level2">
-<h2>Dos processos, la mateixa adreça</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./adreces <span class="kw">&amp;</span> <span class="ex">./adreces</span></span>
-<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">global</span> 0x55d4c3a1c014        global 0x5601f2e3b014</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li class="fragment">Si desactivem l’ASLR, tots dos processos imprimeixen <strong>la mateixa adreça</strong> per a <code>global</code>. I, en canvi, cada un té la seva variable.</li>
-<li class="fragment">Les adreces que veu un procés <strong>no són</strong> adreces de la memòria física.</li>
-</ul>
-<div class="reflexio udl-component udl-reflexio" title="La pregunta de la unitat">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-reflexio"></use></svg><span>Reflexió — La pregunta de la unitat</span></div>
-<p>Com pot el sistema fer que molts processos facin servir les mateixes adreces sense trepitjar-se, sense que es puguin llegir l’un a l’altre, i sense que ho hagin de saber?</p>
-</div>
-</section>
-<section id="tres-objectius" class="slide level2">
-<h2>Tres objectius</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 32%">
-<col style="width: 38%">
-<col style="width: 29%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Objectiu</th>
-<th>Què vol dir</th>
-<th>Exemple</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Reubicació</strong></td>
-<td>El programa funciona sigui on sigui de la memòria física</td>
-<td>Dos <code>./adreces</code> a llocs diferents</td>
-</tr>
-<tr class="even">
-<td><strong>Protecció</strong></td>
-<td>Un procés no pot accedir a la memòria d’un altre ni a la del nucli</td>
-<td><code>*(int *)0 = 1</code> → <em>segmentation fault</em></td>
-</tr>
-<tr class="odd">
-<td><strong>Compartició</strong></td>
-<td>Diversos processos poden compartir memòria quan es vol</td>
-<td>El codi de la <code>libc</code>, una sola còpia per a tothom</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li class="fragment">A més, volem fer servir <strong>bé</strong> la memòria física: poc espai perdut i poc temps de traducció.</li>
-</ul>
-</section>
-<section id="quan-es-tradueixen-les-adreces" class="slide level2">
-<h2>Quan es tradueixen les adreces?</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 24%">
-<col style="width: 33%">
-<col style="width: 42%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Moment</th>
-<th>Qui ho fa</th>
-<th>Conseqüència</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Compilació</strong></td>
-<td>El compilador genera adreces físiques</td>
-<td>El programa només pot anar en un lloc fix</td>
-</tr>
-<tr class="even">
-<td><strong>Càrrega</strong></td>
-<td>El carregador corregeix les adreces en carregar-lo</td>
-<td>No es pot moure un cop carregat</td>
-</tr>
-<tr class="odd">
-<td><strong>Execució</strong></td>
-<td>El <strong>maquinari</strong> (MMU) tradueix cada accés</td>
-<td>Es pot moure, protegir i compartir</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li class="fragment">Tots els SO d’ús general fan la traducció en <strong>temps d’execució</strong>.</li>
-<li class="fragment">Cost: una traducció per <strong>cada</strong> accés a memòria. Ha de ser molt ràpida: per això es fa per maquinari i amb memòries cau.</li>
-</ul>
 </section>
 <section id="resum" class="slide level2">
 <h2>Resum</h2>
 <div class="resum udl-component udl-resum">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-resum"></use></svg><span>Resum</span></div>
 <ul>
-<li class="fragment">Jerarquia: cada nivell és més gran i més lent; del DRAM al disc hi ha un factor ≈ 100 000.</li>
-<li class="fragment"><strong>Localitat</strong> temporal i espacial: és el que fa funcionar les memòries cau (i la memòria virtual).</li>
-<li class="fragment">Cau: <strong>etiqueta | índex | desplaçament</strong>; correspondència directa, associativa per conjunts, totalment associativa.</li>
-<li class="fragment"><span class="math inline">\(\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització}\)</span>.</li>
-<li class="fragment">Cada procés veu les seves <strong>pròpies adreces</strong>: cal traduir-les en temps d’execució amb maquinari.</li>
+<li class="fragment"><strong>OPT</strong> (referència), <strong>FIFO</strong> (simple, Belady), <strong>LRU</strong> (bo amb localitat, car), <strong>Clock</strong> (aproximació amb el bit A; també pot tenir Belady).</li>
+<li class="fragment">Algorismes de <strong>pila</strong> (LRU, OPT): més marcs mai no donen més fallades.</li>
+<li class="fragment"><strong>Conjunt de treball</strong>; si no hi cap: <strong>hiperpaginació</strong>. Solucions: control de càrrega, PFF, WSClock.</li>
+<li class="fragment"><strong><em>Page buffering</em></strong>: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.</li>
+<li class="fragment">Linux: <code>kswapd</code>, llistes actives/inactives (MGLRU), <em>swap</em>, OOM killer.</li>
 </ul>
 </div>
 

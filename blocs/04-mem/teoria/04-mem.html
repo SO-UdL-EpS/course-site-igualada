@@ -251,7 +251,7 @@ Jordi Mateo Fornés
 </div>
 <ul>
 <li class="fragment">Típicament de 64 a uns quants milers d’entrades, en un o dos nivells.</li>
-<li class="fragment">Les entrades petites (L1) són <strong>totalment associatives</strong>: es comparen totes alhora.</li>
+<li class="fragment">La TLB L1 és petita i <strong>molt associativa</strong> (totalment associativa a moltes implementacions ARM; de 4 a 6 vies als x86 recents).</li>
 <li class="fragment">Funciona per la <strong>localitat</strong>: un bucle fa milions d’accessos a unes poques pàgines.</li>
 </ul>
 </section>
@@ -378,20 +378,6 @@ Jordi Mateo Fornés
 <li class="fragment">Objectiu: que un atacant no pugui saber on és el codi que vol fer servir en un atac.</li>
 <li class="fragment">Es controla amb <code>/proc/sys/kernel/randomize_va_space</code> (2 per defecte) i es pot desactivar per a un procés: <code>setarch -R ./programa</code>.</li>
 </ul>
-<aside class="notes">
-<p><strong>Temps: 2’.</strong> Recordeu la demo de 06a: dues execucions donen adreces diferents. Amb <code>setarch -R</code>, sempre les mateixes. Per depurar és pràctic desactivar-lo (GDB ho fa per defecte).</p>
-<p>Requisit: el programa s’ha de compilar com a codi independent de la posició (PIE, per defecte a Debian). Per això el codi surt a adreces 0x55… i no a 0x400000.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="usuari-i-nucli" class="slide level2">
 <h2>Usuari i nucli</h2>

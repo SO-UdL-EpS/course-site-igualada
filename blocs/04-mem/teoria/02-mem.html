@@ -324,9 +324,9 @@ Jordi Mateo Fornés
 <ul>
 <li class="fragment">Per a particions fixes: <strong><em>best-available-fit</em></strong> (la partició lliure més ajustada) i <strong><em>best-fit-only</em></strong> (la més ajustada de totes; si està ocupada, espera).</li>
 </ul>
-<div class="exercici fragment udl-component udl-exercici" title="Forats lliures: 10, 4, 20, 18, 7, 9, 12, 15 MB (en aquest ordre)">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exercici"></use></svg><span>Exercici — Forats lliures: 10, 4, 20, 18, 7, 9, 12, 15 MB (en aquest ordre)</span></div>
-<p>On van tres processos de 12, 10 i 9 MB amb <em>first fit</em>? I amb <em>best fit</em>?</p>
+<div class="exercici fragment udl-component udl-exercici" title="Forats lliures: 100, 500, 200, 300 i 600 KB (en aquest ordre)">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exercici"></use></svg><span>Exercici — Forats lliures: 100, 500, 200, 300 i 600 KB (en aquest ordre)</span></div>
+<p>On van processos de 210, 420, 110 i 430 KB amb <em>first fit</em>, <em>best fit</em> i <em>worst fit</em>?</p>
 </div>
 </section>
 <section id="compactació-i-swapping" class="slide level2">
@@ -405,7 +405,7 @@ Jordi Mateo Fornés
 </table>
 </div><div class="column" style="width:60%;">
 <ol type="1">
-<li class="fragment">Segment 3 &lt; nombre de segments (4) ✓.</li>
+<li class="fragment">Segment 3 ≤ RLTS = 3 (índex del darrer segment) ✓.</li>
 <li class="fragment">Desplaçament 250H &lt; límit 1000H ✓.</li>
 <li class="fragment">Física = 1500H + 250H = <strong>1750H</strong>.</li>
 </ol>
