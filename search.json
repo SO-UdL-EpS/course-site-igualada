@@ -630,6 +630,510 @@
     ]
   },
   {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/05-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (V)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nExplicar la paginació sota demanda com una memòria cau totalment associativa del disc.\nDescriure el tractament d’una fallada de pàgina i distingir-ne els tipus.\nExplicar el copy-on-write i mesurar fallades menors i majors a Linux.\nCalcular el temps efectiu d’accés amb fallades de pàgina amb una convenció explícita.\nAplicar l’assignació de marcs (mínim, igualitària, proporcional) i distingir reemplaçament local i global.\n\n\n\nPrerequisits — Necessites recordar\n\nAMAT i escriptura diferida.\nTaula de pàgines i bits V, A, D.\nRegions.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#la-memòria-principal-com-a-cau-del-disc",
+    "href": "blocs/04-mem/teoria/05-mem.html#la-memòria-principal-com-a-cau-del-disc",
+    "title": "Gestió de la memòria (V)",
+    "section": "La memòria principal com a cau del disc",
+    "text": "La memòria principal com a cau del disc\n\nUna pàgina només es porta a memòria quan s’hi accedeix (sota demanda).\nLa memòria principal fa de cau del disc:\n\n\n\n\n\n\n\n\n\nCau\nMemòria virtual\n\n\n\n\nLínia de 64 B\nPàgina de 4 KB\n\n\nFallada de cau\nFallada de pàgina\n\n\nPenalització ≈ 100 ns\nPenalització ≈ 100 µs (SSD) o ≈ 8 ms (HDD)\n\n\nAssociativitat limitada\nTotalment associativa: qualsevol pàgina a qualsevol marc\n\n\nReemplaçament per maquinari\nReemplaçament pel SO\n\n\nWrite-back amb bit dirty\nWrite-back amb bit D",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#què-aconseguim",
+    "href": "blocs/04-mem/teoria/05-mem.html#què-aconseguim",
+    "title": "Gestió de la memòria (V)",
+    "section": "Què aconseguim",
+    "text": "Què aconseguim\n\nUn procés pot ser més gran que la memòria física.\nMés processos a memòria alhora: cadascun només hi té el seu conjunt de treball.\nArrencar un programa és ràpid: no cal carregar-lo sencer.\nLes pàgines que no es toquen mai (opcions d’un programa que no es fan servir) no ocupen memòria.\n\n\nError Comú — Cost\nEl temps d’accés deixa de ser previsible: un load pot trigar 1 ns o 8 ms segons si la pàgina és a memòria.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#fallada-de-pàgina-què-fa-el-so",
+    "href": "blocs/04-mem/teoria/05-mem.html#fallada-de-pàgina-què-fa-el-so",
+    "title": "Gestió de la memòria (V)",
+    "section": "Fallada de pàgina: què fa el SO",
+    "text": "Fallada de pàgina: què fa el SO\n\nLa MMU troba V = 0 i genera una excepció. El procés queda aturat a la instrucció.\nEl SO busca la regió que conté l’adreça:\n\ncap regió, o permisos incorrectes → accés il·legal: SIGSEGV;\nregió correcta → fallada legítima.\n\nBusca un marc lliure. Si no n’hi ha, en tria una víctima i, si té D = 1, l’escriu al disc.\nPorta la pàgina (del fitxer, de l’àrea d’intercanvi, o la posa a zeros). Mentrestant, executa un altre procés.\nActualitza l’entrada (marc, V = 1) i torna a executar la instrucció que ha fallat.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#tipus-de-fallades",
+    "href": "blocs/04-mem/teoria/05-mem.html#tipus-de-fallades",
+    "title": "Gestió de la memòria (V)",
+    "section": "Tipus de fallades",
+    "text": "Tipus de fallades\n\n\n\n\n\n\n\n\nTipus\nCas\nCost\n\n\n\n\nMenor (minor)\nLa pàgina ja és a memòria (a la cau de pàgines, o és una pàgina nova de zeros): només cal actualitzar la taula\n≈ µs\n\n\nMajor (major)\nCal llegir del disc\n≈ 100 µs (SSD) – 10 ms (HDD)\n\n\nCopy-on-write\nEscriptura a una pàgina compartida marcada només lectura: se’n fa una còpia\n≈ µs (menor)\n\n\nIl·legal\nFora de regió o sense permís\nSenyal SIGSEGV",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#copy-on-write-demostració",
+    "href": "blocs/04-mem/teoria/05-mem.html#copy-on-write-demostració",
+    "title": "Gestió de la memòria (V)",
+    "section": "Copy-on-write: demostració",
+    "text": "Copy-on-write: demostració\nchar *p = malloc(64 MB);       // crear la regió: cap marc\nmemset(p, 1, 64 MB);           // tocar-la: una fallada per pàgina\nif (fork() == 0) {\n    escriure(p, 32 MB);        // el fill escriu la meitat\n    llegir(p + 32 MB, 32 MB);  // i llegeix l'altra meitat\n}\nmalloc: 3 fallades | memset: 16385 fallades (16384 pàgines)\nfill: escriure 32 MB -&gt; 8193 fallades\nfill: llegir 32 MB  -&gt; 0 fallades\n\nfork() no copia la memòria: les pàgines es comparteixen marcades com a només lectura.\nNomés es copia una pàgina quan algú hi escriu: 8 192 pàgines = 32 MB.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#temps-de-portar-una-pàgina",
+    "href": "blocs/04-mem/teoria/05-mem.html#temps-de-portar-una-pàgina",
+    "title": "Gestió de la memòria (V)",
+    "section": "Temps de portar una pàgina",
+    "text": "Temps de portar una pàgina\n\nDisc dur: \\(T = T_{cerca} + T_{latència} + T_{transferència}\\).\n\n\\(T_{latència}\\) = mitja volta: el temps mitjà perquè el sector passi per sota del capçal.\n\\(T_{cerca}\\) = moure el capçal fins a la pista.\n\nSSD/NVMe: no hi ha parts mecàniques; ≈ 20–100 µs per a una lectura aleatòria de 4 KB.\n\n\nExemple — 7 500 rpm, cerca 2 ms, 100 000 paraules/s, pàgines de 1 000 paraules\n\n\\(T_{latència} = \\frac{1}{2} \\cdot \\frac{60}{7500}\\) s = 4 ms.\n\\(T_{transferència} = \\frac{1000}{100000}\\) = 10 ms.\n\\(T\\) = 2 + 4 + 10 = 16 ms.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#la-fórmula-i-la-convenció-del-curs",
+    "href": "blocs/04-mem/teoria/05-mem.html#la-fórmula-i-la-convenció-del-curs",
+    "title": "Gestió de la memòria (V)",
+    "section": "La fórmula i la convenció del curs",
+    "text": "La fórmula i la convenció del curs\n\\[\\text{TEA} = (1 - p) \\cdot T_{sense\\ fallada} + p \\cdot T_{amb\\ fallada}\\]\non \\(p\\) és la probabilitat de fallada de pàgina.\n\nPista d'Examen — Convenció per comptar accessos\n\nSense fallada: accessos a les taules + 1 accés a la dada.\nAmb fallada: accessos a les taules (es detecta la fallada) + portar la pàgina (\\(T\\)) + actualitzar la taula + tornar a fer la traducció (la instrucció es reinicia) + 1 accés a la dada.\nSi la víctima té D = 1: un \\(T\\) més per escriure-la.\nSi l’enunciat no dona el temps d’actualitzar la taula, compta’l com un accés a memòria (\\(T_a\\)).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#exercici-paginació-sense-tlb",
+    "href": "blocs/04-mem/teoria/05-mem.html#exercici-paginació-sense-tlb",
+    "title": "Gestió de la memòria (V)",
+    "section": "Exercici: paginació sense TLB",
+    "text": "Exercici: paginació sense TLB\nDisc de l’exemple anterior (\\(T\\) = 16 ms), \\(T_a\\) = 4 µs, \\(p\\) = 0,25, paginació amb la taula a memòria.\n\n\nSense fallada: taula + dada = \\(2 T_a\\) = 8 µs.\nAmb fallada: taula + \\(T\\) + actualitzar + taula + dada = \\(T + 4 T_a\\) = 16,016 ms.\n\\(\\text{TEA} = 0{,}75 \\cdot 8\\,\\mu s + 0{,}25 \\cdot 16{,}016\\,\\text{ms} = 0{,}006 + 4{,}004 =\\) 4,010 ms.\n\n\n\nExercici — Quina p és acceptable?\nAmb \\(t_{MP}\\) = 100 ns i fallades de 8 ms, quina \\(p\\) fa que el sistema sigui com a molt un 10 % més lent?\n\n\nSolució\n\\[p \\cdot 8\\,\\text{ms} \\le 10\\,\\text{ns} → p \\le 1{,}25 \\cdot 10^{-6}\\]\n\nCom a molt una fallada cada 800 000 accessos.\nAmb un SSD (100 µs): una cada 10 000.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#quants-marcs-per-procés",
+    "href": "blocs/04-mem/teoria/05-mem.html#quants-marcs-per-procés",
+    "title": "Gestió de la memòria (V)",
+    "section": "Quants marcs per procés?",
+    "text": "Quants marcs per procés?\n\nMínim: els que necessita la instrucció que més pàgines pot tocar, en el pitjor cas (cada element en una pàgina diferent).\n\n\nExemple — Instrucció de 2 paraules, OP1 i OP2 indirectes, RES directe\nInstrucció 2 (pot quedar partida entre dues pàgines) + OP1 2 (punter + dada) + OP2 2 + RES 1 = 7 marcs.\n\n\nIgualitària: \\(m\\) marcs i \\(n\\) processos → \\(\\lfloor m/n \\rfloor\\) cadascun.\nProporcional a la mida \\(s_i\\): \\(a_i = \\left\\lfloor \\dfrac{s_i}{\\sum_j s_j} \\cdot m \\right\\rfloor\\).\n\n\nExemple — 8 marcs; P1 6 pàgines, P2 3, P3 2\nIgualitària: 2, 2, 2 (sobren 2). Proporcional: \\(\\lfloor 4{,}36 \\rfloor\\), \\(\\lfloor 2{,}18 \\rfloor\\), \\(\\lfloor 1{,}09 \\rfloor\\) = 4, 2, 1 (sobra 1).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#reemplaçament-local-o-global",
+    "href": "blocs/04-mem/teoria/05-mem.html#reemplaçament-local-o-global",
+    "title": "Gestió de la memòria (V)",
+    "section": "Reemplaçament local o global",
+    "text": "Reemplaçament local o global\n\n\n\n\n\n\n\n\n\nLocal\nGlobal\n\n\n\n\nLa víctima és…\nuna pàgina del mateix procés\nqualsevol pàgina del sistema\n\n\nAvantatge\nUn procés no perjudica els altres\nEls marcs van on fan falta\n\n\nInconvenient\nMarcs ociosos en un procés i fallades en un altre\nUn procés amb mala localitat pot “robar” marcs als altres\n\n\n\n\nAssignació (quants marcs) i abast del reemplaçament (d’on surt la víctima) són dues decisions independents.\nLinux fa servir reemplaçament global, amb límits per grup (cgroups).\nmlock(): fixar pàgines a memòria; mai no seran víctimes.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/05-mem.html#resum",
+    "href": "blocs/04-mem/teoria/05-mem.html#resum",
+    "title": "Gestió de la memòria (V)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nPaginació sota demanda: la MP és una cau totalment associativa del disc, amb write-back.\nFallada: excepció → comprovar la regió → marc lliure o víctima → portar la pàgina → reiniciar la instrucció.\nFallades menors, majors, copy-on-write i il·legals. fork() + COW: només es copia el que s’escriu.\nTEA = \\((1-p)\\,T_{sense} + p\\,T_{amb}\\) amb la convenció del curs. Cal \\(p \\lesssim 10^{-6}\\).\nAssignació (mínim, igualitària, proporcional) i reemplaçament (local o global) són decisions independents.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (V)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/04-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nExplicar què és la TLB, com s’organitza i què passa en un canvi de context.\nCalcular el temps efectiu d’accés amb TLB i taules multinivell.\nLlegir /proc/&lt;pid&gt;/maps i identificar-hi les regions d’un procés.\nExplicar l’ASLR, la divisió usuari/nucli i per què hi ha KPTI.\nEnumerar les diferències principals entre la traducció de x86-64 i ARM64.\n\n\n\nPrerequisits — Necessites recordar\n\nMemòries cau i AMAT.\nPaginació multinivell.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#el-problema",
+    "href": "blocs/04-mem/teoria/04-mem.html#el-problema",
+    "title": "Gestió de la memòria (IV)",
+    "section": "El problema",
+    "text": "El problema\n\nAmb 4 nivells, traduir una adreça sense ajuda vol dir 4 accessos a memòria per a les taules + 1 per a la dada.\nCada load o store seria 5 vegades més lent.\n\n\nDefinició — TLB (Translation Lookaside Buffer)\nMemòria cau petita, dins de la MMU, que guarda traduccions recents pàgina → marc (amb els permisos).\n\n\nTípicament de 64 a uns quants milers d’entrades, en un o dos nivells.\nLes entrades petites (L1) són totalment associatives: es comparen totes alhora.\nFunciona per la localitat: un bucle fa milions d’accessos a unes poques pàgines.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#encert-i-fallada-de-tlb",
+    "href": "blocs/04-mem/teoria/04-mem.html#encert-i-fallada-de-tlb",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Encert i fallada de TLB",
+    "text": "Encert i fallada de TLB\n\n\n\n\n\n\n\n\nQuè passa\n\n\n\n\nEncert\nLa TLB dona el marc en ≈ 1 cicle → accés a la dada\n\n\nFallada\nCal recórrer la taula de pàgines (page walk) → s’omple la TLB → accés a la dada\n\n\nFallada de TLB + pàgina no vàlida\nExcepció de fallada de pàgina → el SO\n\n\n\n\nA x86-64 i ARM64, el recorregut el fa el maquinari.\nEn altres arquitectures (MIPS, alguns RISC), la fallada de TLB és una excepció i el recorregut el fa el SO.\n\n\nError Comú — Fallada de TLB ≠ fallada de pàgina\nUna fallada de TLB costa desenes o centenars de nanosegons i la resol el maquinari. Una fallada de pàgina pot costar mil·lisegons i la resol el SO. Una fallada de TLB no implica una fallada de pàgina.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#temps-efectiu-daccés-amb-tlb",
+    "href": "blocs/04-mem/teoria/04-mem.html#temps-efectiu-daccés-amb-tlb",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Temps efectiu d’accés amb TLB",
+    "text": "Temps efectiu d’accés amb TLB\nAmb \\(p\\) = taxa d’encerts de la TLB i \\(n\\) nivells de taula:\n\\[\\text{TEA} = p \\cdot (t_{TLB} + t_{MP}) + (1 - p) \\cdot (t_{TLB} + n \\cdot t_{MP} + t_{MP})\\]\n\nExemple — x86-64 (n = 4), t_TLB = 1 ns, t_MP = 100 ns, p = 0,99\n\nEncert: \\(1 + 100 = 101\\) ns. Fallada: \\(1 + 4 \\cdot 100 + 100 = 501\\) ns.\n\\(\\text{TEA} = 0{,}99 \\cdot 101 + 0{,}01 \\cdot 501 = 99{,}99 + 5{,}01 = 105\\) ns.\nNomés un 5 % més lent que sense traducció.\nAmb \\(p\\) = 0,90: 141 ns.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#canvis-de-context-i-abast-de-la-tlb",
+    "href": "blocs/04-mem/teoria/04-mem.html#canvis-de-context-i-abast-de-la-tlb",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Canvis de context i abast de la TLB",
+    "text": "Canvis de context i abast de la TLB\n\nCada procés té la seva taula: en canviar de procés, les entrades de la TLB ja no valen.\n\nOpció 1: buidar la TLB (car: el procés nou comença amb fallades).\nOpció 2: etiquetar cada entrada amb un identificador de l’espai d’adreces: PCID a x86, ASID a ARM.\n\nAbast de la TLB = entrades × mida de pàgina. 1536 entrades × 4 KB = 6 MB.\n\nAmb pàgines de 2 MB, les mateixes entrades cobreixen 3 GB: per això les bases de dades i les màquines virtuals fan servir pàgines grans.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#tlb-i-cau-en-parallel",
+    "href": "blocs/04-mem/teoria/04-mem.html#tlb-i-cau-en-parallel",
+    "title": "Gestió de la memòria (IV)",
+    "section": "TLB i cau en paral·lel",
+    "text": "TLB i cau en paral·lel\n\nLa L1 de dades s’indexa amb bits de l’adreça virtual i es compara l’etiqueta amb l’adreça física (VIPT).\nAixí la cau busca el conjunt mentre la TLB tradueix.\nNomés funciona si els bits d’índex i desplaçament de la cau són dins del desplaçament de pàgina:\n\n\n\\[\\frac{\\text{mida de la cau}}{\\text{nombre de vies}} \\le \\text{mida de pàgina}\\]\n\nL1 de 32 KB amb 8 vies: \\(32\\,\\text{KB} / 8 = 4\\,\\text{KB}\\)",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#procpidmaps",
+    "href": "blocs/04-mem/teoria/04-mem.html#procpidmaps",
+    "title": "Gestió de la memòria (IV)",
+    "section": "/proc/<pid>/maps",
+    "text": "/proc/&lt;pid&gt;/maps\n$ cat /proc/self/maps\n5581d8a00000-5581d8a02000 r--p 00000000 08:01 1835   /usr/bin/cat\n5581d8a02000-5581d8a07000 r-xp 00002000 08:01 1835   /usr/bin/cat\n5581d8a0c000-5581d8a0d000 rw-p 0000b000 08:01 1835   /usr/bin/cat\n5581d9b1e000-5581d9b3f000 rw-p 00000000 00:00 0      [heap]\n7f2a1c600000-7f2a1c628000 r--p 00000000 08:01 2370   /usr/lib/x86_64-linux-gnu/libc.so.6\n7f2a1c628000-7f2a1c7bd000 r-xp 00028000 08:01 2370   /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffd4c1e9000-7ffd4c20a000 rw-p 00000000 00:00 0      [stack]\n7ffd4c3f0000-7ffd4c3f2000 r-xp 00000000 00:00 0      [vdso]\n\nCada línia és una regió (VMA): rang d’adreces, permisos, fitxer d’origen.\np = privada (copy-on-write), s = compartida.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#regions-i-taula-de-pàgines",
+    "href": "blocs/04-mem/teoria/04-mem.html#regions-i-taula-de-pàgines",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Regions i taula de pàgines",
+    "text": "Regions i taula de pàgines\n\nEl nucli guarda, per a cada procés, la llista de regions (què és legal) i la taula de pàgines (què és a memòria ara).\nUna regió pot existir sense que cap de les seves pàgines tingui marc assignat.\nQuan el procés hi accedeix per primer cop: fallada de pàgina → el nucli comprova que l’adreça és dins d’una regió → assigna el marc.\n\n\nConcepte — Crides que creen regions\n\nmmap(): projectar un fitxer o reservar memòria anònima.\nbrk(): fer créixer el heap.\nexecve(): crea les regions del programa i de l’intèrpret dinàmic.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#aslr",
+    "href": "blocs/04-mem/teoria/04-mem.html#aslr",
+    "title": "Gestió de la memòria (IV)",
+    "section": "ASLR",
+    "text": "ASLR\n\nAddress Space Layout Randomization: el nucli col·loca el codi, el heap, la pila, les biblioteques i el mmap a adreces aleatòries a cada execució.\nObjectiu: que un atacant no pugui saber on és el codi que vol fer servir en un atac.\nEs controla amb /proc/sys/kernel/randomize_va_space (2 per defecte) i es pot desactivar per a un procés: setarch -R ./programa.\n\n\nTemps: 2’. Recordeu la demo de 06a: dues execucions donen adreces diferents. Amb setarch -R, sempre les mateixes. Per depurar és pràctic desactivar-lo (GDB ho fa per defecte).\nRequisit: el programa s’ha de compilar com a codi independent de la posició (PIE, per defecte a Debian). Per això el codi surt a adreces 0x55… i no a 0x400000.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#usuari-i-nucli",
+    "href": "blocs/04-mem/teoria/04-mem.html#usuari-i-nucli",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Usuari i nucli",
+    "text": "Usuari i nucli\n\nAdreces canòniques (48 bits): els bits 63–48 són còpia del bit 47.\n\nUsuari: 0x0000000000000000 – 0x00007fffffffffff.\nNucli: 0xffff800000000000 – 0xffffffffffffffff.\n\nLes entrades de la meitat alta de la PML4 són les mateixes per a tots els processos.\nLa protecció la dona el bit U/S de les entrades, no la divisió.\nKPTI (des de 2018, per Meltdown): en mode usuari, el procés té una taula on el nucli no hi és (excepte un mínim per entrar-hi).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#x86-64-i-arm64",
+    "href": "blocs/04-mem/teoria/04-mem.html#x86-64-i-arm64",
+    "title": "Gestió de la memòria (IV)",
+    "section": "x86-64 i ARM64",
+    "text": "x86-64 i ARM64\n\n\n\n\n\n\n\n\n\nx86-64\nARM64 (AArch64)\n\n\n\n\nMida de pàgina\n4 KB (2 MB, 1 GB)\n4 KB, 16 KB o 64 KB (granularitat configurable)\n\n\nNivells amb 4 KB i 48 bits\n4 (PML4, PDPT, PD, PT)\n4 (L0, L1, L2, L3)\n\n\nRegistre de la taula\nCR3 (una taula)\nTTBR0 (usuari) i TTBR1 (nucli): dues taules\n\n\nSeparació usuari/nucli\nAdreces canòniques, meitat alta compartida\nEl bit més alt tria TTBR0 o TTBR1\n\n\nIdentificador d’espai\nPCID (12 bits)\nASID (8 o 16 bits)\n\n\nPermisos\nR/W, U/S, NX\nAP (accés), UXN, PXN (no executable a usuari / nucli)\n\n\nBits A i D\nSempre per maquinari\nPer maquinari o per programari (segons la implementació)\n\n\n\n\nDebian arm64 fa servir pàgines de 4 KB (getconf PAGESIZE); macOS i Linux natiu en Apple Silicon, 16 KB.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/04-mem.html#resum",
+    "href": "blocs/04-mem/teoria/04-mem.html#resum",
+    "title": "Gestió de la memòria (IV)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nTLB: cau de traduccions; encert ≈ 1 cicle; fallada → recorregut de 4 nivells per maquinari.\nTEA amb TLB i \\(n\\) nivells: \\(p(t_{TLB} + t_{MP}) + (1-p)(t_{TLB} + (n+1)\\,t_{MP})\\).\nCanvi de context: buidar la TLB o fer servir PCID/ASID. Abast de la TLB i pàgines grans.\nLinux: regions (/proc/&lt;pid&gt;/maps) + taula de pàgines. ASLR. U/S i KPTI.\nARM64: mateixa idea; granularitat 4/16/64 KB, TTBR0/TTBR1, ASID.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (IV)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/06-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nAplicar OPT, FIFO, LRU i Clock a una seqüència de referències.\nExplicar l’anomalia de Belady i per què LRU i OPT no la tenen.\nDefinir el conjunt de treball i explicar la hiperpaginació i com s’evita.\nDescriure el page buffering i com reclama memòria Linux.\n\n\n\nPrerequisits — Necessites recordar\n\nFallada de pàgina, bits A (R) i D (M), reemplaçament local i global.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#opt-el-límit-teòric",
+    "href": "blocs/04-mem/teoria/06-mem.html#opt-el-límit-teòric",
+    "title": "Gestió de la memòria (VI)",
+    "section": "OPT: el límit teòric",
+    "text": "OPT: el límit teòric\n\nExpulsa la pàgina que trigarà més a tornar-se a fer servir.\nMinimitza el nombre de fallades, però cal conèixer el futur: s’usa com a referència.\n\n\nExemple — 3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n5\n9\n7\n\n\nM2\n\n7\n7\n8\n8\n12\n12\n12\n8\n8\n8\n8\n\n\nM3\n\n\n5\n5\n10\n10\n10\n10\n10\n10\n10\n10\n\n\nFallada\n✓\n✓\n✓\n✓\n✓\n✓\n\n\n✓\n✓\n✓\n✓\n\n\n\n10 fallades.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#fifo-i-lru",
+    "href": "blocs/04-mem/teoria/06-mem.html#fifo-i-lru",
+    "title": "Gestió de la memòria (VI)",
+    "section": "FIFO i LRU",
+    "text": "FIFO i LRU\n\n\nFIFO: expulsa la que fa més temps que és a memòria.\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n8\n8\n8\n0\n0\n0\n0\n9\n9\n\n\nM2\n\n7\n7\n7\n10\n10\n10\n10\n8\n8\n8\n7\n\n\nM3\n\n\n5\n5\n5\n12\n12\n12\n12\n5\n5\n5\n\n\nF\n✓\n✓\n✓\n✓\n✓\n✓\n✓\n\n✓\n✓\n✓\n✓\n\n\n\n11 fallades.\n\nLRU: expulsa la que fa més temps que no es fa servir.\n\n\n\nRef\n0\n7\n5\n8\n10\n12\n0\n10\n8\n5\n9\n7\n\n\n\n\nM1\n0\n0\n0\n8\n8\n8\n0\n0\n0\n5\n5\n5\n\n\nM2\n\n7\n7\n7\n10\n10\n10\n10\n10\n10\n9\n9\n\n\nM3\n\n\n5\n5\n5\n12\n12\n12\n8\n8\n8\n7\n\n\nF\n✓\n✓\n✓\n✓\n✓\n✓\n✓\n\n✓\n✓\n✓\n✓\n\n\n\n11 fallades.\n\n\nAquesta seqüència té poca localitat: LRU no hi guanya res. Amb localitat, LRU s’acosta a OPT.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#anomalia-de-belady",
+    "href": "blocs/04-mem/teoria/06-mem.html#anomalia-de-belady",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Anomalia de Belady",
+    "text": "Anomalia de Belady\n1 2 3 4 1 2 5 1 2 3 4 5 amb FIFO: 9 fallades amb 3 marcs i 10 amb 4.\n\nMés memòria, més fallades. També passa amb Clock (9 i 10 amb la mateixa seqüència).\nNo passa amb LRU ni OPT: són algorismes de pila.\n\n\nDefinició — Algorisme de pila\nEl conjunt de pàgines a memòria amb \\(n\\) marcs és sempre un subconjunt del que hi hauria amb \\(n+1\\) marcs. Per tant, més marcs mai no poden donar més fallades.\n\n\nLRU: amb \\(n\\) marcs hi ha les \\(n\\) pàgines usades més recentment, que també són dins de les \\(n+1\\) més recents.\nFIFO: amb 4 marcs pot haver expulsat una pàgina que amb 3 marcs encara hi seria.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#aproximar-lru-el-bit-de-referència",
+    "href": "blocs/04-mem/teoria/06-mem.html#aproximar-lru-el-bit-de-referència",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Aproximar LRU: el bit de referència",
+    "text": "Aproximar LRU: el bit de referència\n\nEl maquinari posa A = 1 (referenciada) en cada accés a una pàgina. El SO la pot posar a 0.\nClock (segona oportunitat): els marcs en cercle i una agulla.\n\nSi A = 0: víctima.\nSi A = 1: es posa A = 0 i l’agulla avança (segona oportunitat).\n\n\n\nExemple — 3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar\n11 fallades (en aquesta seqüència, igual que FIFO).\n\n\nSi totes tenen A = 1, l’agulla fa una volta sencera i Clock es comporta com FIFO.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#clock-amb-bits-a-i-d",
+    "href": "blocs/04-mem/teoria/06-mem.html#clock-amb-bits-a-i-d",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Clock amb bits A i D",
+    "text": "Clock amb bits A i D\nPreferim expulsar pàgines netes (D = 0): no cal escriure-les al disc.\n\n\n\nClasse\nA\nD\nSignificat\nPreferència\n\n\n\n\n0\n0\n0\nNi usada ni modificada\nMillor víctima\n\n\n1\n0\n1\nNo usada recentment, però bruta\nCal escriure-la abans\n\n\n2\n1\n0\nUsada, neta\n\n\n\n3\n1\n1\nUsada i bruta\nPitjor víctima\n\n\n\n\nLes pàgines brutes es poden escriure en segon pla abans de necessitar-les com a víctimes.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#conjunt-de-treball-i-hiperpaginació",
+    "href": "blocs/04-mem/teoria/06-mem.html#conjunt-de-treball-i-hiperpaginació",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Conjunt de treball i hiperpaginació",
+    "text": "Conjunt de treball i hiperpaginació\n\nDefinició — Conjunt de treball (Denning, 1968)\n\\(W(t, \\Delta)\\) = el conjunt de pàgines referenciades en les darreres \\(\\Delta\\) referències (o el darrer interval de temps \\(\\Delta\\)).\n\n\nSi cada procés té a memòria el seu conjunt de treball, té poques fallades.\nSi \\(\\sum_i |W_i| &gt;\\) marcs disponibles: els processos s’expulsen pàgines útils l’un a l’altre → fallades constants → hiperpaginació (thrashing).\nSímptoma: el disc treballa al 100 % i la CPU no fa res útil.\n\n\nError Comú\nUn planificador antic veia la CPU ociosa i admetia més processos. Amb hiperpaginació, això ho empitjora.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#com-sevita",
+    "href": "blocs/04-mem/teoria/06-mem.html#com-sevita",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Com s’evita",
+    "text": "Com s’evita\n\nControl de càrrega: si \\(\\sum |W_i|\\) no hi cap, suspendre processos sencers (treure’ls de memòria) fins que hi càpiga.\nFreqüència de fallades (PFF): mesurar les fallades per segon de cada procés.\n\nMassa fallades → donar-li més marcs.\nMolt poques → treure-li’n.\nNo hi ha marcs per donar → suspendre algun procés.\n\nWSClock: Clock que, a més d’A, mira quant fa que no s’usa la pàgina.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#wsclock",
+    "href": "blocs/04-mem/teoria/06-mem.html#wsclock",
+    "title": "Gestió de la memòria (VI)",
+    "section": "WSClock",
+    "text": "WSClock\nCada pàgina guarda el temps de l’últim ús (actualitzat quan l’agulla la troba amb A = 1). Amb un llindar \\(\\tau\\):\n\nA = 1 → posar A = 0, actualitzar el temps de l’últim ús, avançar.\nA = 0 i edat &gt; τ (fora del conjunt de treball):\n\nD = 0 → víctima;\nD = 1 → programar l’escriptura al disc i avançar (serà neta més endavant).\n\nA = 0 i edat ≤ τ → és al conjunt de treball: avançar.\nSi es fa una volta sencera: triar una pàgina neta qualsevol, o esperar que acabi una escriptura.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#page-buffering",
+    "href": "blocs/04-mem/teoria/06-mem.html#page-buffering",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Page buffering",
+    "text": "Page buffering\n\nEl SO manté una reserva de marcs lliures. Una fallada agafa un marc de la reserva sense esperar cap escriptura.\nQuan la reserva baixa per sota d’un llindar, el SO hi afegeix víctimes:\n\nnetes → llista lliure;\nbrutes → llista de modificades → s’escriuen al disc en segon pla → llista lliure.\n\nUna pàgina de la llista lliure encara conserva el contingut: si es torna a referenciar, es recupera sense E/S (fallada menor).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#com-ho-fa-linux",
+    "href": "blocs/04-mem/teoria/06-mem.html#com-ho-fa-linux",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Com ho fa Linux",
+    "text": "Com ho fa Linux\n\nkswapd: fil del nucli que reclama memòria en segon pla quan els marcs lliures baixen de la marca d’aigua low fins a recuperar la high (és el page buffering).\nDues llistes per tipus de pàgina: actives i inactives (aproximació a LRU amb el bit A). Des de la 6.1, opcionalment MGLRU (diverses generacions).\nLes pàgines de fitxers netes simplement s’alliberen; les anònimes brutes van a l’àrea d’intercanvi (swap, o zram comprimida en memòria).\nSi no es pot reclamar res: l’OOM killer mata el procés que considera menys important.\n\n\nfree -h                         # memòria total, usada, cau de pàgines, swap\nvmstat 1                        # si i so: pàgines llegides i escrites de swap per segon\ncat /proc/meminfo | head -20",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/06-mem.html#resum",
+    "href": "blocs/04-mem/teoria/06-mem.html#resum",
+    "title": "Gestió de la memòria (VI)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nOPT (referència), FIFO (simple, Belady), LRU (bo amb localitat, car), Clock (aproximació amb el bit A; també pot tenir Belady).\nAlgorismes de pila (LRU, OPT): més marcs mai no donen més fallades.\nConjunt de treball; si no hi cap: hiperpaginació. Solucions: control de càrrega, PFF, WSClock.\nPage buffering: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.\nLinux: kswapd, llistes actives/inactives (MGLRU), swap, OOM killer.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (VI)"
+    ]
+  },
+  {
     "objectID": "blocs/07-shell/teoria/02-shell.html#objectius-de-la-sessió",
     "href": "blocs/07-shell/teoria/02-shell.html#objectius-de-la-sessió",
     "title": "Shell scripting (II)",
@@ -7275,6 +7779,608 @@
       "Bloc 5 · Shell Scripting",
       "Teoria",
       "Shell scripting (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/01-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (I)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nSituar cada nivell de la jerarquia de memòria pel seu ordre de magnitud de latència.\nExplicar la localitat temporal i espacial i reconèixer-la en un bucle.\nDescompondre una adreça en etiqueta, índex i desplaçament per a una memòria cau.\nCalcular el temps mitjà d’accés.\nRecordar com és l’espai d’adreces d’un procés i per què cal traduir-lo.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#ordres-de-magnitud",
+    "href": "blocs/04-mem/teoria/01-mem.html#ordres-de-magnitud",
+    "title": "Gestió de la memòria (I)",
+    "section": "Ordres de magnitud",
+    "text": "Ordres de magnitud\n\n\n\nNivell\nMida típica\nLatència aproximada\nSi 1 ns fos 1 segon\n\n\n\n\nRegistres\n&lt; 1 KB\n&lt; 1 ns\n&lt; 1 s\n\n\nCau L1\n32–64 KB\n≈ 1 ns\n1 s\n\n\nCau L2\n0,5–2 MB\n≈ 4 ns\n4 s\n\n\nCau L3\n8–64 MB\n≈ 15–40 ns\n≈ 30 s\n\n\nMemòria principal (DRAM)\n8–64 GB\n≈ 80–100 ns\n≈ 1,5 min\n\n\nSSD NVMe (lectura aleatòria 4 KB)\n0,5–4 TB\n≈ 20–100 µs\n≈ 1 dia\n\n\nDisc dur (HDD)\n1–20 TB\n≈ 5–10 ms\n≈ 3 mesos\n\n\n\n\nCada nivell és més gran, més barat i més lent que l’anterior.\nDel DRAM al disc dur hi ha un factor de ≈ 100 000.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#localitat",
+    "href": "blocs/04-mem/teoria/01-mem.html#localitat",
+    "title": "Gestió de la memòria (I)",
+    "section": "Localitat",
+    "text": "Localitat\n\nLocalitat temporal: una adreça que s’ha fet servir es tornarà a fer servir aviat (variables d’un bucle, el codi del bucle).\nLocalitat espacial: si s’ha fet servir una adreça, aviat es faran servir les veïnes (recórrer un vector, executar instruccions seguides).\n\n\nLaboratori (Lab) — Recórrer una matriu de 4096 × 4096 enters (64 MB)\nfor (i = 0; i &lt; N; i++) for (j = 0; j &lt; N; j++) sum += A[i][j];   // per files\nfor (j = 0; j &lt; N; j++) for (i = 0; i &lt; N; i++) sum += A[i][j];   // per columnes\nper files: 0.043 s | per columnes: 0.204 s\n\n\nMateixes operacions, mateixes dades: ≈ 5 vegades més lent per columnes. Només ha canviat l’ordre dels accessos.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#com-funciona-una-memòria-cau",
+    "href": "blocs/04-mem/teoria/01-mem.html#com-funciona-una-memòria-cau",
+    "title": "Gestió de la memòria (I)",
+    "section": "Com funciona una memòria cau",
+    "text": "Com funciona una memòria cau\n\nLa cau guarda línies (blocs) de mida fixa, típicament 64 bytes.\nEncert (hit): la dada hi és. Fallada (miss): cal portar la línia sencera del nivell inferior.\nUna adreça física es divideix en tres camps:\n\n\n\n\n\netiqueta\níndex\ndesplaçament\n\n\n\n\nidentifica la línia\ntria el conjunt\nbyte dins de la línia\n\n\n\n\n\nConcepte — Temps mitjà d'accés (AMAT)\n\\[\\text{AMAT} = t_{encert} + \\text{taxa de fallades} \\cdot \\text{penalització de fallada}\\]",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#associativitat",
+    "href": "blocs/04-mem/teoria/01-mem.html#associativitat",
+    "title": "Gestió de la memòria (I)",
+    "section": "Associativitat",
+    "text": "Associativitat\n\n\n\n\n\n\n\n\nOrganització\nOn pot anar una línia\nComparacions per accés\n\n\n\n\nCorrespondència directa\nEn un sol lloc\n1\n\n\nAssociativa per conjunts (\\(k\\) vies)\nEn qualsevol de les \\(k\\) vies d’un conjunt\n\\(k\\) (en paral·lel)\n\n\nTotalment associativa\nEn qualsevol lloc\nTotes (en paral·lel)\n\n\n\n\nMés associativitat → menys fallades per conflicte, però maquinari més car i més lent.\nSi el conjunt és ple, cal triar una víctima: política de reemplaçament (LRU, aleatòria…).\n\n\nConcepte\nLa memòria principal fent de cau del disc és totalment associativa: qualsevol pàgina pot anar a qualsevol marc. Per això el reemplaçament hi és tan important.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#exemple-la-l1-dun-x86-64",
+    "href": "blocs/04-mem/teoria/01-mem.html#exemple-la-l1-dun-x86-64",
+    "title": "Gestió de la memòria (I)",
+    "section": "Exemple: la L1 d’un x86-64",
+    "text": "Exemple: la L1 d’un x86-64\nL1 de dades de 32 KB, 8 vies, línies de 64 B.\n\nExercici — Quants bits té cada camp?\n\n\nSolució\n\nLínies: \\(32\\,\\text{KB} / 64\\,\\text{B} = 512\\). Conjunts: \\(512 / 8 = 64\\).\nDesplaçament: $_2 64 = $ 6 bits. Índex: $_2 64 = $ 6 bits. Etiqueta: la resta.\nÍndex + desplaçament = 12 bits = la mida d’una pàgina de 4 KB.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#escriptures",
+    "href": "blocs/04-mem/teoria/01-mem.html#escriptures",
+    "title": "Gestió de la memòria (I)",
+    "section": "Escriptures",
+    "text": "Escriptures\n\nEscriptura directa (write-through): s’escriu a la cau i al nivell inferior alhora.\nEscriptura diferida (write-back): s’escriu només a la cau i es marca la línia com a bruta (dirty). Es copia avall quan se n’expulsa.\n\n\nConcepte\nLa memòria virtual fa escriptura diferida: una pàgina modificada només s’escriu al disc quan se n’expulsa. Per això les pàgines tenen un bit D (dirty), i expulsar-ne una de bruta costa el doble.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#repàs-el-mapa-de-memòria",
+    "href": "blocs/04-mem/teoria/01-mem.html#repàs-el-mapa-de-memòria",
+    "title": "Gestió de la memòria (I)",
+    "section": "Repàs: el mapa de memòria",
+    "text": "Repàs: el mapa de memòria\n\n\nint global;                          // dades (bss)\nint main(int argc, char **argv) {\n    int local;                       // pila\n    int *din = malloc(4);            // heap\n    printf(\"main   %p\\n\", (void *) main);\n    printf(\"global %p\\n\", (void *) &global);\n    printf(\"heap   %p\\n\", (void *) din);\n    printf(\"local  %p\\n\", (void *) &local);\n}\n\n\nCodi: lectura i execució.\nDades i bss: variables globals.\nHeap: creix cap amunt amb malloc.\nPila: creix cap avall amb les crides.\nEntremig: biblioteques i regions de mmap.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#dos-processos-la-mateixa-adreça",
+    "href": "blocs/04-mem/teoria/01-mem.html#dos-processos-la-mateixa-adreça",
+    "title": "Gestió de la memòria (I)",
+    "section": "Dos processos, la mateixa adreça",
+    "text": "Dos processos, la mateixa adreça\n$ ./adreces & ./adreces\nglobal 0x55d4c3a1c014        global 0x5601f2e3b014\n\nSi desactivem l’ASLR, tots dos processos imprimeixen la mateixa adreça per a global. I, en canvi, cada un té la seva variable.\nLes adreces que veu un procés no són adreces de la memòria física.\n\n\nReflexió — La pregunta de la unitat\nCom pot el sistema fer que molts processos facin servir les mateixes adreces sense trepitjar-se, sense que es puguin llegir l’un a l’altre, i sense que ho hagin de saber?",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#tres-objectius",
+    "href": "blocs/04-mem/teoria/01-mem.html#tres-objectius",
+    "title": "Gestió de la memòria (I)",
+    "section": "Tres objectius",
+    "text": "Tres objectius\n\n\n\n\n\n\n\n\nObjectiu\nQuè vol dir\nExemple\n\n\n\n\nReubicació\nEl programa funciona sigui on sigui de la memòria física\nDos ./adreces a llocs diferents\n\n\nProtecció\nUn procés no pot accedir a la memòria d’un altre ni a la del nucli\n*(int *)0 = 1 → segmentation fault\n\n\nCompartició\nDiversos processos poden compartir memòria quan es vol\nEl codi de la libc, una sola còpia per a tothom\n\n\n\n\nA més, volem fer servir bé la memòria física: poc espai perdut i poc temps de traducció.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#quan-es-tradueixen-les-adreces",
+    "href": "blocs/04-mem/teoria/01-mem.html#quan-es-tradueixen-les-adreces",
+    "title": "Gestió de la memòria (I)",
+    "section": "Quan es tradueixen les adreces?",
+    "text": "Quan es tradueixen les adreces?\n\n\n\n\n\n\n\n\nMoment\nQui ho fa\nConseqüència\n\n\n\n\nCompilació\nEl compilador genera adreces físiques\nEl programa només pot anar en un lloc fix\n\n\nCàrrega\nEl carregador corregeix les adreces en carregar-lo\nNo es pot moure un cop carregat\n\n\nExecució\nEl maquinari (MMU) tradueix cada accés\nEs pot moure, protegir i compartir\n\n\n\n\nTots els SO d’ús general fan la traducció en temps d’execució.\nCost: una traducció per cada accés a memòria. Ha de ser molt ràpida: per això es fa per maquinari i amb memòries cau.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/01-mem.html#resum",
+    "href": "blocs/04-mem/teoria/01-mem.html#resum",
+    "title": "Gestió de la memòria (I)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nJerarquia: cada nivell és més gran i més lent; del DRAM al disc hi ha un factor ≈ 100 000.\nLocalitat temporal i espacial: és el que fa funcionar les memòries cau (i la memòria virtual).\nCau: etiqueta | índex | desplaçament; correspondència directa, associativa per conjunts, totalment associativa.\n\\(\\text{AMAT} = t_{encert} + \\text{taxa de fallades} \\cdot \\text{penalització}\\).\nCada procés veu les seves pròpies adreces: cal traduir-les en temps d’execució amb maquinari.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (I)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/03-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (III)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nTraduir una adreça lògica a física amb una taula de pàgines.\nCalcular els bits de cada camp i la mida de la taula a partir dels paràmetres del sistema.\nExplicar per què una taula plana no és viable i com la resol la paginació multinivell.\nDescriure la paginació de x86-64: 4 nivells, 48 bits, pàgines de 4 KB, 2 MB i 1 GB.\nSituar la segmentació paginada com a mecanisme històric.\n\n\n\nPrerequisits — Necessites recordar...\n\nBase i límit, segmentació i fragmentació externa.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#la-idea",
+    "href": "blocs/04-mem/teoria/03-mem.html#la-idea",
+    "title": "Gestió de la memòria (III)",
+    "section": "La idea",
+    "text": "La idea\n\nL’espai lògic es divideix en pàgines de mida fixa (típicament 4 KB).\nLa memòria física es divideix en marcs (cel·les) de la mateixa mida.\nQualsevol pàgina pot anar a qualsevol marc: no cal contigüitat.\nLa taula de pàgines del procés diu, per a cada pàgina, en quin marc és.\n\n\n\n\n\n\n\n\n\n\nAdreça lògica\n→\nAdreça física\n\n\n\n\npàgina \\(p\\) | desplaçament \\(d\\)\n\\(\\text{marc} = TP[p]\\)\nmarc | desplaçament \\(d\\)\n\n\n\n\n\nEl desplaçament no es tradueix: només el número de pàgina.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#traducció-pas-a-pas",
+    "href": "blocs/04-mem/teoria/03-mem.html#traducció-pas-a-pas",
+    "title": "Gestió de la memòria (III)",
+    "section": "Traducció pas a pas",
+    "text": "Traducció pas a pas\n\n\nExemple — Pàgines de 4 KB (12 bits de desplaçament). Adreça lògica 36250H\n\n\\(p\\) = 36H, \\(d\\) = 250H (els 12 bits baixos).\n\\(p\\) = 36H ≤ RLTP (la darrera pàgina vàlida) ✓.\nEntrada \\(TP[36H]\\) a l’adreça \\(\\text{RBTP} + 36H \\cdot (\\text{mida d'entrada})\\): marc 02H, vàlida ✓.\nFísica = 02H | 250H = 2250H.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#entrades-de-la-taula-de-pàgines",
+    "href": "blocs/04-mem/teoria/03-mem.html#entrades-de-la-taula-de-pàgines",
+    "title": "Gestió de la memòria (III)",
+    "section": "Entrades de la taula de pàgines",
+    "text": "Entrades de la taula de pàgines\nModel genèric: número de marc + bits de control.\n\n\n\nBit\nSignificat\n\n\n\n\nV\nEntrada vàlida (la pàgina existeix i és a memòria)\n\n\nR / W / X\nPermisos de lectura, escriptura i execució\n\n\nA (o Ref)\nReferenciada: el maquinari la marca en accedir-hi\n\n\nD (o M)\nModificada (dirty): el maquinari la marca en escriure-hi\n\n\n\n\nConcepte — x86-64 real\n64 bits per entrada: P (present), R/W, U/S (accessible des de mode usuari), A, D, NX (no executable), marc als bits 12–51.\n\n\nError Comú — Notació\nEn aquest curs, D (o M) vol dir modificada. No la confongueu amb present a memòria, que és el bit V (P a x86).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#exemple-problema-1",
+    "href": "blocs/04-mem/teoria/03-mem.html#exemple-problema-1",
+    "title": "Gestió de la memòria (III)",
+    "section": "Exemple: Problema 1",
+    "text": "Exemple: Problema 1\nEspai lògic de 2 MB, memòria principal de 128 KB, pàgines de 4 KB.\n\n\n\nDesplaçament: \\(\\log_2 4096 = 12\\) bits.\nPàgina: \\(21 - 12 = 9\\) bits\n\\(2^9\\) = 512 entrades a la taula.\nMarcs: \\(\\frac{128 \\text{KB}}{4 \\text{KB}} = 32\\)\n\\(c\\) = 5 bits.\nAdreça física: \\(5 + 12 = 17\\) bits.\n\n\n\n\n\nAdreça lògica\n\\(p\\)\n\\(d\\)\nMarc\nFísica\n\n\n\n\n015253H\n15H (21)\n253H\n0AH\n0A253H\n\n\n003204H\n3\n204H\n0FH\n0F204H\n\n\n0H\n0\n000H\n09H\n09000H\n\n\n017253H\n17H (23)\n253H\n0DH\n0D253H\n\n\n005100H\n5\n100H\n0CH, V = 0\nexcepció",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#què-hem-guanyat-i-què-hem-perdut",
+    "href": "blocs/04-mem/teoria/03-mem.html#què-hem-guanyat-i-què-hem-perdut",
+    "title": "Gestió de la memòria (III)",
+    "section": "Què hem guanyat i què hem perdut",
+    "text": "Què hem guanyat i què hem perdut\n\n✓ Cap fragmentació externa: qualsevol marc lliure serveix.\n✓ Assignar i alliberar és trivial: una llista de marcs lliures.\n✓ Protecció per pàgina i compartició: dues taules que apunten al mateix marc.\n✗ Fragmentació interna: de mitjana, mitja pàgina per regió.\n✗ Un accés a memòria en necessita dos (taula + dada): ho resol la TLB.\n✗ La taula pot ser enorme.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#una-taula-plana-és-inviable",
+    "href": "blocs/04-mem/teoria/03-mem.html#una-taula-plana-és-inviable",
+    "title": "Gestió de la memòria (III)",
+    "section": "Una taula plana és inviable",
+    "text": "Una taula plana és inviable\n\nExercici — Quant ocupa la taula de pàgines d'un procés?\n\n32 bits, pàgines de 4 KB, entrades de 4 B.\n48 bits (x86-64), pàgines de 4 KB, entrades de 8 B.\n\n\n\n\n32 bits: \\(2^{32} / 2^{12} = 2^{20}\\) entrades × 4 B = 4 MB per procés.\n48 bits: \\(2^{48} / 2^{12} = 2^{36}\\) entrades × 8 B = 512 GB per procés.\n\n\n\nI la majoria d’entrades estarien buides: un procés típic fa servir uns quants megabytes repartits entre el codi (adreces baixes) i la pila (adreces altes).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#paginació-de-dos-nivells",
+    "href": "blocs/04-mem/teoria/03-mem.html#paginació-de-dos-nivells",
+    "title": "Gestió de la memòria (III)",
+    "section": "Paginació de dos nivells",
+    "text": "Paginació de dos nivells\n32 bits, pàgines de 4 KB, entrades de 4 B: adreça = 10 | 10 | 12.\n\nEl primer camp indexa un directori de 1024 entrades.\nCada entrada del directori apunta a una taula de pàgines de 1024 entrades (o és buida).\nCada taula de segon nivell cobreix \\(1024 \\times 4\\,\\text{KB} = 4\\,\\text{MB}\\) d’espai lògic.\n\n\nExemple — Procés amb 4 MB de codi a baix i 4 MB de pila a dalt\n\nTaula plana: 4 MB.\nDos nivells: 1 directori + 2 taules = \\(3 \\times 4\\,\\text{KB}\\) = 12 KB.\n\n\n\nLes taules de segon nivell només existeixen si cobreixen alguna pàgina usada.\nCada nivell ocupa exactament una pàgina, i les taules també es poden paginar.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#x86-64-quatre-nivells",
+    "href": "blocs/04-mem/teoria/03-mem.html#x86-64-quatre-nivells",
+    "title": "Gestió de la memòria (III)",
+    "section": "x86-64: quatre nivells",
+    "text": "x86-64: quatre nivells\nAdreça virtual de 48 bits: 9 | 9 | 9 | 9 | 12.\n\n\n\nBits\nNivell\nEntrades\n\n\n\n\n47–39\nPML4\n512\n\n\n38–30\nPDPT\n512\n\n\n29–21\nPD\n512\n\n\n20–12\nPT\n512\n\n\n11–0\ndesplaçament\n–\n\n\n\n\nEntrades de 8 B: \\(512 \\times 8 = 4\\,\\text{KB}\\), una pàgina per taula. El registre CR3 apunta a la PML4 del procés.\nPàgines grans: una entrada de la PD pot apuntar directament a una pàgina de 2 MB, i una de la PDPT, a una de 1 GB.\nAmb LA57 (processadors recents): 5 nivells i 57 bits.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#compartició-amb-pàgines",
+    "href": "blocs/04-mem/teoria/03-mem.html#compartició-amb-pàgines",
+    "title": "Gestió de la memòria (III)",
+    "section": "Compartició amb pàgines",
+    "text": "Compartició amb pàgines\n\nDues taules de pàgines poden apuntar al mateix marc.\nLa libc és a la memòria física una sola vegada, encara que la facin servir 200 processos.\nCada procés la pot veure a una adreça lògica diferent (ASLR).\nEl mateix mecanisme permet el copy-on-write després d’un fork().",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada",
+    "href": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada",
+    "title": "Gestió de la memòria (III)",
+    "section": "Segmentació paginada",
+    "text": "Segmentació paginada\n\nCombina les dues: adreça = segment | pàgina | desplaçament. Cada segment té la seva taula de pàgines.\nTaula de segments: (límit, base de la taula de pàgines). Taula de pàgines: marcs.\nx86 de 32 bits (segments sobre paginació).\n\n\nConcepte — Linux avui\nx86-64 i ARM64 fan servir només paginació multinivell. Les regions de Linux recuperen la idea dels segments, però al programari: cada regió té permisos, però no hi ha cap taula de segments al maquinari.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#els-mateixos-processos-tres-sistemes",
+    "href": "blocs/04-mem/teoria/03-mem.html#els-mateixos-processos-tres-sistemes",
+    "title": "Gestió de la memòria (III)",
+    "section": "Els mateixos processos, tres sistemes",
+    "text": "Els mateixos processos, tres sistemes\n\nExercici — Enunciat\nPàgines de 512 B, MP de 2 MB, paraules d’1 B. Un procés té com a molt 4 segments de com a molt 4 KB. Totes les taules són a MP.\n\n\n\n\nP1\nP2\n\n\n\n\nCodi \\(P_A\\) (512 B)\nX\nX\n\n\nCodi \\(P_B\\) (2560 B)\nX\n\n\n\nDades \\(D_L\\) (1024 B)\nX\nX\n\n\nPila (1 KB)\npròpia\npròpia\n\n\n\nLes 50 primeres cel·les estan ocupades, i de la resta, les parelles també. Quina informació (i quina mida) ha de guardar el SO per traduir les adreces dels dos processos amb paginació, segmentació i segmentació paginada?",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#paginació-mides-i-pàgines",
+    "href": "blocs/04-mem/teoria/03-mem.html#paginació-mides-i-pàgines",
+    "title": "Gestió de la memòria (III)",
+    "section": "Paginació: mides i pàgines",
+    "text": "Paginació: mides i pàgines\n\n\nSolució — Esquema\n\nEspai lògic màxim: \\(4 \\cdot 4\\) KB = 16 KB = 32 pàgines → \\(p\\) = 5 bits, \\(d\\) = 9 bits.\n2 MB / 512 B = 4096 cel·les → \\(c\\) = 12 bits; adreça física de 21 bits.\nRLTP 1 B · RBTP 3 B · entrada 2 B (×2).\n\n\n\n\n\n\n\n\n\\(P_A\\)\n\\(P_B\\)\n\\(D_L\\)\nPila\nTotal\n\n\n\n\nP1\n1\n5\n2\n2\n10\n\n\nP2\n1\n–\n2\n2\n5",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#paginació-contingut-de-la-cella-51",
+    "href": "blocs/04-mem/teoria/03-mem.html#paginació-contingut-de-la-cella-51",
+    "title": "Gestió de la memòria (III)",
+    "section": "Paginació: contingut de la cel·la 51",
+    "text": "Paginació: contingut de la cel·la 51\n\n\n\n\n\n\n\n\n\nAdreça\nContingut\nMida\n\n\n\n\n\\(51 \\cdot 2^9 + 0\\)\nRLTP P1 = 9\n1 B\n\n\n\\(51 \\cdot 2^9 + 1\\)\nRBTP P1 = \\(51 \\cdot 2^9 + 4\\)\n3 B\n\n\n\\(+4 \\ldots +22\\)\n53 · 55 · 57 · 59 · 61 · 63 · 65 · 67 · 69 · 71\n10 × 2 B\n\n\n\\(51 \\cdot 2^9 + 24\\)\nRLTP P2 = 4\n1 B\n\n\n\\(51 \\cdot 2^9 + 25\\)\nRBTP P2 = \\(51 \\cdot 2^9 + 28\\)\n3 B\n\n\n\\(+28 \\ldots +36\\)\n53 · 65 · 67 · 73 · 75\n5 × 2 B\n\n\n\n24 + 14 = 38 B. P2 repeteix 53, 65 i 67: amb paginació no es poden compartir taules, només marcs.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#segmentació-es-pot",
+    "href": "blocs/04-mem/teoria/03-mem.html#segmentació-es-pot",
+    "title": "Gestió de la memòria (III)",
+    "section": "Segmentació: es pot?",
+    "text": "Segmentació: es pot?\n\n\nSolució — No\n\nCada segment necessita bytes contigus: \\(P_B\\) (2560 B), \\(D_L\\) (1024 B) i les piles (1 KB) fan més d’una cel·la.\nLes cel·les lliures són senars i aïllades: cap forat no passa de 512 B.\nNomés \\(P_A\\) (512 B) hi cabria. Hi ha memòria lliure de sobres, però fragmentada externament: caldria compactar.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada-esquema",
+    "href": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada-esquema",
+    "title": "Gestió de la memòria (III)",
+    "section": "Segmentació paginada: esquema",
+    "text": "Segmentació paginada: esquema\n\n\nSolució — Camps i mides\n\nAdreça lògica: \\(s\\) = 2 bits | \\(d_1\\) = 12 bits, i \\(d_1\\) = \\(p\\) (3 bits) | \\(d_2\\) (9 bits).\nRLTS 1 B · RBTS 3 B.\nTaula de segments: límit (mida, fins a 4096 → 13 bits → 2 B) + base de la taula de pàgines (21 bits → 3 B) = 5 B (×5).\nTaula de pàgines de cada segment: cel·la, 12 bits → 2 B (×2).\n\\(s \\le\\) RLTS? → entrada a RBTS + \\(5s\\) → \\(d_1 &lt;\\) límit? → entrada a base + \\(2p\\) → física = \\(c \\,\\|\\, d_2\\).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada-contingut-de-la-cella-51",
+    "href": "blocs/04-mem/teoria/03-mem.html#segmentació-paginada-contingut-de-la-cella-51",
+    "title": "Gestió de la memòria (III)",
+    "section": "Segmentació paginada: contingut de la cel·la 51",
+    "text": "Segmentació paginada: contingut de la cel·la 51\n\n\n\n\n\n\n\n\n\n\n\\(+\\)\nContingut\n\\(+\\)\nContingut\n\n\n\n\n0\nRLTS P1 = 3 (1 B)\n24\nRLTS P2 = 2 (1 B)\n\n\n1\nRBTS P1 = \\(51 \\cdot 2^9 + 4\\) (3 B)\n25\nRBTS P2 = \\(51 \\cdot 2^9 + 28\\) (3 B)\n\n\n4\n\\(P_A\\): 512, base \\(+43\\)\n28\n\\(P_A\\): 512, base \\(+43\\)\n\n\n9\n\\(P_B\\): 2560, base \\(+45\\)\n33\n\\(D_L\\): 1024, base \\(+55\\)\n\n\n14\n\\(D_L\\): 1024, base \\(+55\\)\n38\npila: 1024, base \\(+63\\)\n\n\n19\npila: 1024, base \\(+59\\)\n\n\n\n\n\nTaules de pàgines (2 B per entrada) a partir de \\(+43\\): \\(P_A\\) 53 · \\(P_B\\) 55 57 59 61 63 · \\(D_L\\) 65 67 · pila P1 69 71 · pila P2 73 75.\nTotal: 67 B. Les taules de \\(P_A\\) i \\(D_L\\) són compartides: les dues entrades de segment apunten a la mateixa taula.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#què-ens-diu-el-problema",
+    "href": "blocs/04-mem/teoria/03-mem.html#què-ens-diu-el-problema",
+    "title": "Gestió de la memòria (III)",
+    "section": "Què ens diu el problema",
+    "text": "Què ens diu el problema\n\n\n\n\nPaginació\nSegmentació\nSegmentació paginada\n\n\n\n\nEs pot carregar?\nSí\nNo (fragmentació externa)\nSí\n\n\nInformació del SO\n38 B\n–\n67 B\n\n\nEs comparteix\nMarcs\nSegments\nSegments i taules\n\n\n\n\nLa paginació és la més barata, però compartir i protegir es fa pàgina a pàgina.\nLa segmentació paginada costa un nivell més de taules, però comparteix i protegeix per regió: si \\(D_L\\) creix, només canvia una taula.\nEls SO actuals fan servir paginació (multinivell) al maquinari i recuperen les regions al programari (les VMA de Linux).",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/03-mem.html#resum",
+    "href": "blocs/04-mem/teoria/03-mem.html#resum",
+    "title": "Gestió de la memòria (III)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nPaginació: pàgines i marcs de la mateixa mida; la taula tradueix el número de pàgina; el desplaçament no canvia.\nSense fragmentació externa; fragmentació interna de mitja pàgina per regió.\nTaula simple: 4 MB (32 bits) o 512 GB (48 bits) per procés. Solució: multinivell.\nx86-64: 9 | 9 | 9 | 9 | 12, CR3, pàgines de 4 KB, 2 MB i 1 GB; LA57 amb 5 nivells.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (III)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#objectius-de-la-sessió",
+    "href": "blocs/04-mem/teoria/02-mem.html#objectius-de-la-sessió",
+    "title": "Gestió de la memòria (II)",
+    "section": "Objectius de la sessió",
+    "text": "Objectius de la sessió\n\nObjectius d'Aprenentatge — En acabar la sessió, has de ser capaç de\n\nExplicar la traducció amb registres base i límit i el maquinari que la fa.\nDistingir fragmentació interna i externa i aplicar first fit, best fit i worst fit.\nTraduir una adreça segmentada i detectar un accés fora de límits.\nJustificar per què cap d’aquests mecanismes no és suficient i cal la paginació.\n\n\n\nPrerequisits\n\nReubicació, protecció i compartició.\nTraducció en temps d’execució.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#què-passa-sense-protecció",
+    "href": "blocs/04-mem/teoria/02-mem.html#què-passa-sense-protecció",
+    "title": "Gestió de la memòria (II)",
+    "section": "Què passa sense protecció?",
+    "text": "Què passa sense protecció?\n\n\n\n\n\nSuper Mario Land 2 - Memory Exploration\n\n\n\n\nExemple — Super Mario Land 2 (Game Boy, 1992)\n\nAmb un glitch conegut, Mario surt dels límits del nivell.\nCada bloc del nivell és un byte de memòria. Fora del mapa no hi ha “res”: hi ha la resta de la memòria, que el motor dibuixa com si fossin blocs.\nTrencar un d’aquests blocs escriu en aquell byte. Un speedrun assistit arriba als crèdits finals en 2’28” manipulant així la memòria.\n\n\n\nLa Game Boy no té MMU: tota adreça és física i qualsevol codi pot llegir i escriure a tot arreu.\nEn un joc, és una curiositat. En un SO multiprocés, és un procés llegint o escrivint la memòria d’un altre o del nucli.\nCal que el maquinari comprovi cada accés. El mecanisme més simple: base i límit.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#registres-base-i-límit",
+    "href": "blocs/04-mem/teoria/02-mem.html#registres-base-i-límit",
+    "title": "Gestió de la memòria (II)",
+    "section": "Registres base i límit",
+    "text": "Registres base i límit\n\nCada procés ocupa una zona contigua de memòria física.\nLa MMU té dos registres, que el SO carrega en cada canvi de context:\n\nbase: on comença la zona a la memòria física;\nlímit: quina mida té.\n\nPer a cada adreça lògica \\(a\\):\n\n\n\\[\\text{si } a &lt; \\text{límit}: \\quad \\text{física} = \\text{base} + a \\qquad \\text{si no: excepció}\\]\n\n\nExemple — base = 40 000, límit = 16 000\n\n\\(a\\) = 1 200 → física 41 200 ✓\n\\(a\\) = 17 000 → \\(17\\,000 \\ge 16\\,000\\) → excepció (el SO mata el procés)",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#qui-fa-què",
+    "href": "blocs/04-mem/teoria/02-mem.html#qui-fa-què",
+    "title": "Gestió de la memòria (II)",
+    "section": "Qui fa què",
+    "text": "Qui fa què\n\n\n\n\n\n\n\n\n\nMaquinari (MMU)\nSistema operatiu\n\n\n\n\nA cada accés\nCompara amb el límit i suma la base\n–\n\n\nEn crear un procés\n–\nBusca una zona lliure prou gran\n\n\nEn un canvi de context\n–\nDesa i restaura base i límit\n\n\nSi hi ha excepció\nSalta al nucli\nMata el procés (segmentation fault)\n\n\n\n\nCom que la comparació i la suma es fan en paral·lel a l’accés, el cost és gairebé nul.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#particions-fixes-i-variables",
+    "href": "blocs/04-mem/teoria/02-mem.html#particions-fixes-i-variables",
+    "title": "Gestió de la memòria (II)",
+    "section": "Particions fixes i variables",
+    "text": "Particions fixes i variables\n\nParticions fixes: la memòria es divideix en zones de mida fixa en arrencar.\n\nUn procés de 7 MB en una partició de 10 MB perd 3 MB: fragmentació interna.\n\nParticions variables: a cada procés se li dona exactament el que necessita.\n\nSense fragmentació interna. Però, en acabar processos, queden forats de mides diverses: fragmentació externa.\n\n\n\nDefinició — Fragmentació\n\nInterna: memòria assignada a un procés que el procés no fa servir.\nExterna: memòria lliure que no es pot fer servir perquè està dividida en forats massa petits.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#on-posem-el-procés",
+    "href": "blocs/04-mem/teoria/02-mem.html#on-posem-el-procés",
+    "title": "Gestió de la memòria (II)",
+    "section": "On posem el procés?",
+    "text": "On posem el procés?\nAmb particions variables, el SO té una llista de forats lliures.\n\n\n\n\n\n\n\n\nPolítica\nTria\nComentari\n\n\n\n\nFirst fit\nEl primer forat prou gran\nRàpida; deixa forats petits al principi\n\n\nBest fit\nEl forat més petit prou gran\nRecorre tota la llista; deixa forats minúsculs inútils\n\n\nWorst fit\nEl forat més gran\nDeixa forats grans; a la pràctica funciona pitjor\n\n\n\n\nPer a particions fixes: best-available-fit (la partició lliure més ajustada) i best-fit-only (la més ajustada de totes; si està ocupada, espera).\n\n\nExercici — Forats lliures: 10, 4, 20, 18, 7, 9, 12, 15 MB (en aquest ordre)\nOn van tres processos de 12, 10 i 9 MB amb first fit? I amb best fit?",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#compactació-i-swapping",
+    "href": "blocs/04-mem/teoria/02-mem.html#compactació-i-swapping",
+    "title": "Gestió de la memòria (II)",
+    "section": "Compactació i swapping",
+    "text": "Compactació i swapping\n\nCompactació: moure els processos per ajuntar tots els forats en un.\n\nNomés és possible amb reubicació dinàmica (cal canviar només el registre base).\nÉs cara: copiar gigabytes de memòria atura el sistema.\n\nSwapping: treure un procés sencer a disc per fer lloc i tornar-lo a portar més tard (potser a un altre lloc).\n\nCopiar un procés de 1 GB a un disc de 200 MB/s triga 5 s, i tornar-lo a portar, uns altres 5.\n\n\n\nReflexió — El problema\nAmb assignació contigua, un procés necessita tota la seva memòria junta. Què passaria si en pogués tenir trossos a qualsevol lloc?",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#segmentació-la-visió-del-programador",
+    "href": "blocs/04-mem/teoria/02-mem.html#segmentació-la-visió-del-programador",
+    "title": "Gestió de la memòria (II)",
+    "section": "Segmentació: la visió del programador",
+    "text": "Segmentació: la visió del programador\n\nUn programa no és un bloc: és codi, dades, pila, biblioteques…\nSegmentació: cada part és un segment independent, amb la seva base i el seu límit.\nAdreça lògica: (segment, desplaçament).\nCada procés té una taula de segments: una entrada (base, límit, permisos) per segment.\n\n\nConcepte — Base i límit, multiplicat\nLa segmentació és base i límit per a cada segment. Cada segment ha de ser contigu, però els segments poden estar a llocs diferents de la memòria física.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#traducció-segmentada",
+    "href": "blocs/04-mem/teoria/02-mem.html#traducció-segmentada",
+    "title": "Gestió de la memòria (II)",
+    "section": "Traducció segmentada",
+    "text": "Traducció segmentada\n\n\nExemple — Adreça lògica 3:250H\n\n\n\n\n\nSeg.\nLímit\nBase\n\n\n\n\n0\n200H\n0000H\n\n\n1\n500H\n1000H\n\n\n2\n100H\n2000H\n\n\n3\n1000H\n1500H\n\n\n\n\n\nSegment 3 &lt; nombre de segments (4) ✓.\nDesplaçament 250H &lt; límit 1000H ✓.\nFísica = 1500H + 250H = 1750H.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#protecció-i-compartició-per-segments",
+    "href": "blocs/04-mem/teoria/02-mem.html#protecció-i-compartició-per-segments",
+    "title": "Gestió de la memòria (II)",
+    "section": "Protecció i compartició per segments",
+    "text": "Protecció i compartició per segments\n\nCada entrada de la taula té permisos: el segment de codi, lectura i execució; el de dades, lectura i escriptura.\nCompartir un segment = posar la mateixa base a les taules de dos processos.\n\n\n\n\n\n\nProcés 1\nProcés 2\n\n\n\n\nSegment 0 (codi de la libc)\nbase 5000H\nbase 5000H\n\n\nSegment 1 (dades)\nbase 8000H\nbase 9000H\n\n\n\n\n\nCom que el segment és una unitat lògica, té sentit protegir-lo i compartir-lo sencer.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#problemes-de-la-segmentació",
+    "href": "blocs/04-mem/teoria/02-mem.html#problemes-de-la-segmentació",
+    "title": "Gestió de la memòria (II)",
+    "section": "Problemes de la segmentació",
+    "text": "Problemes de la segmentació\n\nCada segment ha de ser contigu: tornem a tenir fragmentació externa i necessitat de compactació.\nUn segment que creix (heap, pila) pot no tenir lloc al costat.\nEls segments són de mida variable: la gestió de forats és la mateixa que a les particions variables.\n\n\nConcepte\nDividir la memòria en trossos tots de la mateixa mida: qualsevol tros lliure serveix per a qualsevol necessitat. És la paginació.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
+    ]
+  },
+  {
+    "objectID": "blocs/04-mem/teoria/02-mem.html#resum",
+    "href": "blocs/04-mem/teoria/02-mem.html#resum",
+    "title": "Gestió de la memòria (II)",
+    "section": "Resum",
+    "text": "Resum\n\nResum\n\nBase i límit: \\(a &lt;\\) límit → física = base + \\(a\\). Reubicació i protecció amb dos registres.\nParticions fixes → fragmentació interna. Variables → fragmentació externa.\nFirst fit, best fit, worst fit; compactació i swapping com a pedaços.\nSegmentació: base i límit per a cada segment; protecció i compartició naturals; però continua la fragmentació externa.",
+    "crumbs": [
+      "Inici",
+      "Blocs",
+      "Bloc 4. Gestió de Memòria i Memòria Virtual",
+      "Teoria",
+      "Gestió de la memòria (II)"
     ]
   },
   {
