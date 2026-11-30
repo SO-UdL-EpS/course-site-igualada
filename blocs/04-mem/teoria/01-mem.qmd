@@ -1,6 +1,6 @@
 ---
-title: "Gestió de la memòria (VI)"
-subtitle: "Reemplaçament de pàgines i conjunt de treball"
+title: "Gestió de la memòria (I)"
+subtitle: "Jerarquia de memòria, localitat i memòries cau"
 author: "Jordi Mateo Fornés"
 format:
   revealjs:
@@ -27,181 +27,181 @@ format:
 ## Objectius de la sessió
 
 ::: {.objectius title="En acabar la sessió, has de ser capaç de"}
--   Aplicar **OPT**, **FIFO**, **LRU** i **Clock** a una seqüència de referències.
--   Explicar l'**anomalia de Belady** i per què LRU i OPT no la tenen.
--   Definir el **conjunt de treball** i explicar la **hiperpaginació** i com s'evita.
--   Descriure el ***page buffering*** i com reclama memòria Linux.
+-   Situar cada nivell de la **jerarquia de memòria** pel seu ordre de magnitud de latència.
+-   Explicar la **localitat temporal i espacial** i reconèixer-la en un bucle.
+-   Descompondre una adreça en **etiqueta, índex i desplaçament** per a una memòria cau.
+-   Calcular el **temps mitjà d'accés**.
+-   Recordar com és l'**espai d'adreces** d'un procés i per què cal traduir-lo.
 :::
 
-::: {.prerequisits title="Necessites recordar"}
--   Fallada de pàgina, bits A (R) i D (M), reemplaçament local i global.
-:::
+# La jerarquia de memòria
 
-# Algorismes de reemplaçament
+## Ordres de magnitud
 
-## OPT: el límit teòric
-
--   Expulsa la pàgina que **trigarà més** a tornar-se a fer servir.
--   Minimitza el nombre de fallades, però cal **conèixer el futur**: s'usa com a referència.
-
-::: {.exemple .fragment title="3 marcs: 0 7 5 8 10 12 0 10 8 5 9 7"}
 ::: nonincremental
-| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
-|-----|---|---|---|---|----|----|---|----|---|---|---|---|
-| M1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 7 |
-| M2 | | 7 | 7 | 8 | 8 | 12 | 12 | 12 | 12 | 12 | 9 | 9 |
-| M3 | | | 5 | 5 | 10 | 10 | 10 | 10 | 10 | 5 | 5 | 5 |
-| Fallada | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | | ✓ | ✓ | ✓ | ✓ |
+| Nivell | Mida típica | Latència aproximada | Si 1 ns fos 1 segon |
+|--------|------------|---------------------|---------------------|
+| Registres | < 1 KB | < 1 ns | < 1 s |
+| Cau L1 | 32–64 KB | ≈ 1 ns | 1 s |
+| Cau L2 | 0,5–2 MB | ≈ 4 ns | 4 s |
+| Cau L3 | 8–64 MB | ≈ 15–40 ns | ≈ 30 s |
+| Memòria principal (DRAM) | 8–64 GB | ≈ 80–100 ns | ≈ 1,5 min |
+| SSD NVMe (lectura aleatòria 4 KB) | 0,5–4 TB | ≈ 20–100 µs | ≈ 1 dia |
+| Disc dur (HDD) | 1–20 TB | ≈ 5–10 ms | ≈ 3 mesos |
 :::
 
-**10 fallades.** Si diverses pàgines no es tornen a fer servir, s'expulsa la que fa més temps que és a memòria.
+-   Cada nivell és **més gran, més barat i més lent** que l'anterior.
+-   Del DRAM al disc dur hi ha un factor de **≈ 100 000**.
+
+## Localitat
+
+-   **Localitat temporal**: una adreça que s'ha fet servir es tornarà a fer servir aviat (variables d'un bucle, el codi del bucle).
+-   **Localitat espacial**: si s'ha fet servir una adreça, aviat es faran servir les veïnes (recórrer un vector, executar instruccions seguides).
+
+::: {.laboratori title="Recórrer una matriu de 4096 × 4096 enters (64 MB)" .fragment}
+``` c
+for (i = 0; i < N; i++) for (j = 0; j < N; j++) sum += A[i][j];   // per files
+for (j = 0; j < N; j++) for (i = 0; i < N; i++) sum += A[i][j];   // per columnes
+```
+```
+per files: 0.043 s | per columnes: 0.204 s
+```
 :::
 
-## FIFO i LRU
+-   Mateixes operacions, mateixes dades: **≈ 5 vegades més lent** per columnes. Només ha canviat l'ordre dels accessos.
+
+# Memòries cau
+
+## Com funciona una memòria cau
+
+-   La cau guarda **línies** (blocs) de mida fixa, típicament **64 bytes**.
+-   **Encert** (*hit*): la dada hi és. **Fallada** (*miss*): cal portar la línia sencera del nivell inferior.
+-   Una adreça física es divideix en tres camps:
+
+::: {.fragment}
+::: nonincremental
+| etiqueta | índex | desplaçament |
+|:--------:|:-----:|:------------:|
+| identifica la línia | tria el **conjunt** | byte dins de la línia |
+:::
+:::
+
+::: {.concepte title="Temps mitjà d'accés (AMAT)" .fragment}
+$$\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització de fallada}$$
+:::
+
+## Associativitat
+
+::: nonincremental
+| Organització | On pot anar una línia | Comparacions per accés |
+|--------------|----------------------|------------------------|
+| **Correspondència directa** | En un sol lloc | 1 |
+| **Associativa per conjunts** ($k$ vies) | En qualsevol de les $k$ vies d'un conjunt | $k$ (en paral·lel) |
+| **Totalment associativa** | En qualsevol lloc | Totes (en paral·lel) |
+:::
+
+-   Més associativitat → menys fallades per **conflicte**, però maquinari més car i més lent.
+-   Si el conjunt és ple, cal triar una **víctima**: política de **reemplaçament** (LRU, aleatòria...).
+
+::: {.concepte .fragment}
+La memòria principal fent de cau del disc és **totalment associativa**: qualsevol pàgina pot anar a qualsevol marc. Per això el **reemplaçament** hi és tan important.
+:::
+
+## Exemple: la L1 d'un x86-64
+
+L1 de dades de **32 KB**, **8 vies**, línies de **64 B**.
+
+::: {.exercici title="Quants bits té cada camp?"}
+:::
+
+::: {.solucio .fragment}
+-   Línies: $32\,\text{KB} / 64\,\text{B} = 512$. Conjunts: $512 / 8 = 64$.
+-   Desplaçament: $\log_2 64 =$ **6 bits**. Índex: $\log_2 64 =$ **6 bits**. Etiqueta: la resta.
+-   Índex + desplaçament = **12 bits** = la mida d'una pàgina de 4 KB.
+:::
+
+## Escriptures
+
+-   **Escriptura directa** (*write-through*): s'escriu a la cau i al nivell inferior alhora.
+-   **Escriptura diferida** (*write-back*): s'escriu només a la cau i es marca la línia com a **bruta** (*dirty*). Es copia avall quan se n'expulsa.
+
+::: {.concepte .fragment}
+La memòria virtual fa **escriptura diferida**: una pàgina modificada només s'escriu al disc quan se n'expulsa. Per això les pàgines tenen un bit **D** (*dirty*), i expulsar-ne una de bruta costa el doble.
+:::
+
+# L'espai d'adreces d'un procés
+
+## Repàs: el mapa de memòria
 
 ::::: columns
-::: {.column width="50%"}
-**FIFO**: expulsa la que fa **més temps que és a memòria**.
-
-::: nonincremental
-| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| M1 | 0 | 0 | 0 | 8 | 8 | 8 | 0 | 0 | 0 | 0 | 9 | 9 |
-| M2 | | 7 | 7 | 7 | 10 | 10 | 10 | 10 | 8 | 8 | 8 | 7 |
-| M3 | | | 5 | 5 | 5 | 12 | 12 | 12 | 12 | 5 | 5 | 5 |
-| F | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ |
+::: {.column width="55%"}
+``` c
+int global;                          // dades (bss)
+int main(int argc, char **argv) {
+    int local;                       // pila
+    int *din = malloc(4);            // heap
+    printf("main   %p\n", (void *) main);
+    printf("global %p\n", (void *) &global);
+    printf("heap   %p\n", (void *) din);
+    printf("local  %p\n", (void *) &local);
+}
+```
 :::
 
-**11 fallades.**
-:::
-
-::: {.column width="50%"}
-**LRU**: expulsa la que fa **més temps que no es fa servir**.
-
-::: nonincremental
-| Ref | 0 | 7 | 5 | 8 | 10 | 12 | 0 | 10 | 8 | 5 | 9 | 7 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| M1 | 0 | 0 | 0 | 8 | 8 | 8 | 0 | 0 | 0 | 5 | 5 | 5 |
-| M2 | | 7 | 7 | 7 | 10 | 10 | 10 | 10 | 10 | 10 | 9 | 9 |
-| M3 | | | 5 | 5 | 5 | 12 | 12 | 12 | 8 | 8 | 8 | 7 |
-| F | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ |
-:::
-
-**11 fallades.**
+::: {.column width="45%"}
+-   **Codi**: lectura i execució.
+-   **Dades** i **bss**: variables globals.
+-   **Heap**: creix cap amunt amb `malloc`.
+-   **Pila**: creix cap avall amb les crides.
+-   Entremig: biblioteques i regions de `mmap`.
 :::
 :::::
 
--   Aquesta seqüència té **poca localitat**: LRU no hi guanya res. Amb localitat, LRU s'acosta a OPT.
+## Dos processos, la mateixa adreça
 
-## Anomalia de Belady
+``` bash
+$ ./adreces & ./adreces
+global 0x55d4c3a1c014        global 0x5601f2e3b014
+```
 
-**1 2 3 4 1 2 5 1 2 3 4 5** amb FIFO: **9 fallades** amb 3 marcs i **10** amb 4.
+-   Si desactivem l'ASLR, tots dos processos imprimeixen **la mateixa adreça** per a `global`. I, en canvi, cada un té la seva variable.
+-   Les adreces que veu un procés **no són** adreces de la memòria física.
 
--   Més memòria, més fallades. **També passa amb Clock** (9 i 10 amb la mateixa seqüència).
--   **No** passa amb LRU ni OPT: són **algorismes de pila**.
-
-::: {.definicio .fragment title="Algorisme de pila"}
-El conjunt de pàgines a memòria amb $n$ marcs és **sempre un subconjunt** del que hi hauria amb $n+1$ marcs. Per tant, més marcs mai no poden donar més fallades.
+::: {.reflexio title="La pregunta de la unitat"}
+Com pot el sistema fer que molts processos facin servir les mateixes adreces sense trepitjar-se, sense que es puguin llegir l'un a l'altre, i sense que ho hagin de saber?
 :::
 
--   LRU: amb $n$ marcs hi ha les $n$ pàgines usades més recentment, que també són dins de les $n+1$ més recents.
--   FIFO: amb 4 marcs pot haver expulsat una pàgina que amb 3 marcs encara hi seria.
-
-## Aproximar LRU: el bit de referència
-
--   El maquinari posa **A = 1** (referenciada) en cada accés a una pàgina. El SO la pot posar a 0.
--   **Clock** (segona oportunitat): els marcs en cercle i una agulla.
-    -   Si A = 0: **víctima**.
-    -   Si A = 1: es posa A = 0 i l'agulla avança (segona oportunitat).
-
-::: {.exemple .fragment title="3 marcs, 0 7 5 8 10 12 0 10 8 5 9 7, A = 1 en carregar"}
-**11 fallades** (en aquesta seqüència, igual que FIFO).
-:::
-
--   Si totes tenen A = 1, l'agulla fa una volta sencera i Clock es comporta com **FIFO**.
-
-## Clock amb bits A i D
-
-Preferim expulsar pàgines **netes** (D = 0): no cal escriure-les al disc.
+## Tres objectius
 
 ::: nonincremental
-| Classe | A | D | Significat | Preferència |
-|:---:|:---:|:---:|-----------|:---:|
-| 0 | 0 | 0 | Ni usada ni modificada | **Millor víctima** |
-| 1 | 0 | 1 | No usada recentment, però bruta | Cal escriure-la abans |
-| 2 | 1 | 0 | Usada, neta | |
-| 3 | 1 | 1 | Usada i bruta | Pitjor víctima |
+| Objectiu | Què vol dir | Exemple |
+|----------|------------|---------|
+| **Reubicació** | El programa funciona sigui on sigui de la memòria física | Dos `./adreces` a llocs diferents |
+| **Protecció** | Un procés no pot accedir a la memòria d'un altre ni a la del nucli | `*(int *)0 = 1` → *segmentation fault* |
+| **Compartició** | Diversos processos poden compartir memòria quan es vol | El codi de la `libc`, una sola còpia per a tothom |
 :::
 
--   Les pàgines brutes es poden **escriure en segon pla** abans de necessitar-les com a víctimes.
+-   A més, volem fer servir **bé** la memòria física: poc espai perdut i poc temps de traducció.
 
-# Conjunt de treball
+## Quan es tradueixen les adreces?
 
-## Conjunt de treball i hiperpaginació
-
-::: {.definicio title="Conjunt de treball (Denning, 1968)"}
-$W(t, \Delta)$ = el conjunt de pàgines referenciades en les darreres $\Delta$ referències (o el darrer interval de temps $\Delta$).
+::: nonincremental
+| Moment | Qui ho fa | Conseqüència |
+|--------|-----------|--------------|
+| **Compilació** | El compilador genera adreces físiques | El programa només pot anar en un lloc fix |
+| **Càrrega** | El carregador corregeix les adreces en carregar-lo | No es pot moure un cop carregat |
+| **Execució** | El **maquinari** (MMU) tradueix cada accés | Es pot moure, protegir i compartir |
 :::
 
--   Si cada procés té a memòria el seu conjunt de treball, té poques fallades.
--   Si $\sum_i |W_i| >$ marcs disponibles: els processos s'expulsen pàgines útils l'un a l'altre → fallades constants → **hiperpaginació** (*thrashing*).
--   Símptoma: el disc treballa al 100 % i la CPU **no fa res útil**.
-
-::: {.errorcomu .fragment}
-Un planificador antic veia la CPU ociosa i admetia **més** processos. Amb hiperpaginació, això ho empitjora.
-:::
-
-## Com s'evita
-
--   **Control de càrrega**: si $\sum |W_i|$ no hi cap, **suspendre** processos sencers (treure'ls de memòria) fins que hi càpiga.
--   **Freqüència de fallades** (PFF): mesurar les fallades per segon de cada procés.
-    -   Massa fallades → donar-li **més marcs**.
-    -   Molt poques → **treure-li'n**.
-    -   No hi ha marcs per donar → suspendre algun procés.
--   **WSClock**: Clock que, a més d'A, mira **quant fa** que no s'usa la pàgina.
-
-## WSClock
-
-Cada pàgina guarda el **temps de l'últim ús** (actualitzat quan l'agulla la troba amb A = 1). Amb un llindar $\tau$:
-
-1.  A = 1 → posar A = 0, actualitzar el temps de l'últim ús, avançar.
-2.  A = 0 i **edat > τ** (fora del conjunt de treball):
-    -   D = 0 → **víctima**;
-    -   D = 1 → programar l'escriptura al disc i avançar (serà neta més endavant).
-3.  A = 0 i edat ≤ τ → és al conjunt de treball: avançar.
-4.  Si es fa una volta sencera: triar una pàgina neta qualsevol, o esperar que acabi una escriptura.
-
-# A la pràctica
-
-## *Page buffering*
-
--   El SO manté una reserva de **marcs lliures**. Una fallada agafa un marc de la reserva sense esperar cap escriptura.
--   Quan la reserva baixa per sota d'un llindar, el SO hi **afegeix** víctimes:
-    -   netes → llista lliure;
-    -   brutes → llista de modificades → s'escriuen al disc en segon pla → llista lliure.
--   Una pàgina de la llista lliure **encara conserva el contingut**: si es torna a referenciar, es recupera sense E/S (**fallada menor**).
-
-## Com ho fa Linux
-
--   **`kswapd`**: fil del nucli que reclama memòria en segon pla quan els marcs lliures baixen de la marca d'aigua *low* fins a recuperar la *high* (és el *page buffering*).
--   Dues llistes per tipus de pàgina: **actives** i **inactives** (aproximació a LRU amb el bit A). Des de la 6.1, opcionalment **MGLRU** (diverses generacions).
--   Les pàgines de fitxers netes simplement s'**alliberen**; les anònimes brutes van a l'àrea d'**intercanvi** (*swap*, o *zram* comprimida en memòria).
--   Si no es pot reclamar res: l'***OOM killer*** mata el procés que considera menys important.
-
-::: {.fragment}
-``` bash
-free -h                         # memòria total, usada, cau de pàgines, swap
-vmstat 1                        # si i so: pàgines llegides i escrites de swap per segon
-cat /proc/meminfo | head -20
-```
-:::
+-   Tots els SO d'ús general fan la traducció en **temps d'execució**.
+-   Cost: una traducció per **cada** accés a memòria. Ha de ser molt ràpida: per això es fa per maquinari i amb memòries cau.
 
 ## Resum
 
 ::: {.resum}
--   **OPT** (referència), **FIFO** (simple, Belady), **LRU** (bo amb localitat, car), **Clock** (aproximació amb el bit A; també pot tenir Belady).
--   Algorismes de **pila** (LRU, OPT): més marcs mai no donen més fallades.
--   **Conjunt de treball**; si no hi cap: **hiperpaginació**. Solucions: control de càrrega, PFF, WSClock.
--   ***Page buffering***: reserva de marcs lliures, escriptura en segon pla, recuperació sense E/S.
--   Linux: `kswapd`, llistes actives/inactives (MGLRU), *swap*, OOM killer.
+-   Jerarquia: cada nivell és més gran i més lent; del DRAM al disc hi ha un factor ≈ 100 000.
+-   **Localitat** temporal i espacial: és el que fa funcionar les memòries cau (i la memòria virtual).
+-   Cau: **etiqueta | índex | desplaçament**; correspondència directa, associativa per conjunts, totalment associativa.
+-   $\text{AMAT} = t_{encert} + \text{taxa de fallades} \cdot \text{penalització}$.
+-   Cada procés veu les seves **pròpies adreces**: cal traduir-les en temps d'execució amb maquinari.
 :::
