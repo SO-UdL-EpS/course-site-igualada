@@ -1,0 +1,499 @@
+---
+title: Bash scripting (IV)
+description: Exercicis de repàs
+lang: ca
+---
+
+## 1. Una lletra
+
+Escriu la funció `lletra N PARAULA`, que escriu el caràcter que hi ha a la posició `N` de `PARAULA`.
+Les posicions comencen per 0. Si `N` és fora de la paraula, no escriu res.
+
+| Crida | Sortida |
+|---|---|
+| `./lletra.sh 0 SHELL` | `S` |
+| `./lletra.sh 4 SHELL` | `L` |
+| `./lletra.sh 9 SHELL` | *(res)* |
+
+```bash
+#!/bin/bash
+# lletra.sh · Escriu el caràcter de la posició N d'una paraula
+# Ús: ./lletra.sh N PARAULA        (les posicions comencen per 0)
+# ./lletra.sh 0 SHELL -> S
+# ./lletra.sh 4 SHELL -> L
+# ./lletra.sh 9 SHELL -> NO ESCRIU RES
+#
+function lletra {
+    # TODO
+}
+
+lletra "$1" "$2"
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# lletra.sh · Escriu el caràcter de la posició N d'una paraula
+# Ús: ./lletra.sh N PARAULA        (les posicions comencen per 0)
+# ./lletra.sh 0 SHELL -> S
+# ./lletra.sh 4 SHELL -> L
+# ./lletra.sh 9 SHELL -> NO ESCRIU RES
+#
+function lletra {
+    echo "${2:$1:1}"
+}
+
+lletra "$1" "$2"
+```
+
+`${variable:inici:llargada}` és la subcadena de `variable` que comença a `inici` i té `llargada` caràcters. Aquí la variable és el segon paràmetre (`$2`) i l'inici és el primer (`$1`).
+
+</details>
+
+
+## 2. Separa les lletres
+
+Escriu la funció `separa PARAULA`, que escriu la paraula amb un espai entre cada lletra. **No hi ha d'haver cap espai ni al principi ni al final.**
+
+| Crida | Sortida |
+|---|---|
+| `./separa.sh SHELL` | `S H E L L` |
+| `./separa.sh A` | `A` |
+| `./separa.sh ""` | *(res)* |
+
+:::{.callout-tip}
+## Pista
+`${#PARAULA}` és la llargada de la paraula. Recorre-la amb un `for (( k=0; k<...; k++ ))` i ves construint el resultat en una variable. Per treure un espai del principi, `${text# }`.
+:::
+
+```bash
+#!/bin/bash
+# separa.sh · Escriu una paraula amb un espai entre cada lletra
+# Ús: ./separa.sh PARAULA
+# ./separa.sh SHELL -> S H E L L
+# ./separa.sh A     -> A
+# ./separa.sh ""    -> NO ESCRIU RES
+#
+function separa {
+    # TODO
+}
+
+separa "$1"
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# separa.sh · Escriu una paraula amb un espai entre cada lletra
+# Ús: ./separa.sh PARAULA
+# ./separa.sh SHELL -> S H E L L
+# ./separa.sh A     -> A
+# ./separa.sh ""    -> NO ESCRIU RES
+#
+function separa {
+    text=""
+    for (( k=0; k<${#1}; k++ )); do
+        text="$text ${1:k:1}"
+    done
+    echo "${text# }"
+}
+
+separa "$1"
+```
+
+Cada volta afegeix un espai i una lletra, de manera que el resultat comença amb un espai que sobra: `${text# }` treu el patró `" "` del principi de `text`.
+
+</details>
+
+
+## 3. Compta una lletra
+
+Escriu la funció `compta L PARAULA`, que escriu quantes vegades apareix la lletra `L` a `PARAULA`.
+
+| Crida | Sortida |
+|---|---|
+| `./compta.sh L SHELL` | `2` |
+| `./compta.sh A BANANA` | `3` |
+| `./compta.sh Z SHELL` | `0` |
+
+```bash
+#!/bin/bash
+# compta.sh · Escriu quantes vegades apareix una lletra en una paraula
+# Ús: ./compta.sh L PARAULA
+# ./compta.sh L SHELL  -> 2
+# ./compta.sh A BANANA -> 3
+# ./compta.sh Z SHELL  -> 0
+#
+function compta {
+    # TODO
+}
+
+compta "$1" "$2"
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# compta.sh · Escriu quantes vegades apareix una lletra en una paraula
+# Ús: ./compta.sh L PARAULA
+# ./compta.sh L SHELL  -> 2
+# ./compta.sh A BANANA -> 3
+# ./compta.sh Z SHELL  -> 0
+#
+function compta {
+    n=0
+    for (( k=0; k<${#2}; k++ )); do
+        if [ "${2:k:1}" = "$1" ]; then
+            n=$(( n + 1 ))
+        fi
+    done
+    echo $n
+}
+
+compta "$1" "$2"
+```
+
+</details>
+
+
+## 4. Hi és o no hi és?
+
+Escriu la funció `te_lletra L PARAULA`, que **retorna** 0 si `L` és a `PARAULA` i 1 si no hi és. La funció no escriu res: el script escriu el codi de retorn amb `echo $?` perquè el puguis veure.
+
+| Crida | Sortida |
+|---|---|
+| `./te_lletra.sh H SHELL` | `0` |
+| `./te_lletra.sh Z SHELL` | `1` |
+
+Fes-ho de dues maneres:
+
+a) amb un bucle.
+
+b) sense bucle, amb `${PARAULA/patró/substitució}`: si en treure la lletra la paraula canvia, és que hi era.
+
+### 4a. Amb un bucle
+
+```bash
+#!/bin/bash
+# te_lletra_a.sh · Diu si una lletra és en una paraula (amb un bucle)
+# Ús: ./te_lletra_a.sh L PARAULA
+# ./te_lletra_a.sh H SHELL -> 0
+# ./te_lletra_a.sh Z SHELL -> 1
+#
+function te_lletra {
+    # TODO
+}
+
+te_lletra "$1" "$2"
+echo $?
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# te_lletra_a.sh · Diu si una lletra és en una paraula (amb un bucle)
+# Ús: ./te_lletra_a.sh L PARAULA
+# ./te_lletra_a.sh H SHELL -> 0
+# ./te_lletra_a.sh Z SHELL -> 1
+#
+function te_lletra {
+    for (( k=0; k<${#2}; k++ )); do
+        if [ "${2:k:1}" = "$1" ]; then return 0; fi
+    done
+    return 1
+}
+
+te_lletra "$1" "$2"
+echo $?
+```
+
+</details>
+
+### 4b. Amb una substitució
+
+```bash
+#!/bin/bash
+# te_lletra_b.sh · Diu si una lletra és en una paraula (sense bucle)
+# Ús: ./te_lletra_b.sh L PARAULA
+# ./te_lletra_b.sh H SHELL -> 0
+# ./te_lletra_b.sh Z SHELL -> 1
+#
+function te_lletra {
+    # TODO
+}
+
+te_lletra "$1" "$2"
+echo $?
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# te_lletra_b.sh · Diu si una lletra és en una paraula (sense bucle)
+# Ús: ./te_lletra_b.sh L PARAULA
+# ./te_lletra_b.sh H SHELL -> 0
+# ./te_lletra_b.sh Z SHELL -> 1
+#
+function te_lletra {
+    if [ "${2/$1/}" != "$2" ]; then return 0; fi
+    return 1
+}
+
+te_lletra "$1" "$2"
+echo $?
+```
+
+`${2/$1/}` és el segon paràmetre amb la primera aparició de `$1` substituïda per res. Si el resultat és diferent de l'original, la lletra hi era.
+
+</details>
+
+
+## 5. Canvia una lletra
+
+La variable global `TEXT` conté una cadena. Escriu la funció `canvia I C`, que canvia el caràcter de la posició `I` de `TEXT` pel caràcter `C`. La resta de `TEXT` no canvia i la funció no escriu res. El script fa les tres crides de l'exemple sobre `TEXT="_____"` i escriu `TEXT` després de cadascuna.
+
+| Crida | `TEXT` després |
+|---|---|
+| `canvia 0 S` | `S____` |
+| `canvia 4 L` | `S___L` |
+| `canvia 3 L` | `S__LL` |
+
+:::{.callout-tip}
+## Pista
+El nou `TEXT` és: el que hi ha **abans** de la posició `I`, el caràcter `C` i el que hi ha **després**
+de la posició `I`.
+:::
+
+```bash
+#!/bin/bash
+# canvia.sh · Canvia el caràcter de la posició I de la variable global TEXT
+# Ús: ./canvia.sh
+# Ha d'escriure:
+#   S____
+#   S___L
+#   S__LL
+#
+function canvia {
+    # TODO
+}
+
+TEXT="_____"
+canvia 0 S;  echo "$TEXT"
+canvia 4 L;  echo "$TEXT"
+canvia 3 L;  echo "$TEXT"
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# canvia.sh · Canvia el caràcter de la posició I de la variable global TEXT
+# Ús: ./canvia.sh
+# Ha d'escriure:
+#   S____
+#   S___L
+#   S__LL
+#
+function canvia {
+    TEXT="${TEXT:0:$1}$2${TEXT:$1+1}"
+}
+
+TEXT="_____"
+canvia 0 S;  echo "$TEXT"
+canvia 4 L;  echo "$TEXT"
+canvia 3 L;  echo "$TEXT"
+```
+
+`${TEXT:0:$1}` són els `$1` primers caràcters; `${TEXT:$1+1}` és tot el que hi ha a partir de la posició `$1+1` (sense llargada, fins al final).
+
+</details>
+
+
+## 6. És a la llista?
+
+L'array global `LLISTA` conté paraules. Escriu la funció `a_la_llista X`, que retorna 0 si `X` és **un element** de `LLISTA` i 1 si no ho és. El script rep primer `X` i després els elements de la llista, i escriu el codi de retorn.
+
+| Crida | Sortida |
+|---|---|
+| `./a_la_llista.sh S A S Z` | `0` |
+| `./a_la_llista.sh B A S Z` | `1` |
+| `./a_la_llista.sh L LL X` | `1`   (L no és cap element: l'element és LL) |
+
+```bash
+#!/bin/bash
+# a_la_llista.sh · Diu si X és un element de l'array global LLISTA
+# Ús: ./a_la_llista.sh X ELEMENT1 ELEMENT2 ...
+# ./a_la_llista.sh S A S Z -> 0
+# ./a_la_llista.sh B A S Z -> 1
+# ./a_la_llista.sh L LL X  -> 1   (L no és cap element: l'element és LL)
+#
+function a_la_llista {
+    # TODO
+    :
+}
+
+X="$1"
+shift              # treu el primer paràmetre: queden només els elements
+LLISTA=("$@")
+a_la_llista "$X"
+echo $?
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# a_la_llista.sh · Diu si X és un element de l'array global LLISTA
+# Ús: ./a_la_llista.sh X ELEMENT1 ELEMENT2 ...
+# ./a_la_llista.sh S A S Z -> 0
+# ./a_la_llista.sh B A S Z -> 1
+# ./a_la_llista.sh L LL X  -> 1   (L no és cap element: l'element és LL)
+#
+function a_la_llista {
+    for e in "${LLISTA[@]}"; do
+        if [ "$e" = "$1" ]; then return 0; fi
+    done
+    return 1
+}
+
+X="$1"
+shift              # treu el primer paràmetre: queden només els elements
+LLISTA=("$@")
+a_la_llista "$X"
+echo $?
+```
+
+Amb índexs també es pot fer: `for (( n=0; n<${#LLISTA[@]}; n++ ))` i comparar `"${LLISTA[$n]}"`.
+
+</details>
+
+
+### 7. Inverteix
+
+Escriu la funció `inverteix PARAULA`, que escriu la paraula al revés.
+
+| Crida | Sortida |
+|---|---|
+| `./inverteix.sh SHELL` | `LLEHS` |
+| `./inverteix.sh bash` | `hsab` |
+| `./inverteix.sh A` | `A` |
+
+```bash
+#!/bin/bash
+# inverteix.sh · Escriu una paraula al revés
+# Ús: ./inverteix.sh PARAULA
+# ./inverteix.sh SHELL -> LLEHS
+# ./inverteix.sh bash  -> hsab
+# ./inverteix.sh A     -> A
+#
+function inverteix {
+    # TODO
+}
+
+inverteix "$1"
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# inverteix.sh · Escriu una paraula al revés
+# Ús: ./inverteix.sh PARAULA
+# ./inverteix.sh SHELL -> LLEHS
+# ./inverteix.sh bash  -> hsab
+# ./inverteix.sh A     -> A
+#
+function inverteix {
+    rev=""
+    for (( k=${#1}-1; k>=0; k-- )); do
+        rev="$rev${1:k:1}"
+    done
+    echo "$rev"
+}
+
+inverteix "$1"
+```
+
+El bucle va de l'última posició (`${#1}-1`) fins a la 0.
+
+</details>
+
+### 8. Capicua
+
+Escriu la funció `capicua PARAULA`, que retorna 0 si la paraula es llegeix igual d'esquerra a dreta que de
+dreta a esquerra, i 1 si no. Fes servir la funció `inverteix` (ja la tens feta a l'esquelet).
+
+| Crida | Sortida |
+|---|---|
+| `./capicua.sh RADAR` | `0` |
+| `./capicua.sh SHELL` | `1` |
+| `./capicua.sh A` | `0` |
+
+```bash
+#!/bin/bash
+# capicua.sh · Diu si una paraula és capicua
+# Ús: ./capicua.sh PARAULA
+# ./capicua.sh RADAR -> 0
+# ./capicua.sh SHELL -> 1
+# ./capicua.sh A     -> 0
+#
+function inverteix {
+    rev=""
+    for (( k=${#1}-1; k>=0; k-- )); do
+        rev="$rev${1:k:1}"
+    done
+    echo "$rev"
+}
+
+function capicua {
+    # TODO
+}
+
+capicua "$1"
+echo $?
+```
+
+<details>
+<summary>Mostra la solució</summary>
+
+```bash
+#!/bin/bash
+# capicua.sh · Diu si una paraula és capicua
+# Ús: ./capicua.sh PARAULA
+# ./capicua.sh RADAR -> 0
+# ./capicua.sh SHELL -> 1
+# ./capicua.sh A     -> 0
+#
+function inverteix {
+    rev=""
+    for (( k=${#1}-1; k>=0; k-- )); do
+        rev="$rev${1:k:1}"
+    done
+    echo "$rev"
+}
+
+function capicua {
+    if [ "$(inverteix "$1")" = "$1" ]; then return 0; fi
+    return 1
+}
+
+capicua "$1"
+echo $?
+```
+
+`inverteix` escriu el resultat i `$( )` el recull; `capicua` respon amb `return`.
+
+</details>
