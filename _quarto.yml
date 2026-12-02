@@ -101,7 +101,7 @@ website:
               contents:
                 - href: blocs/03-sched/activitats/01-sched.qmd
                 - href: blocs/03-sched/activitats/02-sched.qmd
-                - href: blocs/03-sched/activitats/03-sched.qmd
+                - href: blocs/03-sched/activitats/01-dead.qmd
 
         - section: "Bloc 4. Gestió de Memòria i Memòria Virtual"
           contents:
@@ -117,6 +117,7 @@ website:
               contents:
                 - href: blocs/04-mem/activitats/01-mem.qmd
                 - href: blocs/04-mem/activitats/02-mem.qmd
+                
 
         - section: "Bloc 5 · Shell Scripting"
           contents:
