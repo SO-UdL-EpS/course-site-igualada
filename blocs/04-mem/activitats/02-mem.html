@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jordi Mateo Fornés">
+
+<title>Memòria virtual – Sistemes Operatius</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../blocs/07-shell/teoria/01-shell.html" rel="next">
+<link href="../../../blocs/04-mem/activitats/01-mem.html" rel="prev">
+<link href="../../../assets/logo.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-f1e454bf8c5e19ddaa5665c11ff60599.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">SO</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Inici</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guiadocent.udl.cat/html/2026-27_105012"> 
+<span class="menu-text">Guia docent</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../course-info/avaluacio.html"> 
+<span class="menu-text">Avaluació</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/SO-UdL-EpS/course-site"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item">Blocs</li><li class="breadcrumb-item">Bloc 4. Gestió de Memòria i Memòria Virtual</li><li class="breadcrumb-item"><a href="../../../blocs/04-mem/activitats/01-mem.html">Activitats</a></li><li class="breadcrumb-item"><a href="../../../blocs/04-mem/activitats/02-mem.html">Memòria virtual</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../../../index.html" class="sidebar-logo-link">
+      <img src="../../../assets/logo.png" alt="AMSA Logo" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../../assets/logo.png" alt="AMSA Logo" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../course-info/presentation-slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Presentació del curs</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../course-info/contributions/contribute.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contribueix al curs</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Blocs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Bloc 1 · Desenvolupament de Programari en Espai d’Usuari</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Teoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/01_rols_funcions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rols i funcions d’un sistema operatiu</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/02_espai_memoria_proces.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">L’espai de memòria d’un procés</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/03_crides_funcions_cpu_registres_stack.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Crides de funció: CPU, registres i stack</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/04_construccio_progama_c.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Com es construeix un programa C?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/05_variables_estructures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De variables a estructures de dades</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/06_syscalls_del_c_al_kernel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">System calls: del programa C al kernel</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/teoria/07_syscalls_kernel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">System calls: dins del kernel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Pralabs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/pralabs/01_c_mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 01: Del C a la memòria (I)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/pralabs/02_c_mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 02: Del <code>v[i]</code> al punter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/pralabs/03_c_heap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 03: Memòria dinàmica (I): <code>malloc</code>, <code>free</code> i <code>lifetime</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/pralabs/04_c_ptrptr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 04: Memòria dinàmica (II): Punters a punters</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Activitats</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/activitats/01_c_punters_arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercicis amb C · Apuntadors i arrays</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/activitats/01_rols_funcions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The UNIX Time-Sharing System</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/activitats/02_espai_funcions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Què passa quan faig foo()?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/01-espai-usuari/activitats/03_pokemon.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercicis amb C · Pokémon</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Bloc 2 · Processos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Teoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/teoria/01-procs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processos: concepte, estats i PCB</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/teoria/02-create.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processos: Creació</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/teoria/03-signals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processos: Senyals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/teoria/04-pipes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processos: Pipes i redirecció d’entrada/sortida</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/teoria/05-fifos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processos: Pipes amb nom (FIFO)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Activitats</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/activitats/02-create.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercicis de Creació de processos en C</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/activitats/03-exec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Problemes de classe · zombis, orfes i <code>exec</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/activitats/01-fork-wait.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Problemes de classe · <code>fork()</code> i <code>wait()</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/activitats/04-pipes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercicis de Pipes, FIFOs i dup en C</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/activitats/05-loteria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercici progressiu basat en un generador de bitllets de loteria</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Pralabs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/pralabs/01_minishell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 05: shell (I): <code>getline()</code>,<code>fork()</code>, <code>wait()</code>, <code>execvp()</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/pralabs/02_minishell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 05 (II): shell: <code>strtok</code>, <code>;</code> i senyals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/02-proc/pralabs/03_minishell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pralab 05 (III): shell: redireccions (`&lt;`, `&gt;`, `&gt;&gt;`)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Bloc 3 · Planificació</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-11-label">Teoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/01-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Planificació de processos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/02-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Planificació de processos (II)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/03-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Planificació de processos (III)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/04-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Planificació de processos (IV)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/01-deadlock.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interbloqueig</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/teoria/02-deadlock.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interbloqueig (II)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-controls="quarto-sidebar-section-12" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-12-label">Activitats</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-12" aria-labelledby="quarto-sidebar-section-12-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/activitats/01-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">FCFS i Round Robin</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/activitats/02-sched.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prioritats, SJF/SRTF, cues multinivell, MLFQ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/03-sched/activitats/01-dead.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interbloqueig</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-controls="quarto-sidebar-section-13" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-13-label">Bloc 4. Gestió de Memòria i Memòria Virtual</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-13" aria-labelledby="quarto-sidebar-section-13-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-controls="quarto-sidebar-section-14" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-14-label">Teoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-14" aria-labelledby="quarto-sidebar-section-14-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/01-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (I)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/02-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (II)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/03-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (III)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/04-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (IV)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/05-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (V)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/teoria/06-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de la memòria (VI)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-controls="quarto-sidebar-section-15" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-15-label">Activitats</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-15" aria-labelledby="quarto-sidebar-section-15-label" class="collapse list-unstyled sidebar-section depth3 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/activitats/01-mem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gestió de memòria</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/04-mem/activitats/02-mem.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Memòria virtual</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-controls="quarto-sidebar-section-16" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-16-label">Bloc 5 · Shell Scripting</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-16" aria-labelledby="quarto-sidebar-section-16-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-controls="quarto-sidebar-section-17" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-17-label">Teoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-17" aria-labelledby="quarto-sidebar-section-17-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/teoria/01-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shell scripting (I)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/teoria/02-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shell scripting (II)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-controls="quarto-sidebar-section-18" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-18-label">Pralabs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-18" aria-labelledby="quarto-sidebar-section-18-label" class="collapse list-unstyled sidebar-section depth3 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/pralabs/01-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bash scripting (I)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/pralabs/02-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bash scripting (II)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/pralabs/03-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bash scripting (III)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../blocs/07-shell/pralabs/04-shell.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bash scripting (IV)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#convencions" id="toc-convencions" class="nav-link active" data-scroll-target="#convencions">Convencions</a></li>
+  <li><a href="#caches-i-tlb" id="toc-caches-i-tlb" class="nav-link" data-scroll-target="#caches-i-tlb">Caches i TLB</a>
+  <ul class="collapse">
+  <li><a href="#exercici-1-temps-mitjà-daccés-amb-dos-nivells-de-cache" id="toc-exercici-1-temps-mitjà-daccés-amb-dos-nivells-de-cache" class="nav-link" data-scroll-target="#exercici-1-temps-mitjà-daccés-amb-dos-nivells-de-cache">Exercici 1 · Temps mitjà d’accés amb dos nivells de cache</a></li>
+  <li><a href="#exercici-2-partir-ladreça-duna-cache" id="toc-exercici-2-partir-ladreça-duna-cache" class="nav-link" data-scroll-target="#exercici-2-partir-ladreça-duna-cache">Exercici 2 · Partir l’adreça d’una cache</a></li>
+  <li><a href="#exercici-3-tlb-i-paginació-de-quatre-nivells" id="toc-exercici-3-tlb-i-paginació-de-quatre-nivells" class="nav-link" data-scroll-target="#exercici-3-tlb-i-paginació-de-quatre-nivells">Exercici 3 · TLB i paginació de quatre nivells</a></li>
+  </ul></li>
+  <li><a href="#paginació-sota-demanda" id="toc-paginació-sota-demanda" class="nav-link" data-scroll-target="#paginació-sota-demanda">Paginació sota demanda</a>
+  <ul class="collapse">
+  <li><a href="#exercici-4-temps-efectiu-amb-fallades" id="toc-exercici-4-temps-efectiu-amb-fallades" class="nav-link" data-scroll-target="#exercici-4-temps-efectiu-amb-fallades">Exercici 4 · Temps efectiu amb fallades</a></li>
+  <li><a href="#exercici-5-tea-amb-segmentació-paginada-i-víctimes-brutes" id="toc-exercici-5-tea-amb-segmentació-paginada-i-víctimes-brutes" class="nav-link" data-scroll-target="#exercici-5-tea-amb-segmentació-paginada-i-víctimes-brutes">Exercici 5 · TEA amb segmentació paginada i víctimes brutes</a></li>
+  <li><a href="#exercici-6-quin-tipus-de-fallada" id="toc-exercici-6-quin-tipus-de-fallada" class="nav-link" data-scroll-target="#exercici-6-quin-tipus-de-fallada">Exercici 6 · Quin tipus de fallada?</a></li>
+  <li><a href="#exercici-7-repartiment-de-marcs" id="toc-exercici-7-repartiment-de-marcs" class="nav-link" data-scroll-target="#exercici-7-repartiment-de-marcs">Exercici 7 · Repartiment de marcs</a></li>
+  </ul></li>
+  <li><a href="#algorismes-de-reemplaçament" id="toc-algorismes-de-reemplaçament" class="nav-link" data-scroll-target="#algorismes-de-reemplaçament">Algorismes de reemplaçament</a>
+  <ul class="collapse">
+  <li><a href="#exercici-8-els-quatre-algorismes" id="toc-exercici-8-els-quatre-algorismes" class="nav-link" data-scroll-target="#exercici-8-els-quatre-algorismes">Exercici 8 · Els quatre algorismes</a></li>
+  <li><a href="#exercici-9-lanomalia-de-belady" id="toc-exercici-9-lanomalia-de-belady" class="nav-link" data-scroll-target="#exercici-9-lanomalia-de-belady">Exercici 9 · L’anomalia de Belady</a></li>
+  <li><a href="#exercici-10-clock-amb-els-bits-a-i-d" id="toc-exercici-10-clock-amb-els-bits-a-i-d" class="nav-link" data-scroll-target="#exercici-10-clock-amb-els-bits-a-i-d">Exercici 10 · Clock amb els bits A i D</a></li>
+  <li><a href="#exercici-11-wsclock" id="toc-exercici-11-wsclock" class="nav-link" data-scroll-target="#exercici-11-wsclock">Exercici 11 · WSClock</a></li>
+  <li><a href="#exercici-12-page-buffering" id="toc-exercici-12-page-buffering" class="nav-link" data-scroll-target="#exercici-12-page-buffering">Exercici 12 · <em>Page buffering</em></a></li>
+  </ul></li>
+  <li><a href="#conjunt-de-treball" id="toc-conjunt-de-treball" class="nav-link" data-scroll-target="#conjunt-de-treball">Conjunt de treball</a>
+  <ul class="collapse">
+  <li><a href="#exercici-13-calcular-conjunts-de-treball" id="toc-exercici-13-calcular-conjunts-de-treball" class="nav-link" data-scroll-target="#exercici-13-calcular-conjunts-de-treball">Exercici 13 · Calcular conjunts de treball</a></li>
+  </ul></li>
+  <li><a href="#problemes-dexamen-fallades-dun-programa" id="toc-problemes-dexamen-fallades-dun-programa" class="nav-link" data-scroll-target="#problemes-dexamen-fallades-dun-programa">Problemes d’examen: fallades d’un programa</a>
+  <ul class="collapse">
+  <li><a href="#exercici-14-programa-amb-tres-vectors" id="toc-exercici-14-programa-amb-tres-vectors" class="nav-link" data-scroll-target="#exercici-14-programa-amb-tres-vectors">Exercici 14 · Programa amb tres vectors</a></li>
+  <li><a href="#exercici-15-bucle-ai2-ai-bi" id="toc-exercici-15-bucle-ai2-ai-bi" class="nav-link" data-scroll-target="#exercici-15-bucle-ai2-ai-bi">Exercici 15 · Bucle <code>A[i+2] = A[i] + B[i]</code></a></li>
+  <li><a href="#exercici-16-recórrer-una-matriu-per-files-o-per-columnes" id="toc-exercici-16-recórrer-una-matriu-per-files-o-per-columnes" class="nav-link" data-scroll-target="#exercici-16-recórrer-una-matriu-per-files-o-per-columnes">Exercici 16 · Recórrer una matriu per files o per columnes</a></li>
+  </ul></li>
+  <li><a href="#linux-i-hiperpaginació" id="toc-linux-i-hiperpaginació" class="nav-link" data-scroll-target="#linux-i-hiperpaginació">Linux i hiperpaginació</a>
+  <ul class="collapse">
+  <li><a href="#exercici-17-cert-o-fals" id="toc-exercici-17-cert-o-fals" class="nav-link" data-scroll-target="#exercici-17-cert-o-fals">Exercici 17 · Cert o fals</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item">Blocs</li><li class="breadcrumb-item">Bloc 4. Gestió de Memòria i Memòria Virtual</li><li class="breadcrumb-item"><a href="../../../blocs/04-mem/activitats/01-mem.html">Activitats</a></li><li class="breadcrumb-item"><a href="../../../blocs/04-mem/activitats/02-mem.html">Memòria virtual</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Memòria virtual</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Jordi Mateo Fornés </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="objectius udl-component udl-objectius" title="Objectius">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-objectius"></use></svg><span>Objectius d'Aprenentatge — Objectius</span></div>
+<ul>
+<li>Calcular el temps mitjà d’accés amb caches, amb TLB i amb fallades de pàgina.</li>
+<li>Partir una adreça per accedir a una cache i decidir si una cache L1 pot ser VIPT.</li>
+<li>Classificar fallades de pàgina (menor, major, COW, il·legal).</li>
+<li>Repartir marcs entre processos.</li>
+<li>Aplicar OPT, FIFO, LRU, Clock, Clock amb bits A i D i WSClock, i reconèixer l’anomalia de Belady.</li>
+<li>Seguir el <em>page buffering</em> i explicar què guanya.</li>
+<li>Calcular conjunts de treball i relacionar-los amb la hiperpaginació.</li>
+<li>Comptar fallades de pàgina d’un programa a partir del seu codi.</li>
+</ul>
+</div>
+<section id="convencions" class="level2">
+<h2 class="anchored" data-anchor-id="convencions">Convencions</h2>
+<div class="concepte udl-component udl-concepte" title="Notació i convencions del full">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte — Notació i convencions del full</span></div>
+<ul>
+<li><strong>K = 2<sup>10</sup>.</strong> <span class="math inline">\(T_a\)</span> o <span class="math inline">\(t_{MP}\)</span>: temps d’un accés a MP. <span class="math inline">\(T\)</span>: temps de servei d’una fallada (portar la pàgina del disc).</li>
+<li><strong>Atenció a què és <span class="math inline">\(p\)</span>.</strong> A la fórmula de la TLB, <span class="math inline">\(p\)</span> és la probabilitat d’<strong>encert</strong> a la TLB. A la de fallades, <span class="math inline">\(p\)</span> és la probabilitat de <strong>fallada</strong> de pàgina. Llegiu sempre l’enunciat.</li>
+<li><strong>Clock</strong>: quan es carrega una pàgina, A = 1. Quan hi ha fallada, l’agulla avança fins a trobar A = 0, posant a 0 les A = 1 que troba. Després de col·locar la pàgina nova, l’agulla avança una posició. A les taules, <code>*</code> vol dir A = 1 i <code>→</code> és la posició de l’agulla <strong>després</strong> de la referència.</li>
+<li><strong>OPT</strong>: si diverses pàgines no es tornen a fer servir, s’expulsa la que fa més temps que és a memòria (FIFO entre elles). És un criteri de desempat; qualsevol altre dona el mateix nombre de fallades.</li>
+<li>Les taules de reemplaçament comencen amb els marcs <strong>buits</strong>: les primeres càrregues també compten com a fallades.</li>
+</ul>
+</div>
+<div class="examtip udl-component udl-examtip" title="Convenció per comptar accessos amb fallades">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-examtip"></use></svg><span>Pista d'Examen — Convenció per comptar accessos amb fallades</span></div>
+<ol type="1">
+<li><strong>Sense fallada</strong>: accessos a les taules + 1 accés a la dada.</li>
+<li><strong>Amb fallada</strong>: accessos a les taules (es detecta la fallada) + <span class="math inline">\(T\)</span> + actualitzar la taula + <strong>tornar a traduir</strong> (la instrucció es reinicia) + 1 accés a la dada.</li>
+<li>Si la víctima és bruta (D = 1): un <span class="math inline">\(T\)</span> més per escriure-la.</li>
+<li>Si l’enunciat no dona el temps d’actualitzar la taula, compteu-lo com un accés a memòria (<span class="math inline">\(T_a\)</span>).</li>
+</ol>
+</div>
+</section>
+<section id="caches-i-tlb" class="level1">
+<h1>Caches i TLB</h1>
+<section id="exercici-1-temps-mitjà-daccés-amb-dos-nivells-de-cache" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-1-temps-mitjà-daccés-amb-dos-nivells-de-cache">Exercici 1 · Temps mitjà d’accés amb dos nivells de cache</h2>
+<p>Un processador té una L1 amb temps d’encert d’<strong>1 ns</strong> i taxa de fallades del <strong>5 %</strong>, una L2 amb temps d’encert de <strong>10 ns</strong> i taxa de fallades <strong>local</strong> del <strong>20 %</strong>, i una MP de <strong>100 ns</strong>.</p>
+<ol type="a">
+<li>Calculeu el temps mitjà d’accés (AMAT).</li>
+<li>Quina és la taxa de fallades <strong>global</strong> de la L2? Quants accessos de cada 1000 van a MP?</li>
+<li>Què millora més l’AMAT: reduir la fallada de L1 al 4 % o reduir la fallada local de L2 al 10 %?</li>
+</ol>
+<details>
+<summary>
+<strong>Solució</strong>
+</summary>
+<div class="solucio udl-component udl-solucio" title="AMAT">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució — AMAT</span></div>
+<p><strong>a.</strong> <span class="math inline">\(\text{AMAT} = t_{L1} + m_{L1}\,(t_{L2} + m_{L2}\,t_{MP}) = 1 + 0{,}05\,(10 + 0{,}2 \cdot 100) = 1 + 0{,}05 \cdot 30\)</span> = <strong>2,5 ns</strong>.</p>
+<p><strong>b.</strong> Global: <span class="math inline">\(0{,}05 \cdot 0{,}2 = 0{,}01\)</span> = <strong>1 %</strong>: <strong>10 de cada 1000</strong> accessos van a MP.</p>
+<p><strong>c.</strong></p>
+<ul>
+<li>L1 al 4 %: <span class="math inline">\(1 + 0{,}04 \cdot 30\)</span> = <strong>2,2 ns</strong>.</li>
+<li>L2 al 10 %: <span class="math inline">\(1 + 0{,}05\,(10 + 10)\)</span> = <strong>2,0 ns</strong>.</li>
+</ul>
+<p>Millora més la L2. No és intuïtiu: la L1 es veu en cada accés, però aquí la penalització que la L2 deixa passar (20 ns de 30) és la part gran.</p>
+</div>
+</details>
+</section>
+<section id="exercici-2-partir-ladreça-duna-cache" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-2-partir-ladreça-duna-cache">Exercici 2 · Partir l’adreça d’una cache</h2>
+<p>Una cache L1 de dades fa <strong>64 KB</strong>, és <strong>associativa de 4 vies</strong> i té línies de <strong>64 B</strong>. Les adreces físiques són de <strong>32 bits</strong> i les pàgines de <strong>4 KB</strong>.</p>
+<ol type="a">
+<li>Quantes línies i quants conjunts té? Quants bits de desplaçament, índex i etiqueta?</li>
+<li>A quin conjunt va l’adreça física 0x12345678?</li>
+<li>Es pot indexar amb l’adreça <strong>virtual</strong> mentre la TLB tradueix (VIPT) sense problemes d’àlies? Quina mida màxima podria tenir amb 4 vies?</li>
+</ol>
+<details>
+<summary>
+<strong>Solució</strong>
+</summary>
+<div class="solucio udl-component udl-solucio" title="Camps de l'adreça">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució — Camps de l'adreça</span></div>
+<p><strong>a.</strong> Línies: 64 KB / 64 B = <strong>1024</strong>. Conjunts: 1024 / 4 = <strong>256</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Etiqueta</th>
+<th style="text-align: center;">Índex</th>
+<th style="text-align: center;">Desplaçament</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">32 − 8 − 6 = <strong>18 bits</strong></td>
+<td style="text-align: center;"><span class="math inline">\(\log_2 256\)</span> = <strong>8 bits</strong></td>
+<td style="text-align: center;"><span class="math inline">\(\log_2 64\)</span> = <strong>6 bits</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>b.</strong> Índex = bits 13–6: <code>(0x12345678 &gt;&gt; 6) &amp; 0xFF</code> = 0x59 = <strong>89</strong>.</p>
+<p><strong>c.</strong> <strong>No.</strong> Índex + desplaçament = 14 bits, i el desplaçament de pàgina només en té 12: els bits 12 i 13 de l’índex són bits de número de pàgina virtual, que canvien amb la traducció. Dues adreces virtuals de la mateixa pàgina física podrien anar a conjunts diferents (àlies).</p>
+<p>Condició: <span class="math inline">\(\text{mida} / \text{vies} \le \text{mida de pàgina}\)</span>. Amb 4 vies: <span class="math inline">\(4 \cdot 4\)</span> KB = <strong>16 KB</strong> com a màxim. Per això moltes L1 x86 fan 32 KB amb 8 vies, o 48 KB amb 12 vies: sempre 4 KB per via.</p>
+</div>
+</details>
+</section>
+<section id="exercici-3-tlb-i-paginació-de-quatre-nivells" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-3-tlb-i-paginació-de-quatre-nivells">Exercici 3 · TLB i paginació de quatre nivells</h2>
+<p>Un sistema x86-64 té paginació de <strong>4 nivells</strong>, una TLB amb temps d’accés d’<strong>1 ns</strong> i <strong>64 entrades</strong>, i una MP de <strong>80 ns</strong>. La taxa d’encert de la TLB és del <strong>99,5 %</strong>. Quan hi ha fallada de TLB, el maquinari recorre les taules (no hi ha caches de taules).</p>
+<ol type="a">
+<li>Calculeu el temps efectiu d’accés.</li>
+<li>Quina taxa d’encert mínima cal perquè el temps efectiu no passi de <strong>85 ns</strong>?</li>
+<li>Quina memòria cobreix la TLB (<em>reach</em>) amb pàgines de 4 KB? I si totes les entrades fossin de 2 MB?</li>
+</ol>
+<details>
+<summary>
+<strong>Solució</strong>
+</summary>
+<div class="solucio udl-component udl-solucio" title="TEA amb TLB">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució — TEA amb TLB</span></div>
+<p><strong>a.</strong> Amb <span class="math inline">\(n\)</span> nivells: <span class="math inline">\(\text{TEA} = p\,(t_{TLB} + t_{MP}) + (1-p)\,(t_{TLB} + (n+1)\,t_{MP})\)</span>.</p>
+<ul>
+<li>Encert: <span class="math inline">\(1 + 80\)</span> = 81 ns.</li>
+<li>Fallada: <span class="math inline">\(1 + 5 \cdot 80\)</span> = 401 ns.</li>
+<li><span class="math inline">\(\text{TEA} = 0{,}995 \cdot 81 + 0{,}005 \cdot 401 = 80{,}595 + 2{,}005\)</span> = <strong>82,6 ns</strong>.</li>
+</ul>
+<p><strong>b.</strong> <span class="math inline">\(81 + (1-p) \cdot 320 \le 85\)</span> → <span class="math inline">\(1 - p \le 4/320 = 0{,}0125\)</span> → <span class="math inline">\(p \ge\)</span> <strong>98,75 %</strong>.</p>
+<p><strong>c.</strong> <span class="math inline">\(64 \cdot 4\)</span> KB = <strong>256 KB</strong>. Amb pàgines de 2 MB: <span class="math inline">\(64 \cdot 2\)</span> MB = <strong>128 MB</strong>. Un programa que recorre un vector de 100 MB falla contínuament a la TLB amb pàgines de 4 KB i gairebé mai amb pàgines grans (<em>huge pages</em>).</p>
+<p>Als processadors reals les fallades de TLB costen molt menys que <span class="math inline">\(4 \cdot t_{MP}\)</span> perquè les entrades de les taules són a les caches i hi ha caches específiques dels nivells alts (<em>paging-structure caches</em>). El model és pessimista a propòsit.</p>
+</div>
+</details>
+</section>
+</section>
+<section id="paginació-sota-demanda" class="level1">
+<h1>Paginació sota demanda</h1>
+<section id="exercici-4-temps-efectiu-amb-fallades" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-4-temps-efectiu-amb-fallades">Exercici 4 · Temps efectiu amb fallades</h2>
+<p>Un sistema té paginació sota demanda amb la taula de pàgines a MP (un nivell, sense TLB). <span class="math inline">\(T_a\)</span> = <strong>1 µs</strong>. Les pàgines fan <strong>2000 paraules</strong>. El disc gira a <strong>10 000 rpm</strong>, té un temps de cerca mitjà de <strong>4 ms</strong> i transfereix <strong>200 000 paraules/s</strong>.</p>
+<ol type="a">
+<li>Calculeu el temps de servei d’una fallada, <span class="math inline">\(T\)</span>.</li>
+<li>Si la probabilitat de fallada és <span class="math inline">\(p = 10^{-4}\)</span> i les víctimes són sempre netes, quin és el TEA?</li>
+<li>I si el 50 % de les víctimes són brutes?</li>
+<li>Quina <span class="math inline">\(p\)</span> màxima permet un TEA de com a molt <strong>2,2 µs</strong> (víctimes netes)?</li>
+</ol>
+<details>
+<summary>
+<strong>Solució</strong>
+</summary>
+<div class="solucio udl-component udl-solucio" title="TEA amb fallades">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució — TEA amb fallades</span></div>
+<p><strong>a.</strong> Una volta: <span class="math inline">\(60 / 10\,000\)</span> = 6 ms; latència rotacional mitjana = mitja volta = <strong>3 ms</strong>. Transferència: <span class="math inline">\(2000 / 200\,000\)</span> = <strong>10 ms</strong>. <span class="math inline">\(T = 4 + 3 + 10\)</span> = <strong>17 ms</strong>.</p>
+<p><strong>b.</strong></p>
+<ul>
+<li>Sense fallada: taula + dada = <span class="math inline">\(2\,T_a\)</span> = 2 µs.</li>
+<li>Amb fallada: taula + <span class="math inline">\(T\)</span> + actualitzar + taula + dada = <span class="math inline">\(T + 4\,T_a\)</span> = 17,004 ms.</li>
+<li><span class="math inline">\(\text{TEA} = 0{,}9999 \cdot 2 + 10^{-4} \cdot 17\,004\)</span> µs <span class="math inline">\(= 1{,}9998 + 1{,}7004\)</span> = <strong>3,70 µs</strong>.</li>
+</ul>
+<p><strong>c.</strong> Cada fallada amb víctima bruta suma un <span class="math inline">\(T\)</span> més: <span class="math inline">\(+\,0{,}5 \cdot 10^{-4} \cdot 17\,000\)</span> µs = +0,85 µs → <strong>4,55 µs</strong>.</p>
+<p><strong>d.</strong> <span class="math inline">\(\text{TEA} = 2 + p\,(T + 2\,T_a)\)</span> (en µs) <span class="math inline">\(\le 2{,}2\)</span> → <span class="math inline">\(p \le 0{,}2 / 17\,002\)</span> ≈ <strong><span class="math inline">\(1{,}18 \cdot 10^{-5}\)</span></strong>: com a molt una fallada cada 85 000 accessos, aproximadament.</p>
+<p>Una fallada cada 10 000 accessos ja gairebé dobla el temps d’accés. Amb fallades, el TEA el decideix <span class="math inline">\(p \cdot T\)</span>.</p>
+</div>
+</details>
+</section>
+<section id="exercici-5-tea-amb-segmentació-paginada-i-víctimes-brutes" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-5-tea-amb-segmentació-paginada-i-víctimes-brutes">Exercici 5 · TEA amb segmentació paginada i víctimes brutes</h2>
+<p>Un sistema té memòria virtual amb paginació sota demanda i <strong>segmentació paginada</strong>. Totes les taules són a MP i no hi ha TLB. <span class="math inline">\(T_a\)</span> = <strong>1 µs</strong>; actualitzar les taules en una fallada triga <strong>0,5 µs</strong>. Les pàgines fan <strong>2000 paraules</strong>. El disc té un temps de cerca mitjà de <strong>8 ms</strong>, gira a <strong>6000 rpm</strong> i transfereix <strong>1 000 000 paraules/s</strong>.</p>
+<p>El <strong>0,2 %</strong> dels accessos provoquen fallada. En el <strong>70 %</strong> de les fallades cal reemplaçar una pàgina, i el <strong>40 %</strong> d’aquestes víctimes estan modificades.</p>
+<ol type="a">
+<li>Calculeu <span class="math inline">\(T\)</span> i el temps d’un accés sense fallada i amb fallada (en cada cas possible).</li>
+<li>Calculeu el TEA. Quin percentatge del TEA es deu a les fallades?</li>
+<li>Quina probabilitat de fallada màxima permetria un TEA de com a molt el doble del temps sense fallades?</li>
+</ol>
+<details>
+<summary>
+<strong>Solució</strong>
+</summary>
+<div class="solucio udl-component udl-solucio" title="TEA amb segmentació paginada">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució — TEA amb segmentació paginada</span></div>
+<p><strong>a.</strong> Mitja volta: <span class="math inline">\(\frac{1}{2} \cdot \frac{60}{6000}\)</span> s = 5 ms. Transferència: <span class="math inline">\(2000 / 10^6\)</span> s = 2 ms. <span class="math inline">\(T = 8 + 5 + 2\)</span> = <strong>15 ms</strong>.</p>
+<ul>
+<li>Sense fallada: taula de segments + taula de pàgines + dada = <span class="math inline">\(3\,T_a\)</span> = <strong>3 µs</strong>.</li>
+<li>Fallada sense víctima o amb víctima neta: 2 accessos (es detecta) + <span class="math inline">\(T\)</span> + actualitzar + 3 accessos (es reinicia) = <span class="math inline">\(T + 5\,T_a + T_{act}\)</span> = <strong>15 005,5 µs</strong>.</li>
+<li>Fallada amb víctima bruta: un <span class="math inline">\(T\)</span> més = <strong>30 005,5 µs</strong>.</li>
+</ul>
+<p>En mitjana, una fallada costa <span class="math inline">\(15\,005{,}5 + 0{,}7 \cdot 0{,}4 \cdot 15\,000 = 15\,005{,}5 + 4200\)</span> = <strong>19 205,5 µs</strong> (el 28 % de les fallades escriuen una víctima).</p>
+<p><strong>b.</strong> <span class="math inline">\(\text{TEA} = 0{,}998 \cdot 3 + 0{,}002 \cdot 19\,205{,}5 = 2{,}994 + 38{,}411\)</span> = <strong>41,41 µs</strong>. Les fallades en són el <strong>93 %</strong>: una fallada de cada 500 accessos fa que la memòria sembli 14 vegades més lenta.</p>
+<p><strong>c.</strong> <span class="math inline">\(3 + p\,(19\,205{,}5 - 3) \le 6\)</span> → <span class="math inline">\(p \le 3 / 19\,202{,}5\)</span> ≈ <strong><span class="math inline">\(1{,}56 \cdot 10^{-4}\)</span></strong>: com a molt una fallada cada 6400 accessos.</p>
+</div>
+</details>
+</section>
+<section id="exercici-6-quin-tipus-de-fallada" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-6-quin-tipus-de-fallada">Exercici 6 · Quin tipus de fallada?</h2>
+<p>Per a cada situació en un Linux, digueu si hi ha fallada de pàgina i de quin tipus: <strong>menor</strong>, <strong>major</strong>, <strong>còpia en escriptura (COW)</strong> o <strong>il·legal</strong> (<code>SIGSEGV</code>). Suposeu que hi ha memòria lliure.</p>
+<ol type="1">
+<li>Primera escriptura a una pàgina obtinguda amb <code>malloc</code> gran (que ha fet <code>mmap</code>).</li>
+<li>Un fill, després de <code>fork()</code>, escriu en una variable global.</li>
+<li>Un programa crida per primera vegada una funció d’una biblioteca que ningú no ha fet servir des que ha arrencat la màquina.</li>
+<li>Un programa crida una funció de la <code>libc</code>, que tots els processos fan servir.</li>
+<li>Un programa escriu en un literal de cadena: <code>char *s = "hola"; s[0] = 'H';</code></li>
+<li>Es llegeix una pàgina del heap que el sistema havia enviat a l’àrea d’intercanvi (<em>swap</em>).</li>
+<li>Es desreferencia un punter <code>NULL</code>.</li>
+</ol>
+</section>
+<section id="exercici-7-repartiment-de-marcs" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-7-repartiment-de-marcs">Exercici 7 · Repartiment de marcs</h2>
+<ol type="a">
+<li>Una instrucció ocupa <strong>dues paraules</strong> (opcode i modes d’adreçament) i té tres operands: OP1, OP2 i RES. Els operands són d’una paraula i no travessen fronteres de pàgina; la instrucció sí que pot. Quants marcs necessita com a mínim un procés si OP1 és <strong>immediat</strong>, OP2 <strong>indirecte</strong> i RES <strong>indexat</strong>? I si tots tres fossin indirectes?</li>
+<li>Hi ha <strong>50 marcs</strong> per repartir entre tres processos de <strong>20, 80 i 100 pàgines</strong>. Feu el repartiment <strong>equitatiu</strong> i el <strong>proporcional</strong>.</li>
+<li>Amb reemplaçament <strong>global</strong>, un procés pot tenir més marcs que els que li ha donat el repartiment? I amb <strong>local</strong>?</li>
+</ol>
+</section>
+</section>
+<section id="algorismes-de-reemplaçament" class="level1">
+<h1>Algorismes de reemplaçament</h1>
+<section id="exercici-8-els-quatre-algorismes" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-8-els-quatre-algorismes">Exercici 8 · Els quatre algorismes</h2>
+<p>Amb <strong>3 marcs</strong> inicialment buits i la seqüència de referències</p>
+<p><code>7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1</code></p>
+<p>calculeu el nombre de fallades amb <strong>OPT</strong>, <strong>FIFO</strong>, <strong>LRU</strong> i <strong>Clock</strong>. Feu la taula de cada algorisme.</p>
+</section>
+<section id="exercici-9-lanomalia-de-belady" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-9-lanomalia-de-belady">Exercici 9 · L’anomalia de Belady</h2>
+<p>Amb la seqüència <code>1 2 3 4 1 2 5 1 2 3 4 5</code>:</p>
+<ol type="a">
+<li>Feu FIFO amb <strong>3</strong> i amb <strong>4</strong> marcs. Què passa?</li>
+<li>Feu LRU amb 3 i 4 marcs. Passa el mateix?</li>
+<li>Expliqueu per què LRU i OPT no poden tenir l’anomalia i FIFO sí. Clock la pot tenir?</li>
+</ol>
+</section>
+<section id="exercici-10-clock-amb-els-bits-a-i-d" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-10-clock-amb-els-bits-a-i-d">Exercici 10 · Clock amb els bits A i D</h2>
+<p>L’algorisme fa servir les classes (A, D) i busca la víctima així, començant per l’agulla:</p>
+<ol type="1">
+<li>Una volta buscant (0, 0), <strong>sense canviar res</strong>. Si en troba, és la víctima.</li>
+<li>Si no, una volta buscant (0, 1), <strong>posant A = 0</strong> a les pàgines que passa.</li>
+<li>Si encara no, es repeteix des del pas 1 (ara totes tenen A = 0, i segur que en troba).</li>
+</ol>
+<p>Hi ha 4 marcs, amb l’agulla a M1:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Marc</th>
+<th style="text-align: center;">M1</th>
+<th style="text-align: center;">M2</th>
+<th style="text-align: center;">M3</th>
+<th style="text-align: center;">M4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pàgina</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(A, D)</td>
+<td style="text-align: center;">(0, 1)</td>
+<td style="text-align: center;">(1, 0)</td>
+<td style="text-align: center;">(0, 0)</td>
+<td style="text-align: center;">(1, 1)</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>Hi ha una fallada. Quina és la víctima amb aquest algorisme? Quants accessos a disc costa?</li>
+<li>Quina seria la víctima amb <strong>Clock</strong> normal? Quants accessos a disc costa?</li>
+<li>Si tots quatre marcs estiguessin a (1, 1), quina seria la víctima i quantes voltes faria l’agulla?</li>
+</ol>
+</section>
+<section id="exercici-11-wsclock" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-11-wsclock">Exercici 11 · WSClock</h2>
+<p>Amb <span class="math inline">\(\tau\)</span> = <strong>400</strong> (unitats de temps virtual del procés). El temps virtual actual és <strong>2204</strong>. Hi ha 4 marcs, amb l’agulla a M1:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Marc</th>
+<th style="text-align: center;">M1</th>
+<th style="text-align: center;">M2</th>
+<th style="text-align: center;">M3</th>
+<th style="text-align: center;">M4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Darrer ús</td>
+<td style="text-align: center;">2084</td>
+<td style="text-align: center;">1620</td>
+<td style="text-align: center;">1980</td>
+<td style="text-align: center;">1213</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>Hi ha una fallada. Seguiu l’agulla pas a pas: què fa a cada marc i quina és la víctima?</li>
+<li>El mateix si M4 tingués darrer ús = 2000.</li>
+<li>Per què WSClock no expulsa M3, que té A = 0 i D = 0?</li>
+</ol>
+</section>
+<section id="exercici-12-page-buffering" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-12-page-buffering">Exercici 12 · <em>Page buffering</em></h2>
+<p>Una MP té <strong>6 marcs</strong> (F1–F6), inicialment lliures, per a un sol procés. El SO aplica <em>page buffering</em> amb llindar <span class="math inline">\(\theta\)</span> = <strong>2</strong>:</p>
+<ol type="1">
+<li>En una fallada, si la pàgina encara és a un marc de la llista lliure (no s’ha reutilitzat), es <strong>recupera</strong> sense llegir el disc. Si no, s’agafa el <strong>primer</strong> marc de la llista lliure i es llegeix del disc; el contingut antic d’aquell marc es perd.</li>
+<li>Després de cada fallada, mentre la llista lliure tingui menys de <span class="math inline">\(\theta\)</span> marcs, s’expulsa la pàgina resident més antiga (FIFO): si és neta, el seu marc va al <strong>final</strong> de la llista lliure; si és bruta, va a la llista de modificades.</li>
+<li>Al final de cada pas, les pàgines modificades s’escriuen al disc i els seus marcs passen al final de la llista lliure (ara nets).</li>
+</ol>
+<p>Seqüència de referències (<code>w</code> = escriptura): <strong>1 2 3w 4 5 6 1 3 7 2 8 4</strong></p>
+<ol type="a">
+<li>Feu la taula: per a cada referència, si és un encert, una recuperació o una lectura de disc, el marc, les pàgines residents i la llista lliure (amb el contingut que encara conserva cada marc).</li>
+<li>Quantes lectures i escriptures de disc hi ha? Quantes recuperacions?</li>
+<li>Compareu-ho amb FIFO sense <em>buffering</em> amb 4 i amb 6 marcs. Què guanya i què perd el <em>buffering</em>?</li>
+</ol>
+</section>
+</section>
+<section id="conjunt-de-treball" class="level1">
+<h1>Conjunt de treball</h1>
+<section id="exercici-13-calcular-conjunts-de-treball" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-13-calcular-conjunts-de-treball">Exercici 13 · Calcular conjunts de treball</h2>
+<p><span class="math inline">\(WS(t, \Delta)\)</span> és el conjunt de pàgines referenciades en les darreres <span class="math inline">\(\Delta\)</span> referències, incloent-hi la del temps <span class="math inline">\(t\)</span>. Amb la seqüència (el temps <span class="math inline">\(t\)</span> comença a 1):</p>
+<p><code>2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3</code></p>
+<ol type="a">
+<li>Calculeu <span class="math inline">\(WS(t, 5)\)</span> per a <span class="math inline">\(t\)</span> = 5, 10, 20, 26 i 30.</li>
+<li>Si el sistema té 3 marcs per a aquest procés, en quins d’aquests instants està en perill d’hiperpaginar?</li>
+<li>Què passa amb <span class="math inline">\(|WS|\)</span> si <span class="math inline">\(\Delta\)</span> és molt gran? I si és 1?</li>
+</ol>
+</section>
+</section>
+<section id="problemes-dexamen-fallades-dun-programa" class="level1">
+<h1>Problemes d’examen: fallades d’un programa</h1>
+<div class="concepte udl-component udl-concepte" title="Com es compten les fallades d'un programa">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte — Com es compten les fallades d'un programa</span></div>
+<ul>
+<li>Cada instrucció genera un accés per <strong>llegir-la</strong> (a la pàgina de codi on és) i, si té operand a memòria, un altre accés a la <strong>dada</strong>, en aquest ordre.</li>
+<li>Pàgina d’una adreça = adreça div mida de pàgina. Amb pàgines de 16 B, és treure l’últim dígit hexadecimal: 02Ch → pàgina 02h, 610h → pàgina 61h.</li>
+<li>Quan el bucle acaba, el salt condicional va a 033h, que també es llegeix (pàgina 03h).</li>
+<li>L’estratègia per no perdre’s: escriure la <strong>seqüència de pàgines</strong> d’una iteració, veure quines canvien entre iteracions i simular només els punts on canvia alguna cosa.</li>
+</ul>
+</div>
+<section id="exercici-14-programa-amb-tres-vectors" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-14-programa-amb-tres-vectors">Exercici 14 · Programa amb tres vectors</h2>
+<p>Un sistema té <strong>paginació sota demanda</strong> amb assignació <strong>local</strong> de <strong>5 cel·les per procés</strong>. Les pàgines i cel·les fan <strong>16 B</strong>. Instruccions, paraules i enters fan <strong>1 B</strong>. Els vectors comencen al principi d’una pàgina (<code>A[0]</code> a 600h, <code>A[1]</code> a 601h…).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">@</th>
+<th style="text-align: left;">Codi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">026h</td>
+<td style="text-align: left;">Reg0 ← 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">027h</td>
+<td style="text-align: left;">Comparar Reg0, 25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">028h</td>
+<td style="text-align: left;">Branch_equal to <span class="citation" data-cites="033h">@033h</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">029h</td>
+<td style="text-align: left;">Reg1 ← Reg0 − 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">02Ah</td>
+<td style="text-align: left;">Reg2 ← Reg0 mod 16</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">02Bh</td>
+<td style="text-align: left;">Reg3 ← Reg0 + 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">02Ch</td>
+<td style="text-align: left;">Load Reg4 ← Mem(<span class="citation" data-cites="600h">@600h</span> + Reg1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">02Dh</td>
+<td style="text-align: left;">Load Reg5 ← Mem(<span class="citation" data-cites="700h">@700h</span> + Reg2)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">02Eh</td>
+<td style="text-align: left;">Load Reg6 ← Mem(<span class="citation" data-cites="800h">@800h</span> + Reg3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">02Fh</td>
+<td style="text-align: left;">Reg7 ← Reg4 + Reg5 + Reg6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">030h</td>
+<td style="text-align: left;">Store Mem(<span class="citation" data-cites="600h">@600h</span> + Reg3) ← Reg7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">031h</td>
+<td style="text-align: left;">Reg0 ← Reg0 + 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">032h</td>
+<td style="text-align: left;">Branch to <span class="citation" data-cites="027h">@027h</span></td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>Quantes fallades hi ha amb <strong>LRU</strong>? Feu l’esquema de com s’omplen les cel·les.</li>
+<li>El mateix amb <strong>FIFO</strong>.</li>
+</ol>
+</section>
+<section id="exercici-15-bucle-ai2-ai-bi" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-15-bucle-ai2-ai-bi">Exercici 15 · Bucle <code>A[i+2] = A[i] + B[i]</code></h2>
+<p>Un sistema té memòria virtual paginada sota demanda amb assignació <strong>local</strong> de <strong>4 cel·les per procés</strong>. Les pàgines fan <strong>16 paraules</strong>; enters i instruccions fan <strong>1 paraula = 1 B</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i<span class="op">,</span> A<span class="op">[</span><span class="dv">42</span><span class="op">],</span> B<span class="op">[</span><span class="dv">40</span><span class="op">];</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    A<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    A<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">40</span><span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        A<span class="op">[</span>i<span class="op">+</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> A<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> B<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">@</th>
+<th style="text-align: left;">Codi</th>
+<th style="text-align: left;">Comentari</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0027</td>
+<td style="text-align: left;">Store Mem(<span class="citation" data-cites="0500">@0500</span>) ← 0</td>
+<td style="text-align: left;">A[0] = 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0028</td>
+<td style="text-align: left;">Store Mem(<span class="citation" data-cites="0500">@0500</span> + 1) ← 0</td>
+<td style="text-align: left;">A[1] = 0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0029</td>
+<td style="text-align: left;">Reg0 ← 0</td>
+<td style="text-align: left;">i = 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">002A</td>
+<td style="text-align: left;">Comparar Reg0, 40</td>
+<td style="text-align: left;">for</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">002B</td>
+<td style="text-align: left;">Branch_equal to <span class="citation" data-cites="0033">@0033</span></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">002C</td>
+<td style="text-align: left;">Load Reg1 ← Mem(<span class="citation" data-cites="0500">@0500</span> + Reg0)</td>
+<td style="text-align: left;">Reg1 = A[i]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">002D</td>
+<td style="text-align: left;">Load Reg2 ← Mem(<span class="citation" data-cites="0600">@0600</span> + Reg0)</td>
+<td style="text-align: left;">Reg2 = B[i]</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">002E</td>
+<td style="text-align: left;">Reg3 ← Reg2 + Reg1</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">002F</td>
+<td style="text-align: left;">Reg4 ← Reg0 + 2</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0030</td>
+<td style="text-align: left;">Store Mem(<span class="citation" data-cites="0500">@0500</span> + Reg4) ← Reg3</td>
+<td style="text-align: left;">A[i+2] = A[i] + B[i]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0031</td>
+<td style="text-align: left;">Reg0 ← Reg0 + 1</td>
+<td style="text-align: left;">i = i + 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0032</td>
+<td style="text-align: left;">Branch to <span class="citation" data-cites="002A">@002A</span></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Calculeu les fallades amb <strong>LRU</strong> i amb <strong>FIFO</strong>, amb l’esquema de com s’omplen les cel·les.</p>
+</section>
+<section id="exercici-16-recórrer-una-matriu-per-files-o-per-columnes" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-16-recórrer-una-matriu-per-files-o-per-columnes">Exercici 16 · Recórrer una matriu per files o per columnes</h2>
+<p>Un programa inicialitza <code>int A[64][64]</code> a zero. Les pàgines fan <strong>128 paraules</strong>, un <code>int</code> és una paraula, la matriu comença al principi d’una pàgina i s’emmagatzema <strong>per files</strong> (com en C). El procés té <strong>2 marcs</strong> per a dades (el codi és en un altre marc que no compta). Reemplaçament LRU.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* Versió 1 */</span>                       <span class="co">/* Versió 2 */</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span>i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">64</span><span class="op">;</span> i<span class="op">++)</span>             <span class="cf">for</span> <span class="op">(</span>j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> <span class="dv">64</span><span class="op">;</span> j<span class="op">++)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> <span class="dv">64</span><span class="op">;</span> j<span class="op">++)</span>             <span class="cf">for</span> <span class="op">(</span>i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">64</span><span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        A<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                         A<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="a">
+<li>Quantes fallades fa cada versió?</li>
+<li>Quants marcs necessitaria la versió 2 per fer les mateixes fallades que la versió 1?</li>
+<li>Relacioneu-ho amb la demo <code>loc.c</code> de 06a.</li>
+<li>I si la matriu es guardés <strong>per columnes</strong> (com a Fortran)?</li>
+</ol>
+</section>
+</section>
+<section id="linux-i-hiperpaginació" class="level1">
+<h1>Linux i hiperpaginació</h1>
+<section id="exercici-17-cert-o-fals" class="level2">
+<h2 class="anchored" data-anchor-id="exercici-17-cert-o-fals">Exercici 17 · Cert o fals</h2>
+<p>Justifiqueu cada resposta en una o dues línies.</p>
+<ol type="1">
+<li>Si s’executen més processos, l’ús de la CPU sempre augmenta.</li>
+<li>LRU pot patir l’anomalia de Belady.</li>
+<li>Linux implementa LRU exacte.</li>
+<li>Una fallada de pàgina menor implica llegir del disc.</li>
+<li><code>kswapd</code> comença a alliberar memòria quan la memòria lliure baixa per sota d’un llindar (<em>watermark</em>), abans que s’acabi.</li>
+<li>L’OOM killer mata sempre el procés que ha fet la petició de memòria que no es pot satisfer.</li>
+<li>Un sistema sense àrea d’intercanvi (<em>swap</em>) no pot fer reemplaçament de pàgines.</li>
+<li>Augmentar la mida de pàgina redueix la fragmentació interna.</li>
+<li>Amb PCID (x86) o ASID (ARM) no cal buidar la TLB a cada canvi de context.</li>
+<li>Amb reemplaçament local, un procés que hiperpagina no pot alentir els altres.</li>
+<li>La paginació anticipada (<em>prepaging</em>) sempre redueix el nombre de fallades.</li>
+<li>Una pàgina bloquejada amb <code>mlock()</code> no pot ser triada com a víctima.</li>
+</ol>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/igualada\.os\.udl\.cat");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../../blocs/04-mem/activitats/01-mem.html" class="pagination-link" aria-label="Gestió de memòria">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Gestió de memòria</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../../blocs/07-shell/teoria/01-shell.html" class="pagination-link" aria-label="Shell scripting (I)">
+        <span class="nav-page-text">Shell scripting (I)</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Universitat de Lleida · Departament d’Enginyeria Informàtica i Disseny Digital</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Construït amb Quarto</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
