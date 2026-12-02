@@ -1,0 +1,516 @@
+---
+title: "Interbloqueig"
+author: "Jordi Mateo Fornés"
+format: udl-course-html
+---
+
+::: {.objectius title="Objectius"}
+-   Distingir interbloqueig, inanició i livelock, i identificar les quatre condicions de Coffman.
+-   Construir i interpretar grafs d'assignació i d'espera, amb una i amb diverses instàncies.
+-   Aplicar l'algorisme de detecció i triar com recuperar-se.
+-   Aplicar l'algorisme del banquer a una seqüència de peticions.
+-   Trobar i corregir interbloquejos en codi amb processos, pipes i bloquejos de fitxer.
+:::
+
+## Convencions
+
+::: {.concepte title="Notació"}
+-   Graf d'assignació: $P \to R$ = **petició**; $R \to P$ = **assignació**.
+-   Vectors: $X \le Y$ si $X_j \le Y_j$ per a **tots** els $j$.
+-   Detecció: $E$ (existents), $A$ (disponibles), $C$ (assignats), $R$ (peticions actuals). $A = E - \sum_i C_i$.
+-   Banquer: $Need = Max - Alloc$. Una petició es concedeix només si $Req \le Need_i$, $Req \le Available$ i l'estat resultant és segur.
+:::
+
+::: {.examtip title="Ordre dels algorismes"}
+A la detecció i al banquer, a cada pas es tria el **primer procés per número** que pot acabar. L'ordre no canvia la conclusió, però així les solucions coincideixen. Si tots acaben, el vector de treball final ha de ser igual al total: és una bona comprovació.
+:::
+
+## Exercici 1 · Interbloqueig, inanició o livelock?
+
+Classifica cada situació com a **interbloqueig**, **inanició**, **livelock** o **cap d'aquests**. Justifica-ho en una línia.
+
+1.  Dos processos fan `read()` cadascun de la pipe on hauria d'escriure l'altre, i cap dels dos ha escrit res encara.
+2.  Un procés de prioritat baixa no s'executa mai perquè sempre arriben processos més prioritaris.
+3.  Dos processos fan `flock(..., LOCK_NB)`; si falla, alliberen el que tenen i ho tornen a provar immediatament. Tots dos fallen una vegada i una altra.
+4.  Un procés està bloquejat a `read()` del teclat esperant que l'usuari escrigui.
+5.  El pare fa `wait()` del fill; el fill està bloquejat fent `write()` a una pipe plena que només llegeix el pare.
+6.  Un procés executa un bucle infinit per culpa d'un error i no respon.
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Classificació"}
+1.  **Interbloqueig**: cada un espera un esdeveniment (que l'altre escrigui) que només pot provocar l'altre.
+2.  **Inanició**: el procés espera indefinidament, però si deixessin d'arribar processos prioritaris s'executaria.
+3.  **Livelock**: no estan bloquejats (s'executen), però no avancen mai. Es resol amb una espera aleatòria abans de reintentar.
+4.  **Cap**: espera un esdeveniment extern (l'usuari), no un altre procés del conjunt.
+5.  **Interbloqueig**: el pare espera que el fill acabi; el fill espera que el pare llegeixi. `wait()` no és un recurs, però és una espera d'un esdeveniment que només pot provocar l'altre procés.
+6.  **Cap**: és un error de programa, no una espera mútua.
+:::
+
+</details>
+
+## Exercici 2 · Quina condició falla?
+
+En cada sistema no pot haver-hi interbloqueig. Quina de les quatre condicions de Coffman **no** es compleix?
+
+1.  Tots els processos bloquegen un fitxer de configuració amb `flock(fd, LOCK_SH)` (bloqueig compartit) i només el llegeixen.
+2.  Cada procés demana tots els fitxers que necessitarà amb una sola operació atòmica abans de començar, i no en demana cap més.
+3.  Dos processos no poden quedar en interbloqueig esperant la **CPU**.
+4.  Tots els programes bloquegen els fitxers per ordre alfabètic del nom.
+5.  Els processos no accedeixen a la impressora: deixen els treballs en un directori i un únic dimoni els imprimeix.
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Condició que falla"}
+1.  **Exclusió mútua**: el bloqueig compartit permet molts propietaris alhora.
+2.  **Retenir i esperar**: cap procés espera tenint-ne d'altres; o ho té tot o no té res.
+3.  **No apropiació**: la CPU és apropiable; el SO la retira al procés a cada canvi de context.
+4.  **Espera circular**: amb un ordre global no es pot formar cap cicle.
+5.  **Exclusió mútua** sobre la impressora: només hi accedeix el dimoni. (El problema es trasllada a l'espai del directori de treballs.)
+:::
+
+</details>
+
+## Exercici 3 · Graf amb una instància per recurs
+
+Vuit processos i set recursos d'una sola instància:
+
+| Procés | Té | Demana |
+|:------:|:--:|:------:|
+| A | R1 | R2 |
+| B | R2 | R3 |
+| C | R3 | R1 |
+| D | R4 | R2 |
+| E | R5 | R6 |
+| F | R6 | R5 |
+| G | – | R4 |
+| H | R7 | – |
+
+1.  Dibuixa el graf d'assignació i el graf d'espera.
+2.  Quants cicles hi ha? Quins processos hi són?
+3.  Quins processos **no acabaran mai**, encara que no siguin en cap cicle?
+4.  Quin és el **mínim** nombre de processos que cal matar perquè acabin tots els altres? Dona'n un exemple.
+5.  Si es mata D, es resol alguna cosa?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Graf amb una instància"}
+1.  Graf d'espera: A → B, B → C, C → A, D → B, E → F, F → E, G → D. H no espera ningú.
+2.  **Dos cicles**: A → B → C → A i E → F → E.
+3.  **D** (espera B, que és al primer cicle) i **G** (espera D). El conjunt {A, B, C, D, G} compleix la definició d'interbloqueig, i l'algorisme de detecció deixaria D i G sense marcar.
+4.  **Dos**, un per cicle. Per exemple, matar B i E:
+    -   B allibera R2 → A l'obté, acaba i allibera R1 i R2 → C obté R1, acaba → D obté R2, acaba i allibera R4 → G acaba.
+    -   E allibera R5 → F acaba.
+    -   H acaba en qualsevol moment.
+5.  **No**: D no forma part de cap cicle. Matar-lo només allibera R4, que permet acabar G. Els dos cicles continuen.
+:::
+
+</details>
+
+## Exercici 4 · A partir d'un graf d'espera
+
+Un sistema amb 4 processos i **una sola instància** de cada tipus de recurs té aquest graf d'espera:
+
+::::: columns
+::: {.column width="25%"}
+
+![](figures/03/f10-graf-espera-exercici.svg)
+
+:::
+::: {.column width="75%"}
+1.  Hi ha interbloqueig? Quins processos hi estan implicats?
+2.  Aplica el recorregut en profunditat amb colors començant per $p_1$ (veïns en ordre de número). Quina aresta detecta el primer cicle?
+3.  Dibuixa un graf d'assignació de recursos compatible amb aquest graf d'espera.
+4.  Quin procés mataries perquè acabin tots els altres? Serviria matar $p_3$? I $p_4$?
+
+:::
+:::
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Graf d'espera"}
+1.  Arestes: $p_1 \to p_2$, $p_2 \to p_1$, $p_2 \to p_3$, $p_3 \to p_1$, $p_3 \to p_4$. Cicles: **$p_1 \to p_2 \to p_1$** i **$p_1 \to p_2 \to p_3 \to p_1$**. **$p_1$, $p_2$ i $p_3$ estan en interbloqueig.** $p_4$ no espera ningú i acabarà, però això no ajuda $p_3$: amb una instància per recurs, $p_3$ necessita **tots** els recursos que demana, i un el té $p_1$.
+2.  `visita(p1)`: $p_1$ gris → `visita(p2)`: $p_2$ gris → aresta $p_2 \to p_1$: $p_1$ és gris → **cicle $p_1 \to p_2 \to p_1$**.
+3.  Una possibilitat: cada $p_i$ té el recurs $r_i$. Peticions: $p_1 \to r_2$; $p_2 \to r_1$ i $p_2 \to r_3$; $p_3 \to r_1$ i $p_3 \to r_4$. Cada aresta $p_i \to r_j$ del graf d'assignació dona l'aresta $p_i \to p_j$ del graf d'espera.
+4.  Amb l'assignació de l'apartat 3:
+    -   **Matar $p_1$** allibera $r_1$: $p_3$ obté $r_1$ i, quan $p_4$ acaba, $r_4$; acaba i allibera $r_3$ i $r_1$; llavors $p_2$ acaba. **Funciona.**
+    -   **Matar $p_2$** allibera $r_2$: $p_1$ acaba i allibera $r_1$; $p_3$ acaba. **Funciona.**
+    -   **Matar $p_3$**: el cicle $p_1 \to p_2 \to p_1$ continua. **No funciona.**
+    -   **Matar $p_4$**: no és en cap cicle. **No funciona.**
+
+    Cal matar un procés que sigui a **tots** els cicles: $p_1$ o $p_2$.
+:::
+
+</details>
+
+## Exercici 5 · Graf amb diverses instàncies
+
+Tres processos i tres tipus de recurs: R1 té **2** instàncies, R2 **1** i R3 **2**.
+
+-   P1 té una instància de R1 i una de R3.
+-   P2 té una instància de R1.
+-   P3 té R2 i una instància de R3.
+
+**Cas a)** P1 demana R2 i P3 demana una instància de R1. P2 no demana res.
+
+**Cas b)** Igual que a), però a més P2 demana una instància de R3.
+
+1.  Dibuixa el graf de cada cas. Hi ha cicles?
+2.  Escriu $E$, $C$ i $R$ i aplica l'algorisme de detecció. Hi ha interbloqueig?
+3.  Per què un cicle no implica interbloqueig en el cas a)?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Diverses instàncies"}
+$E = (2, 1, 2)$. $C$: P1 $(1, 0, 1)$, P2 $(1, 0, 0)$, P3 $(0, 1, 1)$. $\sum C = (2, 1, 2)$ → $A = (0, 0, 0)$.
+
+**Cas a)** $R$: P1 $(0, 1, 0)$, P2 $(0, 0, 0)$, P3 $(1, 0, 0)$.
+
+-   Cicle: P1 → R2 → P3 → R1 → P1.
+-   Detecció: P2 ($R = 0$) → $W = (1, 0, 0)$; P3 ($1, 0, 0$) → $W = (1, 1, 1)$; P1 ($0, 1, 0$) → $W = (2, 1, 2) = E$. **No hi ha interbloqueig.**
+
+**Cas b)** $R_2 = (0, 0, 1)$. Amb $W = (0, 0, 0)$ ningú no es pot marcar: **P1, P2 i P3 en interbloqueig**.
+
+3.  P3 espera **qualsevol** instància de R1, i una la té P2, que no espera res: acabarà i l'alliberarà. El cicle passa per una de les instàncies, però no per totes.
+:::
+
+</details>
+
+## Exercici 6 · Un cicle que no és interbloqueig
+
+Tres processos A, B i C i dos tipus de recurs: R1 té **1** instància i R2 en té **2**. Passa el següent, en aquest ordre:
+
+1.  A demana una instància de R1 i el SO la hi concedeix.
+2.  B demana una instància de R2 i el SO la hi concedeix.
+3.  C demana una instància de R2 i el SO la hi concedeix.
+4.  B demana una instància de R1 i el SO el bloqueja.
+5.  A demana una instància de R2 i el SO el bloqueja.
+
+a.  Dibuixa el graf d'assignació. Hi ha algun cicle?
+b.  És un interbloqueig?
+c.  Es compleixen les quatre condicions de Coffman?
+d.  Quina petició hauria de fer C, a continuació, perquè sí que hi hagués interbloqueig?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Cicle sense interbloqueig"}
+a.  Arestes: R1 → A, R2 → B, R2 → C (assignacions); B → R1, A → R2 (peticions). Cicle: **A → R2 → B → R1 → A**.
+b.  **No**. C no espera res: acabarà i alliberarà la seva instància de R2. A l'obtindrà, acabarà i alliberarà R1, i llavors B podrà continuar.
+c.  Exclusió mútua, retenir i esperar (A té R1 i espera R2; B té R2 i espera R1) i no apropiació: **sí**. Espera circular: hi ha un cicle al graf, però A no espera B en concret, sinó **qualsevol** instància de R2, i una la té C. Amb recursos de diverses instàncies, el cicle és necessari però no suficient.
+d.  Que C demani R1. Llavors A espera R2 (la tenen B i C), i B i C esperen R1 (la té A): ningú no pot avançar. **Interbloqueig de A, B i C.**
+:::
+
+</details>
+
+## Exercici 7 · Algorisme de detecció
+
+Quatre tipus de recurs, $E = (5, 4, 4, 2)$.
+
+| | $C$ (assignat) | $R$ (petició actual) |
+|---|:---:|:---:|
+| P1 | 1 0 1 0 | 1 1 1 0 |
+| P2 | 1 2 0 0 | 2 2 1 1 |
+| P3 | 0 0 2 0 | 2 0 2 0 |
+| P4 | 0 1 0 1 | 1 2 1 1 |
+| P5 | 2 0 0 1 | 2 1 1 1 |
+
+1.  Calcula $A$.
+2.  Aplica l'algorisme de detecció. Quins processos estan en interbloqueig?
+3.  Es vol matar **un sol** procés perquè acabin tots els altres. Quin? Comprova què passa si es mata cadascun dels altres processos en interbloqueig.
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Detecció"}
+1.  $\sum C = (4, 3, 3, 2)$ → $A = (1, 1, 1, 0)$.
+2.  | Pas | $W$ abans | Qui | $W$ després |
+    |---|---|---|---|
+    | 1 | 1 1 1 0 | P1 | 2 1 2 0 |
+    | 2 | 2 1 2 0 | P3 | 2 1 4 0 |
+
+    Ningú més: P2 i P4 necessiten més del recurs 2 i del recurs 4; P5, més del recurs 4. **P2, P4 i P5 en interbloqueig.**
+3.  Partint de l'estat inicial i afegint a $A$ el que tenia la víctima:
+
+    | Víctima | $W$ inicial | Seqüència | Bloquejats |
+    |---------|-------------|-----------|------------|
+    | P2 | 2 3 1 0 | P1, P3 | **P4, P5** |
+    | **P4** | **1 2 1 1** | **P1, P2, P3, P5** | **cap** |
+    | P5 | 3 1 1 1 | P1, P3 | **P2, P4** |
+
+    Cal matar **P4**: és l'únic que, en morir, allibera alhora una unitat del recurs 2 i una del recurs 4, que és el que necessita P2.
+:::
+
+</details>
+
+## Exercici 8 · Detecció o banquer? Les mateixes matrius
+
+Quatre processos i cinc tipus de recurs. Total $(2, 4, 1, 4, 4)$, disponible $(0, 1, 0, 2, 1)$.
+
+| | Assignat | $M$ |
+|---|:---:|:---:|
+| P1 | 0 1 1 1 2 | 1 1 0 2 1 |
+| P2 | 0 1 0 1 0 | 0 1 0 2 1 |
+| P3 | 0 0 0 0 1 | 0 2 0 3 1 |
+| P4 | 2 1 0 0 0 | 0 2 1 1 0 |
+
+1.  Si $M$ són les **peticions pendents ara mateix**, el sistema està en interbloqueig? Quins processos?
+2.  Si $M$ és la matriu $Need$ del banquer (el que cada procés **encara pot arribar a demanar**), què pots dir de l'estat?
+3.  Un enunciat diu: "La matriu de necessitats és $M$. Raoneu si el sistema es troba en interbloqueig." Per què és ambigu?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Mateixes matrius, preguntes diferents"}
+Comprovació: $\sum \text{Assignat} = (2, 3, 1, 2, 3)$; amb el disponible, $(2, 4, 1, 4, 4)$ = total ✓.
+
+| Pas | $W$ abans | Qui | $W$ després |
+|---|---|---|---|
+| 1 | 0 1 0 2 1 | P2 | 0 2 0 3 1 |
+| 2 | 0 2 0 3 1 | P3 | 0 2 0 3 2 |
+
+P1 necessita una unitat del recurs 1 (n'hi ha 0) i P4 una del recurs 3 (n'hi ha 0). El càlcul és el mateix en els dos casos; el que canvia és què vol dir.
+
+1.  **Detecció**: P1 i P4 estan **en interbloqueig**. Les seves peticions actuals no es poden satisfer mai: les unitats que necessiten les tenen ells mateixos (P4 té els dos R1 que vol P1; P1 té l'únic R3 que vol P4).
+2.  **Banquer**: l'estat és **insegur**, però no necessàriament un interbloqueig. Si P1 i P4 no arriben a demanar el seu màxim, pot ser que tot vagi bé.
+3.  "Necessitat" és el nom de la matriu $Need$ del banquer, que serveix per decidir si un estat és segur, no si hi ha interbloqueig. Per detectar un interbloqueig cal saber les peticions **actuals**. Un enunciat correcte ha de dir quina de les dues dona.
+:::
+
+</details>
+
+## Exercici 9 · Quants recursos calen?
+
+Hi ha $n$ processos que comparteixen $R$ unitats d'un mateix recurs. Cada procés en pot necessitar, com a màxim, $m$ alhora, i les demana d'una en una.
+
+1.  Demostra que no hi pot haver interbloqueig si $R \ge n(m - 1) + 1$.
+2.  2 processos, cada un necessita com a molt 2 unitats, i n'hi ha 3. Hi pot haver interbloqueig?
+3.  5 processos necessiten com a molt 3 unitats cadascun. Quantes unitats calen com a mínim per garantir que no hi haurà interbloqueig?
+4.  Amb 6 unitats i processos que en necessiten com a molt 3, quants processos es poden admetre sense risc?
+5.  En general: $P$ processos que poden demanar fins a $K$ unitats cadascun. Quantes unitats calen com a mínim?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Recursos mínims"}
+1.  El pitjor cas és que cada procés tingui $m - 1$ unitats i esperi l'última: es fan servir $n(m-1)$ unitats. Si n'hi ha almenys una més, algun procés l'obté, acaba i allibera les seves $m$ unitats, i així successivament. Si $R = n(m-1)$, aquest estat és un interbloqueig.
+2.  $2 \cdot 1 + 1 = 3 \le 3$ → **no**. El pitjor cas és que cadascun en tingui 1 i esperi la segona; encara en queda una, i un dels dos pot acabar.
+3.  $5 \cdot 2 + 1 = 11$ unitats.
+4.  $2n + 1 \le 6$ → $n \le 2.5$ → **2** processos.
+5.  $P(K - 1) + 1$. Amb una unitat menys, $P(K-1)$, hi ha un estat d'interbloqueig possible: cadascun en té $K - 1$ i espera l'última.
+
+És la mateixa idea que el cambrer dels filòsofs: amb 5 forquilles i com a molt 4 filòsofs ($4 \cdot 1 + 1 = 5$), sempre en sobra una.
+:::
+
+</details>
+
+## Exercici 10 · Banquer amb un recurs: seqüència de peticions
+
+12 unitats d'un recurs. Estat inicial (té / màxim):
+
+| A | B | C | D |
+|:-:|:-:|:-:|:-:|
+| 2 / 7 | 3 / 5 | 2 / 6 | 1 / 4 |
+
+1.  Quantes unitats hi ha lliures? L'estat és segur?
+2.  Arriben aquestes peticions **en aquest ordre**. Per a cadascuna, digues si el banquer la concedeix o el procés ha d'esperar. Cada decisió parteix de l'estat que ha deixat l'anterior.
+    a.  D demana 2.
+    b.  A demana 2.
+    c.  B demana 2.
+    d.  B acaba i allibera tot el que té. Es torna a avaluar la petició pendent d'A.
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Banquer seqüencial"}
+1.  Lliures: $12 - 8 = 4$. Necessitats: A 5, B 2, C 4, D 3. **Segur**: B (2) → 7 lliures → A (5) → 9 → C (4) → 11 → D (3) → 12.
+2.  a.  Queden 2 lliures; D 3/4 (necessita 1). B (2) → 5 → D (1) → 8 → A → C. **Es concedeix.**
+    b.  Quedarien 0 lliures; ningú necessita 0. **Insegur: A espera** (lliures continuen sent 2).
+    c.  Queden 0 lliures; B 5/5 necessita 0 → acaba → 5 → A → C → D. **Es concedeix.**
+    d.  B allibera 5 → 5 lliures. A demana 2: queden 3, A necessita 3 → acaba → 7 → C → D. **Es concedeix.**
+
+La petició b) i la d) són idèntiques; el que ha canviat és l'estat.
+:::
+
+</details>
+
+## Exercici 11 · Banquer amb diversos recursos: seqüència de peticions
+
+Total $(9, 6, 7)$.
+
+| | $Max$ | $Alloc$ |
+|---|:---:|:---:|
+| P1 | 4 3 3 | 1 1 1 |
+| P2 | 2 2 2 | 2 0 1 |
+| P3 | 5 1 3 | 2 1 1 |
+| P4 | 3 3 2 | 0 2 1 |
+| P5 | 2 4 2 | 1 1 0 |
+
+1.  Calcula $Available$ i $Need$. L'estat és segur? Dona la seqüència.
+2.  Arriben aquestes peticions **en aquest ordre**; cada una parteix de l'estat que ha deixat l'anterior. Per a cadascuna: es concedeix, el procés espera (i per què) o és un error?
+    a.  P2 demana $(0, 1, 0)$.
+    b.  P5 demana $(1, 0, 1)$.
+    c.  P4 demana $(0, 1, 0)$.
+    d.  P3 demana $(2, 0, 1)$.
+    e.  P1 demana $(0, 0, 4)$.
+
+<details>
+<summary><strong>Solució: apartat 1</strong></summary>
+
+::: {.solucio title="Estat inicial"}
+$\sum Alloc = (6, 5, 4)$ → $Available = (3, 1, 3)$.
+
+| | P1 | P2 | P3 | P4 | P5 |
+|---|---|---|---|---|---|
+| $Need$ | 3 2 2 | 0 2 1 | 3 0 2 | 3 1 1 | 1 3 2 |
+
+| Pas | $W$ abans | Qui | $W$ després |
+|---|---|---|---|
+| 1 | 3 1 3 | P3 | 5 2 4 |
+| 2 | 5 2 4 | P1 | 6 3 5 |
+| 3 | 6 3 5 | P2 | 8 3 6 |
+| 4 | 8 3 6 | P4 | 8 5 7 |
+| 5 | 8 5 7 | P5 | 9 6 7 |
+
+**Segur**: P3, P1, P2, P4, P5. Al pas 1, P1 i P2 no poden perquè necessiten 2 unitats del recurs 2 i només n'hi ha 1.
+:::
+
+</details>
+
+<details>
+<summary><strong>Solució: apartat 2</strong></summary>
+
+::: {.solucio title="Seqüència de peticions"}
+a.  **P2 $(0,1,0)$.** $\le Need_2 = (0,2,1)$ ✓, $\le (3,1,3)$ ✓. Simulació: $Available = (3, 0, 3)$, $Need_2 = (0, 1, 1)$. Seqüència: P3 → $(5,1,4)$, P2 → $(7,2,5)$, P1 → $(8,3,6)$, P4 → $(8,5,7)$, P5 → $(9,6,7)$. **Es concedeix.** Nou $Available = (3, 0, 3)$.
+b.  **P5 $(1,0,1)$.** $\le Need_5 = (1,3,2)$ ✓, $\le (3,0,3)$ ✓. Simulació: $Available = (2, 0, 2)$, $Need_5 = (0, 3, 1)$. Need: P1 $(3,2,2)$, P2 $(0,1,1)$, P3 $(3,0,2)$, P4 $(3,1,1)$, P5 $(0,3,1)$: cap $\le (2, 0, 2)$. **Insegur: P5 espera.** L'estat no canvia.
+c.  **P4 $(0,1,0)$.** $\le Need_4$ ✓, però $Available_2 = 0$. **P4 espera: no hi ha prou recursos.** (No cal ni executar l'algorisme de seguretat.)
+d.  **P3 $(2,0,1)$.** $\le Need_3 = (3,0,2)$ ✓, $\le (3,0,3)$ ✓. Simulació: $Available = (1, 0, 2)$, $Need_3 = (1, 0, 1)$. Seqüència: P3 → $(5,1,4)$, P2 → $(7,2,5)$, P1 → $(8,3,6)$, P4 → $(8,5,7)$, P5 → $(9,6,7)$. **Es concedeix.** Nou $Available = (1, 0, 2)$.
+e.  **P1 $(0,0,4)$.** $Need_1 = (3, 2, 2)$: demana 4 unitats del recurs 3 i només en pot demanar 2 més. **Error**: excedeix el màxim declarat.
+
+Fixeu-vos en la diferència entre b) i c): totes dues fan esperar el procés, però per motius diferents. A b) hi ha recursos però l'estat seria insegur; a c) no n'hi ha.
+:::
+
+</details>
+
+## Exercici 12 · Banquer amb un paràmetre
+
+Dos tipus de recurs. Hi ha $Available = (k, 2)$.
+
+| | $Alloc$ | $Need$ |
+|---|:---:|:---:|
+| P1 | 1 0 | 3 1 |
+| P2 | 2 1 | 2 2 |
+| P3 | 1 1 | 4 0 |
+
+1.  Quin és el valor **mínim** de $k$ perquè l'estat sigui segur?
+2.  Amb aquest $k$, P2 demana $(1, 1)$. Es concedeix?
+3.  Amb aquest $k$, P3 demana $(1, 0)$. Es concedeix? I si ho demana P1?
+4.  Amb $k$ = 1, l'estat és un interbloqueig?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Paràmetre"}
+1.  Amb $k = 0$ o $k = 1$, ningú no pot acabar el primer (P1 necessita 3 del recurs 1; P2, 2; P3, 4). Amb **$k = 2$**: P2 → $W = (4, 3)$ → P1 → $(5, 3)$ → P3 → $(6, 4)$. **Mínim $k = 2$.**
+2.  $Available = (1, 1)$, $Alloc_2 = (3, 2)$, $Need_2 = (1, 1)$ → P2 acaba → $(4, 3)$ → P1 → $(5, 3)$ → P3 → $(6, 4)$. **Es concedeix.**
+3.  P3: $Available = (1, 2)$, $Need_3 = (3, 0)$. Need: P1 $(3,1)$, P2 $(2,2)$, P3 $(3,0)$: cap $\le (1, 2)$. **Insegur, espera.** P1: $Need_1 = (2, 1)$, i tampoc ningú no pot acabar: **insegur, espera.**
+4.  **No necessàriament**: és insegur (no es pot garantir que tothom acabi), però si cap procés demana el seu màxim pot ser que tot vagi bé.
+:::
+
+</details>
+
+## Exercici 13 · Tres processos i tres fitxers
+
+Tres processos bloquegen dos fitxers cadascun amb `flock(fd, LOCK_EX)`, en aquest ordre:
+
+``` c
+/* P */  lock(a);  lock(b);  treballa();  unlock(b);  unlock(a);
+/* Q */  lock(b);  lock(c);  treballa();  unlock(c);  unlock(b);
+/* R */  lock(c);  lock(a);  treballa();  unlock(a);  unlock(c);
+```
+
+1.  Si només s'executen P i Q, hi pot haver interbloqueig? I P i R?
+2.  Amb els tres, dona un entrellaçat que porti a interbloqueig i dibuixa el graf.
+3.  Corregeix-ho canviant l'ordre de les crides d'**un sol** procés. Quin ordre global fas servir?
+4.  Demostra que, amb la correcció, no hi pot haver cap cicle.
+5.  Una alternativa és que R faci `lock(a)` amb `LOCK_NB` i, si falla, alliberi `c` i ho torni a provar més tard. Quina condició de Coffman trenca? Quin risc té?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Ordre global"}
+1.  **P i Q: no**. Tots dos respecten l'ordre $a < b < c$ (P: $a$, $b$; Q: $b$, $c$), i no es pot formar cap cicle. **P i R: tampoc**. Només comparteixen $a$. Si R té $c$ i espera $a$, P té $a$ i espera $b$, que és lliure perquè Q no s'executa: P acaba, allibera $a$ i R continua.
+2.  P té $a$, Q té $b$, R té $c$. P demana $b$ (Q), Q demana $c$ (R), R demana $a$ (P). Cicle P → Q → R → P.
+3.  R ha de fer `lock(a); lock(c);`. Ordre global: $a < b < c$.
+4.  Si hi hagués un cicle $P_1 \to P_2 \to \dots \to P_1$, cada procés tindria un fitxer i n'esperaria un de més gran (perquè tothom demana en ordre creixent). Seguint el cicle obtindríem $x_1 < x_2 < \dots < x_1$, que és impossible.
+5.  Trenca **retenir i esperar** (R no espera mentre té $c$; l'allibera). Risc: **livelock** si R falla una vegada i una altra al mateix ritme que P agafa $a$; i també **inanició** de R. Es mitiga amb una espera aleatòria i creixent.
+
+L'apartat 1 té trampa: l'ordre de R és contrari al de P i Q, però cap parella sola pot tancar un cicle. Cal la cadena dels tres: P espera Q, Q espera R i R espera P.
+:::
+
+</details>
+
+## Exercici 14 · Pipes entre pare i fill
+
+Pare i fill es comuniquen amb dues pipes: `p2c` (pare → fill) i `c2p` (fill → pare). Cada pipe té una capacitat de 64 KiB. "Escriure $n$" vol dir escriure $n$ bytes; "llegir $n$" vol dir llegir **exactament** $n$ bytes (en un bucle, si cal). Per a cada variant, digues si hi pot haver interbloqueig i per a quins valors de $n$ (i $m$).
+
+| Variant | Pare | Fill |
+|:-------:|------|------|
+| a) | escriu $n$ a `p2c`; llegeix $n$ de `c2p` | escriu $n$ a `c2p`; llegeix $n$ de `p2c` |
+| b) | llegeix $n$ de `c2p`; escriu $n$ a `p2c` | llegeix $n$ de `p2c`; escriu $n$ a `c2p` |
+| c) | escriu $n$ a `p2c`; llegeix $n$ de `c2p` | llegeix $n$ de `p2c`; escriu $n$ a `c2p` |
+| d) | escriu $n$ a `p2c`; fa `wait()`; llegeix $m$ de `c2p` | llegeix $n$ de `p2c`; escriu $m$ a `c2p`; `exit` |
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Pipes"}
+a)  **Interbloqueig si $n$ > 64 KiB**: tots dos queden bloquejats a `write()` amb la pipe plena, esperant que l'altre llegeixi. Amb $n \le$ 64 KiB, cada `write()` cap sencer a la pipe i tots dos arriben al `read()`. És el programa `pipes.c` de 05a.
+b)  **Interbloqueig sempre** ($n$ > 0): tots dos queden bloquejats a `read()` d'una pipe buida.
+c)  **Mai**: el fill llegeix mentre el pare escriu, i després el pare llegeix mentre el fill escriu. És la correcció de la variant a).
+d)  **Interbloqueig si $m$ > 64 KiB**: el fill queda bloquejat escrivint a `c2p` (plena) i el pare està a `wait()`, esperant que el fill acabi. Ni el pare llegeix ni el fill acaba. Correcció: llegir abans de fer `wait()`.
+
+Totes són interbloquejos de **comunicació** (recursos consumibles), i s'han de dissenyar perquè sempre hi hagi algú que llegeixi.
+:::
+
+</details>
+
+## Exercici 15 · Vertader o fals
+
+Justifica cada resposta en una línia.
+
+1.  Si un graf d'assignació té un cicle, hi ha interbloqueig.
+2.  Si hi ha interbloqueig, el graf d'assignació té un cicle.
+3.  Un estat insegur sempre acaba en interbloqueig.
+4.  L'algorisme del banquer és un algorisme de prevenció.
+5.  L'algorisme de detecció necessita saber el màxim que demanarà cada procés.
+6.  Si cada procés demana els recursos en el mateix ordre global, no hi pot haver interbloqueig.
+7.  Un procés en interbloqueig consumeix CPU.
+8.  `fcntl(F_SETLKW)` pot retornar `EDEADLK`; `flock()` no.
+9.  Si el banquer denega una petició, és perquè no hi ha prou recursos disponibles.
+10. Matar un procés que no forma part de cap cicle pot resoldre un interbloqueig.
+11. Un procés que no forma part de cap cicle pot estar en interbloqueig.
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Vertader o fals"}
+1.  **F** en general: només si cada recurs té **una** instància.
+2.  **V**: l'espera circular és una de les quatre condicions necessàries.
+3.  **F**: insegur vol dir que no es pot garantir que tothom acabi; si els processos no demanen el seu màxim, pot anar bé.
+4.  **F**: és d'**evitació**. Permet les quatre condicions i decideix cada concessió en temps d'execució.
+5.  **F**: necessita les peticions **actuals**. El màxim el necessita el banquer.
+6.  **V**: amb un ordre global no es pot tancar cap cicle.
+7.  **F**: està bloquejat (estat `S` o `D`), no s'executa.
+8.  **V**: el kernel comprova cicles per als bloquejos de `fcntl`, però no per als de `flock`.
+9.  **F**: també la denega si n'hi ha prou però l'estat resultant seria insegur.
+10. **F**: el cicle continua. Només ajuda als processos que esperaven el que tenia la víctima (exercici 3.5).
+11. **V**: si espera un recurs que té un procés del cicle, tampoc no acabarà mai, i l'algorisme de detecció no el marcaria.
+:::
+
+</details>
+
