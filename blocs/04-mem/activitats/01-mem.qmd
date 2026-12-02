@@ -1,0 +1,162 @@
+---
+title: "Gestió de memòria"
+author: "Jordi Mateo Fornés"
+format: udl-course-html
+---
+
+::: {.objectius title="Objectius"}
+-   Calcular espais d'adreces i mides de camps a partir de les característiques del sistema.
+-   Aplicar les polítiques d'ubicació en particions fixes i variables, i quantificar la fragmentació.
+-   Traduir adreces lògiques a físiques amb base i límit, segmentació, paginació i segmentació paginada, i detectar les excepcions.
+-   Dibuixar l'esquema de traducció amb les mides de tots els registres i taules, i els multiplicadors.
+-   Construir les taules que el SO ha de guardar per a un procés, amb el mínim espai possible.
+-   Calcular la mida de les taules de pàgines multinivell (32 bits i x86-64).
+:::
+
+## Convencions
+
+::: {.concepte title="Notació i convencions del full"}
+-   **K = 2^10^, M = 2^20^, G = 2^30^.** Les adreces són de byte. El sufix H indica hexadecimal.
+-   **Cel·la = marc**: un bloc de memòria física de la mida d'una pàgina.
+-   **Límit d'un segment** = la seva **mida**. Comprovació: $d < \text{límit}$.
+-   **RLTS / RLTP** guarden l'**índex del darrer** segment / la darrera pàgina vàlida. Comprovació: $s \le \text{RLTS}$. Si guardessin el nombre d'entrades, la comparació seria estricta ($<$).
+-   **Multiplicador** = mida d'una entrada de la taula. L'entrada $i$ és a $\text{RBT} + i \cdot \text{mida entrada}$.
+-   **Mida d'un camp en bytes**: el nombre de bits arrodonit **cap amunt** a bytes sencers. Una entrada que agrupa diversos camps es pot empaquetar o no; aquí **no s'empaqueta**: cada camp ocupa bytes sencers. Si el vostre professor fa servir l'altra convenció, el que canvia és només la mida final.
+:::
+
+::: {.examtip title="Com es dibuixa un esquema de traducció"}
+Un esquema complet té: l'adreça lògica partida en camps (amb bits), els registres (amb bits **i** bytes), cada comparació i la seva excepció, cada multiplicador, cada sumador, cada taula (amb la mida de l'entrada) i l'adreça física partida en camps. Si falta una mida, l'esquema no està complet.
+:::
+
+# Espais d'adreces, base i límit, particions
+
+## Exercici 1 · Espai d'adreces per procés
+
+Un sistema operatiu de **64 bits** té un **únic espai d'adreces lògiques**: una part és del nucli i la resta, dels processos. Pot gestionar com a màxim **4 194 304** processos. Al nucli se li assigna la **meitat** de l'espai d'adreces.
+
+Si l'espai d'usuari es reparteix a parts iguals entre tots els processos, quin és l'espai d'adreces lògiques mínim de cada procés quan n'hi ha el màxim nombre en execució?
+
+
+## Exercici 2 · Base i límit
+
+Un procés té el registre **base = 40000** i el registre **límit = 16000** (en decimal; el límit és la mida de l'espai del procés). Per a cada adreça lògica, digueu l'adreça física o si hi ha excepció:
+
+| a | b | c | d |
+|:-:|:-:|:-:|:-:|
+| 1200 | 15999 | 16000 | 20000 |
+
+Quin dels dos registres es fa servir **primer**, i per què?
+
+## Exercici 3 · Particions fixes *(examen)*
+
+La memòria té particions de **mida fixa**, en aquest ordre:
+
+| Partició | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Mida (MB) | 10 | 4 | 20 | 18 | 7 | 9 | 12 | 15 |
+
+a.  Amb **First Fit**, quina partició rep cada procés d'una seqüència de 12 MB, 10 MB i 9 MB?
+b.  El mateix amb **Best-Available-Fit**.
+c.  Amb **Best-Fit-Only**, per a una seqüència de 12 MB, 12 MB i 9 MB.
+d.  Calculeu la fragmentació interna total als apartats a i b.
+
+
+## Exercici 4 · Particions variables
+
+La memòria té, en aquest ordre, forats lliures de **100, 500, 200, 300 i 600 KB**. Arriben, en aquest ordre, processos de **210, 420, 110 i 430 KB**. Un procés que no cap s'espera (no es compacta).
+
+Per a **First Fit**, **Best Fit** i **Worst Fit**, digueu on va cada procés i quins forats queden al final. Quina política ho encaixa tot? En els casos que no, quanta memòria lliure hi ha en total quan el darrer procés no cap?
+
+
+# Segmentació
+
+## Exercici 5 · Traducció amb segmentació
+
+Un procés té aquesta taula de segments (tot en hexadecimal) i RLTS = 3:
+
+| Segment | Límit | Base |
+|:-:|:-:|:-:|
+| 0 | 200H | 0000H |
+| 1 | 500H | 1000H |
+| 2 | 100H | 2000H |
+| 3 | 1000H | 1500H |
+
+a.  Traduïu les adreces lògiques $(s, d)$: (0, 1F0H), (1, 4FFH), (1, 500H), (2, 0FFH), (3, B00H), (4, 10H), (0, 200H).
+b.  Mireu els resultats de (2, 0FFH) i (3, B00H). Què passa amb els segments 2 i 3? És un error del SO o pot ser intencionat?
+
+## Exercici 6 · Informació per traduir dos processos *(examen)*
+
+Un sistema **segmentat** té una MP d'**1 MB**. Un procés té com a molt **8 segments**, i un segment fa com a molt **4 KB**. La taula de segments és a MP. Hi ha dos processos:
+
+| Segment | Mida | Procés 1 | Procés 2 |
+|:--|:-:|:-:|:-:|
+| Codi A | 100 B | X | X |
+| Codi B | 120 B | | X |
+| Dades D | 14 B | X | X |
+| Dades E | 90 B | X | |
+
+Una fila amb dues X és un segment **compartit**. Cada procés té, a més, un segment de **pila de 64 B**.
+
+a.  Dibuixeu l'esquema de traducció amb totes les mides.
+b.  Doneu un exemple de la informació que ha de guardar el SO per traduir les adreces dels dos processos, amb la mida de cada element. Quants bytes ocupa en total?
+c.  Quin número de segment li donaríeu a D a cada procés? Importa?
+
+# Paginació
+
+## Exercici 7 · Fórmula de traducció *(examen)*
+
+En un sistema paginat amb pàgines de mida $P$, escriviu una fórmula per obtenir l'adreça física $F$ a partir de l'adreça lògica $L$. Suposeu que $tp(p)$ retorna la cel·la que hi ha a l'entrada $p$ de la taula de pàgines. Per què, en el maquinari real, no es fan ni la divisió ni la multiplicació?
+
+
+## Exercici 8 · Esquema de paginació i un procés *(examen)*
+
+Un sistema **paginat** té pàgines (cel·les) de **8 KB**, paraules d'**1 B**, una MP de **4 MB** i una mida màxima de procés de **64 KB**. La taula de pàgines és a MP.
+
+a.  Dibuixeu l'esquema de traducció, amb totes les mides i els multiplicadors.
+b.  Per a un procés P1 de **18 KB**: rang d'adreces lògiques, fragmentació interna i externa (si no hi ha cap més procés) i rang d'adreces físiques.
+
+## Exercici 9 · Paginació, segmentació i segmentació paginada
+
+Un sistema té una MP de **4 MB**, pàgines i cel·les d'**1 KB** i paraules d'**1 B**. Un procés té com a molt **4 segments** de com a molt **8 KB** cadascun. Hi ha dos processos:
+
+| | P1 | P2 |
+|:--|:-:|:-:|
+| Codi $P_A$ (1500 B) | X | X |
+| Codi $P_B$ (3000 B) | X | |
+| Dades $D_L$ (700 B) | X | X |
+| Pila (2 KB) | pròpia | pròpia |
+
+Estat de la MP: les cel·les **0 a 99** estan ocupades; a partir de la 100, les cel·les **múltiples de 3** també ho estan. Tota la informació de gestió (registres i taules) s'ha de posar a partir del **començament de la cel·la 100**, ocupant el mínim espai. Les cel·les lliures que queden s'assignen en ordre creixent: $P_A$, $P_B$, $D_L$, pila de P1, pila de P2.
+
+a.  **Paginació**: esquema de traducció amb totes les mides, contingut de la cel·la 100 i fragmentació interna.
+b.  **Segmentació pura**: es poden carregar els processos? Responeu per a cada procés.
+c.  **Segmentació paginada**: esquema de traducció amb totes les mides, i contingut de la cel·la 100.
+d.  A quina adreça física va el byte 2500 de $P_B$? Comproveu que dona el mateix amb a i amb c.
+
+## Exercici 10 · Segmentació paginada amb mapa de memòria
+
+Un sistema de **segmentació paginada** té pàgines de **512 paraules**, paraules d'**1 B** i mida de pàgina = mida de cel·la. Un segment té com a molt **4 pàgines** i un procés, com a molt **8 segments**. La figura mostra el contingut de la MP (64 cel·les):
+
+![Contingut de la memòria principal](figures/01/seg-pag-enunciat.png)
+
+a.  Dibuixeu l'esquema de traducció amb totes les mides i els multiplicadors.
+b.  Doneu un exemple de la informació (taula de segments, taules de pàgines i registres) que el SO ha de guardar per gestionar P1. Suposeu que totes les cel·les de P1 i P2 són plenes, i que la informació s'ha de posar a partir del **començament de la cel·la 61**, ocupant el mínim espai.
+c.  Doneu el rang d'adreces lògiques de P1.
+d.  Quina adreça lògica de P1 correspon a l'adreça física **2050**?
+
+# Paginació multinivell
+
+## Exercici 11 · Quant ocupen les taules?
+
+Un procés fa servir **12 MB** a partir de l'adreça 0 (codi, dades, heap), **1 MB de pila** just a sota del límit superior de l'espai d'usuari, i **una sola pàgina** projectada amb `mmap`. Pàgines de 4 KB.
+
+a.  **32 bits**, dos nivells 10 | 10 | 12, entrades de 4 B, pila acabant a C0000000H, pàgina de `mmap` a 40000000H. Quantes taules (de 4 KB) calen? Compareu-ho amb una taula d'un sol nivell.
+b.  **x86-64**, quatre nivells 9 | 9 | 9 | 9 | 12, entrades de 8 B, pila acabant a 0x7ffffffff000, pàgina de `mmap` a 0x7f3a1c2b5000. Quantes taules calen i quant ocupen?
+
+## Exercici 12 · Índexs x86-64
+
+Per a l'adreça virtual **0x00007f3a1c2b5e7f** a x86-64 amb quatre nivells:
+
+a.  Doneu els índexs de PML4, PDPT, PD i PT, i el desplaçament.
+b.  Quants accessos a memòria calen per traduir-la si no és a la TLB? I per llegir el byte?
+c.  És una adreça canònica? Què passaria amb 0x00807f3a1c2b5e7f?

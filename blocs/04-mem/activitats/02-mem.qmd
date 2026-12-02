@@ -1,0 +1,371 @@
+---
+title: "Memòria virtual"
+author: "Jordi Mateo Fornés"
+format: udl-course-html
+---
+
+::: {.objectius title="Objectius"}
+-   Calcular el temps mitjà d'accés amb caches, amb TLB i amb fallades de pàgina.
+-   Partir una adreça per accedir a una cache i decidir si una cache L1 pot ser VIPT.
+-   Classificar fallades de pàgina (menor, major, COW, il·legal).
+-   Repartir marcs entre processos.
+-   Aplicar OPT, FIFO, LRU, Clock, Clock amb bits A i D i WSClock, i reconèixer l'anomalia de Belady.
+-   Seguir el *page buffering* i explicar què guanya.
+-   Calcular conjunts de treball i relacionar-los amb la hiperpaginació.
+-   Comptar fallades de pàgina d'un programa a partir del seu codi.
+:::
+
+## Convencions
+
+::: {.concepte title="Notació i convencions del full"}
+-   **K = 2^10^.** $T_a$ o $t_{MP}$: temps d'un accés a MP. $T$: temps de servei d'una fallada (portar la pàgina del disc).
+-   **Atenció a què és $p$.** A la fórmula de la TLB, $p$ és la probabilitat d'**encert** a la TLB. A la de fallades, $p$ és la probabilitat de **fallada** de pàgina. Llegiu sempre l'enunciat.
+-   **Clock**: quan es carrega una pàgina, A = 1. Quan hi ha fallada, l'agulla avança fins a trobar A = 0, posant a 0 les A = 1 que troba. Després de col·locar la pàgina nova, l'agulla avança una posició. A les taules, `*` vol dir A = 1 i `→` és la posició de l'agulla **després** de la referència.
+-   **OPT**: si diverses pàgines no es tornen a fer servir, s'expulsa la que fa més temps que és a memòria (FIFO entre elles). És un criteri de desempat; qualsevol altre dona el mateix nombre de fallades.
+-   Les taules de reemplaçament comencen amb els marcs **buits**: les primeres càrregues també compten com a fallades.
+:::
+
+::: {.examtip title="Convenció per comptar accessos amb fallades"}
+1.  **Sense fallada**: accessos a les taules + 1 accés a la dada.
+2.  **Amb fallada**: accessos a les taules (es detecta la fallada) + $T$ + actualitzar la taula + **tornar a traduir** (la instrucció es reinicia) + 1 accés a la dada.
+3.  Si la víctima és bruta (D = 1): un $T$ més per escriure-la.
+4.  Si l'enunciat no dona el temps d'actualitzar la taula, compteu-lo com un accés a memòria ($T_a$).
+:::
+
+# Caches i TLB
+
+## Exercici 1 · Temps mitjà d'accés amb dos nivells de cache
+
+Un processador té una L1 amb temps d'encert d'**1 ns** i taxa de fallades del **5 %**, una L2 amb temps d'encert de **10 ns** i taxa de fallades **local** del **20 %**, i una MP de **100 ns**.
+
+a.  Calculeu el temps mitjà d'accés (AMAT).
+b.  Quina és la taxa de fallades **global** de la L2? Quants accessos de cada 1000 van a MP?
+c.  Què millora més l'AMAT: reduir la fallada de L1 al 4 % o reduir la fallada local de L2 al 10 %?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="AMAT"}
+**a.** $\text{AMAT} = t_{L1} + m_{L1}\,(t_{L2} + m_{L2}\,t_{MP}) = 1 + 0{,}05\,(10 + 0{,}2 \cdot 100) = 1 + 0{,}05 \cdot 30$ = **2,5 ns**.
+
+**b.** Global: $0{,}05 \cdot 0{,}2 = 0{,}01$ = **1 %**: **10 de cada 1000** accessos van a MP.
+
+**c.**
+
+-   L1 al 4 %: $1 + 0{,}04 \cdot 30$ = **2,2 ns**.
+-   L2 al 10 %: $1 + 0{,}05\,(10 + 10)$ = **2,0 ns**.
+
+Millora més la L2. No és intuïtiu: la L1 es veu en cada accés, però aquí la penalització que la L2 deixa passar (20 ns de 30) és la part gran.
+:::
+
+</details>
+
+## Exercici 2 · Partir l'adreça d'una cache
+
+Una cache L1 de dades fa **64 KB**, és **associativa de 4 vies** i té línies de **64 B**. Les adreces físiques són de **32 bits** i les pàgines de **4 KB**.
+
+a.  Quantes línies i quants conjunts té? Quants bits de desplaçament, índex i etiqueta?
+b.  A quin conjunt va l'adreça física 0x12345678?
+c.  Es pot indexar amb l'adreça **virtual** mentre la TLB tradueix (VIPT) sense problemes d'àlies? Quina mida màxima podria tenir amb 4 vies?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="Camps de l'adreça"}
+**a.** Línies: 64 KB / 64 B = **1024**. Conjunts: 1024 / 4 = **256**.
+
+| Etiqueta | Índex | Desplaçament |
+|:-:|:-:|:-:|
+| 32 − 8 − 6 = **18 bits** | $\log_2 256$ = **8 bits** | $\log_2 64$ = **6 bits** |
+
+**b.** Índex = bits 13–6: `(0x12345678 >> 6) & 0xFF` = 0x59 = **89**.
+
+**c.** **No.** Índex + desplaçament = 14 bits, i el desplaçament de pàgina només en té 12: els bits 12 i 13 de l'índex són bits de número de pàgina virtual, que canvien amb la traducció. Dues adreces virtuals de la mateixa pàgina física podrien anar a conjunts diferents (àlies).
+
+Condició: $\text{mida} / \text{vies} \le \text{mida de pàgina}$. Amb 4 vies: $4 \cdot 4$ KB = **16 KB** com a màxim. Per això moltes L1 x86 fan 32 KB amb 8 vies, o 48 KB amb 12 vies: sempre 4 KB per via.
+:::
+
+</details>
+
+## Exercici 3 · TLB i paginació de quatre nivells
+
+Un sistema x86-64 té paginació de **4 nivells**, una TLB amb temps d'accés d'**1 ns** i **64 entrades**, i una MP de **80 ns**. La taxa d'encert de la TLB és del **99,5 %**. Quan hi ha fallada de TLB, el maquinari recorre les taules (no hi ha caches de taules).
+
+a.  Calculeu el temps efectiu d'accés.
+b.  Quina taxa d'encert mínima cal perquè el temps efectiu no passi de **85 ns**?
+c.  Quina memòria cobreix la TLB (*reach*) amb pàgines de 4 KB? I si totes les entrades fossin de 2 MB?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="TEA amb TLB"}
+**a.** Amb $n$ nivells: $\text{TEA} = p\,(t_{TLB} + t_{MP}) + (1-p)\,(t_{TLB} + (n+1)\,t_{MP})$.
+
+-   Encert: $1 + 80$ = 81 ns.
+-   Fallada: $1 + 5 \cdot 80$ = 401 ns.
+-   $\text{TEA} = 0{,}995 \cdot 81 + 0{,}005 \cdot 401 = 80{,}595 + 2{,}005$ = **82,6 ns**.
+
+**b.** $81 + (1-p) \cdot 320 \le 85$ → $1 - p \le 4/320 = 0{,}0125$ → $p \ge$ **98,75 %**.
+
+**c.** $64 \cdot 4$ KB = **256 KB**. Amb pàgines de 2 MB: $64 \cdot 2$ MB = **128 MB**. Un programa que recorre un vector de 100 MB falla contínuament a la TLB amb pàgines de 4 KB i gairebé mai amb pàgines grans (*huge pages*).
+
+Als processadors reals les fallades de TLB costen molt menys que $4 \cdot t_{MP}$ perquè les entrades de les taules són a les caches i hi ha caches específiques dels nivells alts (*paging-structure caches*). El model és pessimista a propòsit.
+:::
+
+</details>
+
+# Paginació sota demanda
+
+## Exercici 4 · Temps efectiu amb fallades
+
+Un sistema té paginació sota demanda amb la taula de pàgines a MP (un nivell, sense TLB). $T_a$ = **1 µs**. Les pàgines fan **2000 paraules**. El disc gira a **10 000 rpm**, té un temps de cerca mitjà de **4 ms** i transfereix **200 000 paraules/s**.
+
+a.  Calculeu el temps de servei d'una fallada, $T$.
+b.  Si la probabilitat de fallada és $p = 10^{-4}$ i les víctimes són sempre netes, quin és el TEA?
+c.  I si el 50 % de les víctimes són brutes?
+d.  Quina $p$ màxima permet un TEA de com a molt **2,2 µs** (víctimes netes)?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="TEA amb fallades"}
+**a.** Una volta: $60 / 10\,000$ = 6 ms; latència rotacional mitjana = mitja volta = **3 ms**. Transferència: $2000 / 200\,000$ = **10 ms**. $T = 4 + 3 + 10$ = **17 ms**.
+
+**b.**
+
+-   Sense fallada: taula + dada = $2\,T_a$ = 2 µs.
+-   Amb fallada: taula + $T$ + actualitzar + taula + dada = $T + 4\,T_a$ = 17,004 ms.
+-   $\text{TEA} = 0{,}9999 \cdot 2 + 10^{-4} \cdot 17\,004$ µs $= 1{,}9998 + 1{,}7004$ = **3,70 µs**.
+
+**c.** Cada fallada amb víctima bruta suma un $T$ més: $+\,0{,}5 \cdot 10^{-4} \cdot 17\,000$ µs = +0,85 µs → **4,55 µs**.
+
+**d.** $\text{TEA} = 2 + p\,(T + 2\,T_a)$ (en µs) $\le 2{,}2$ → $p \le 0{,}2 / 17\,002$ ≈ **$1{,}18 \cdot 10^{-5}$**: com a molt una fallada cada 85 000 accessos, aproximadament.
+
+Una fallada cada 10 000 accessos ja gairebé dobla el temps d'accés. Amb fallades, el TEA el decideix $p \cdot T$.
+:::
+
+</details>
+
+## Exercici 5 · TEA amb segmentació paginada i víctimes brutes
+
+Un sistema té memòria virtual amb paginació sota demanda i **segmentació paginada**. Totes les taules són a MP i no hi ha TLB. $T_a$ = **1 µs**; actualitzar les taules en una fallada triga **0,5 µs**. Les pàgines fan **2000 paraules**. El disc té un temps de cerca mitjà de **8 ms**, gira a **6000 rpm** i transfereix **1 000 000 paraules/s**.
+
+El **0,2 %** dels accessos provoquen fallada. En el **70 %** de les fallades cal reemplaçar una pàgina, i el **40 %** d'aquestes víctimes estan modificades.
+
+a.  Calculeu $T$ i el temps d'un accés sense fallada i amb fallada (en cada cas possible).
+b.  Calculeu el TEA. Quin percentatge del TEA es deu a les fallades?
+c.  Quina probabilitat de fallada màxima permetria un TEA de com a molt el doble del temps sense fallades?
+
+<details>
+<summary><strong>Solució</strong></summary>
+
+::: {.solucio title="TEA amb segmentació paginada"}
+**a.** Mitja volta: $\frac{1}{2} \cdot \frac{60}{6000}$ s = 5 ms. Transferència: $2000 / 10^6$ s = 2 ms. $T = 8 + 5 + 2$ = **15 ms**.
+
+-   Sense fallada: taula de segments + taula de pàgines + dada = $3\,T_a$ = **3 µs**.
+-   Fallada sense víctima o amb víctima neta: 2 accessos (es detecta) + $T$ + actualitzar + 3 accessos (es reinicia) = $T + 5\,T_a + T_{act}$ = **15 005,5 µs**.
+-   Fallada amb víctima bruta: un $T$ més = **30 005,5 µs**.
+
+En mitjana, una fallada costa $15\,005{,}5 + 0{,}7 \cdot 0{,}4 \cdot 15\,000 = 15\,005{,}5 + 4200$ = **19 205,5 µs** (el 28 % de les fallades escriuen una víctima).
+
+**b.** $\text{TEA} = 0{,}998 \cdot 3 + 0{,}002 \cdot 19\,205{,}5 = 2{,}994 + 38{,}411$ = **41,41 µs**. Les fallades en són el **93 %**: una fallada de cada 500 accessos fa que la memòria sembli 14 vegades més lenta.
+
+**c.** $3 + p\,(19\,205{,}5 - 3) \le 6$ → $p \le 3 / 19\,202{,}5$ ≈ **$1{,}56 \cdot 10^{-4}$**: com a molt una fallada cada 6400 accessos.
+:::
+
+</details>
+
+## Exercici 6 · Quin tipus de fallada?
+
+Per a cada situació en un Linux, digueu si hi ha fallada de pàgina i de quin tipus: **menor**, **major**, **còpia en escriptura (COW)** o **il·legal** (`SIGSEGV`). Suposeu que hi ha memòria lliure.
+
+1.  Primera escriptura a una pàgina obtinguda amb `malloc` gran (que ha fet `mmap`).
+2.  Un fill, després de `fork()`, escriu en una variable global.
+3.  Un programa crida per primera vegada una funció d'una biblioteca que ningú no ha fet servir des que ha arrencat la màquina.
+4.  Un programa crida una funció de la `libc`, que tots els processos fan servir.
+5.  Un programa escriu en un literal de cadena: `char *s = "hola"; s[0] = 'H';`
+6.  Es llegeix una pàgina del heap que el sistema havia enviat a l'àrea d'intercanvi (*swap*).
+7.  Es desreferencia un punter `NULL`.
+
+## Exercici 7 · Repartiment de marcs
+
+a.  Una instrucció ocupa **dues paraules** (opcode i modes d'adreçament) i té tres operands: OP1, OP2 i RES. Els operands són d'una paraula i no travessen fronteres de pàgina; la instrucció sí que pot. Quants marcs necessita com a mínim un procés si OP1 és **immediat**, OP2 **indirecte** i RES **indexat**? I si tots tres fossin indirectes?
+b.  Hi ha **50 marcs** per repartir entre tres processos de **20, 80 i 100 pàgines**. Feu el repartiment **equitatiu** i el **proporcional**.
+c.  Amb reemplaçament **global**, un procés pot tenir més marcs que els que li ha donat el repartiment? I amb **local**?
+
+# Algorismes de reemplaçament
+
+## Exercici 8 · Els quatre algorismes
+
+Amb **3 marcs** inicialment buits i la seqüència de referències
+
+`7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1`
+
+calculeu el nombre de fallades amb **OPT**, **FIFO**, **LRU** i **Clock**. Feu la taula de cada algorisme.
+
+## Exercici 9 · L'anomalia de Belady
+
+Amb la seqüència `1 2 3 4 1 2 5 1 2 3 4 5`:
+
+a.  Feu FIFO amb **3** i amb **4** marcs. Què passa?
+b.  Feu LRU amb 3 i 4 marcs. Passa el mateix?
+c.  Expliqueu per què LRU i OPT no poden tenir l'anomalia i FIFO sí. Clock la pot tenir?
+
+## Exercici 10 · Clock amb els bits A i D
+
+L'algorisme fa servir les classes (A, D) i busca la víctima així, començant per l'agulla:
+
+1.  Una volta buscant (0, 0), **sense canviar res**. Si en troba, és la víctima.
+2.  Si no, una volta buscant (0, 1), **posant A = 0** a les pàgines que passa.
+3.  Si encara no, es repeteix des del pas 1 (ara totes tenen A = 0, i segur que en troba).
+
+Hi ha 4 marcs, amb l'agulla a M1:
+
+| Marc | M1 | M2 | M3 | M4 |
+|:--|:-:|:-:|:-:|:-:|
+| Pàgina | 3 | 7 | 2 | 5 |
+| (A, D) | (0, 1) | (1, 0) | (0, 0) | (1, 1) |
+
+a.  Hi ha una fallada. Quina és la víctima amb aquest algorisme? Quants accessos a disc costa?
+b.  Quina seria la víctima amb **Clock** normal? Quants accessos a disc costa?
+c.  Si tots quatre marcs estiguessin a (1, 1), quina seria la víctima i quantes voltes faria l'agulla?
+
+
+## Exercici 11 · WSClock
+
+Amb $\tau$ = **400** (unitats de temps virtual del procés). El temps virtual actual és **2204**. Hi ha 4 marcs, amb l'agulla a M1:
+
+| Marc | M1 | M2 | M3 | M4 |
+|:--|:-:|:-:|:-:|:-:|
+| A | 1 | 0 | 0 | 0 |
+| D | 0 | 1 | 0 | 0 |
+| Darrer ús | 2084 | 1620 | 1980 | 1213 |
+
+a.  Hi ha una fallada. Seguiu l'agulla pas a pas: què fa a cada marc i quina és la víctima?
+b.  El mateix si M4 tingués darrer ús = 2000.
+c.  Per què WSClock no expulsa M3, que té A = 0 i D = 0?
+
+## Exercici 12 · *Page buffering*
+
+Una MP té **6 marcs** (F1–F6), inicialment lliures, per a un sol procés. El SO aplica *page buffering* amb llindar $\theta$ = **2**:
+
+1.  En una fallada, si la pàgina encara és a un marc de la llista lliure (no s'ha reutilitzat), es **recupera** sense llegir el disc. Si no, s'agafa el **primer** marc de la llista lliure i es llegeix del disc; el contingut antic d'aquell marc es perd.
+2.  Després de cada fallada, mentre la llista lliure tingui menys de $\theta$ marcs, s'expulsa la pàgina resident més antiga (FIFO): si és neta, el seu marc va al **final** de la llista lliure; si és bruta, va a la llista de modificades.
+3.  Al final de cada pas, les pàgines modificades s'escriuen al disc i els seus marcs passen al final de la llista lliure (ara nets).
+
+Seqüència de referències (`w` = escriptura): **1 2 3w 4 5 6 1 3 7 2 8 4**
+
+a.  Feu la taula: per a cada referència, si és un encert, una recuperació o una lectura de disc, el marc, les pàgines residents i la llista lliure (amb el contingut que encara conserva cada marc).
+b.  Quantes lectures i escriptures de disc hi ha? Quantes recuperacions?
+c.  Compareu-ho amb FIFO sense *buffering* amb 4 i amb 6 marcs. Què guanya i què perd el *buffering*?
+
+
+# Conjunt de treball
+
+## Exercici 13 · Calcular conjunts de treball
+
+$WS(t, \Delta)$ és el conjunt de pàgines referenciades en les darreres $\Delta$ referències, incloent-hi la del temps $t$. Amb la seqüència (el temps $t$ comença a 1):
+
+`2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3`
+
+a.  Calculeu $WS(t, 5)$ per a $t$ = 5, 10, 20, 26 i 30.
+b.  Si el sistema té 3 marcs per a aquest procés, en quins d'aquests instants està en perill d'hiperpaginar?
+c.  Què passa amb $|WS|$ si $\Delta$ és molt gran? I si és 1?
+
+# Problemes d'examen: fallades d'un programa
+
+::: {.concepte title="Com es compten les fallades d'un programa"}
+-   Cada instrucció genera un accés per **llegir-la** (a la pàgina de codi on és) i, si té operand a memòria, un altre accés a la **dada**, en aquest ordre.
+-   Pàgina d'una adreça = adreça div mida de pàgina. Amb pàgines de 16 B, és treure l'últim dígit hexadecimal: 02Ch → pàgina 02h, 610h → pàgina 61h.
+-   Quan el bucle acaba, el salt condicional va a 033h, que també es llegeix (pàgina 03h).
+-   L'estratègia per no perdre's: escriure la **seqüència de pàgines** d'una iteració, veure quines canvien entre iteracions i simular només els punts on canvia alguna cosa.
+:::
+
+## Exercici 14 · Programa amb tres vectors
+
+Un sistema té **paginació sota demanda** amb assignació **local** de **5 cel·les per procés**. Les pàgines i cel·les fan **16 B**. Instruccions, paraules i enters fan **1 B**. Els vectors comencen al principi d'una pàgina (`A[0]` a 600h, `A[1]` a 601h…).
+
+| @ | Codi |
+|--:|:--|
+| 026h | Reg0 ← 1 |
+| 027h | Comparar Reg0, 25 |
+| 028h | Branch_equal to @033h |
+| 029h | Reg1 ← Reg0 − 1 |
+| 02Ah | Reg2 ← Reg0 mod 16 |
+| 02Bh | Reg3 ← Reg0 + 1 |
+| 02Ch | Load Reg4 ← Mem(@600h + Reg1) |
+| 02Dh | Load Reg5 ← Mem(@700h + Reg2) |
+| 02Eh | Load Reg6 ← Mem(@800h + Reg3) |
+| 02Fh | Reg7 ← Reg4 + Reg5 + Reg6 |
+| 030h | Store Mem(@600h + Reg3) ← Reg7 |
+| 031h | Reg0 ← Reg0 + 1 |
+| 032h | Branch to @027h |
+
+a.  Quantes fallades hi ha amb **LRU**? Feu l'esquema de com s'omplen les cel·les.
+b.  El mateix amb **FIFO**.
+
+## Exercici 15 · Bucle `A[i+2] = A[i] + B[i]`
+
+Un sistema té memòria virtual paginada sota demanda amb assignació **local** de **4 cel·les per procés**. Les pàgines fan **16 paraules**; enters i instruccions fan **1 paraula = 1 B**.
+
+```c
+main() {
+    int i, A[42], B[40];
+    A[0] = 0;
+    A[1] = 0;
+    for (i = 0; i < 40; i++)
+        A[i+2] = A[i] + B[i];
+}
+```
+
+| @ | Codi | Comentari |
+|--:|:--|:--|
+| 0027 | Store Mem(@0500) ← 0 | A[0] = 0 |
+| 0028 | Store Mem(@0500 + 1) ← 0 | A[1] = 0 |
+| 0029 | Reg0 ← 0 | i = 0 |
+| 002A | Comparar Reg0, 40 | for |
+| 002B | Branch_equal to @0033 | |
+| 002C | Load Reg1 ← Mem(@0500 + Reg0) | Reg1 = A[i] |
+| 002D | Load Reg2 ← Mem(@0600 + Reg0) | Reg2 = B[i] |
+| 002E | Reg3 ← Reg2 + Reg1 | |
+| 002F | Reg4 ← Reg0 + 2 | |
+| 0030 | Store Mem(@0500 + Reg4) ← Reg3 | A[i+2] = A[i] + B[i] |
+| 0031 | Reg0 ← Reg0 + 1 | i = i + 1 |
+| 0032 | Branch to @002A | |
+
+Calculeu les fallades amb **LRU** i amb **FIFO**, amb l'esquema de com s'omplen les cel·les.
+
+## Exercici 16 · Recórrer una matriu per files o per columnes
+
+Un programa inicialitza `int A[64][64]` a zero. Les pàgines fan **128 paraules**, un `int` és una paraula, la matriu comença al principi d'una pàgina i s'emmagatzema **per files** (com en C). El procés té **2 marcs** per a dades (el codi és en un altre marc que no compta). Reemplaçament LRU.
+
+```c
+/* Versió 1 */                       /* Versió 2 */
+for (i = 0; i < 64; i++)             for (j = 0; j < 64; j++)
+    for (j = 0; j < 64; j++)             for (i = 0; i < 64; i++)
+        A[i][j] = 0;                         A[i][j] = 0;
+```
+
+a.  Quantes fallades fa cada versió?
+b.  Quants marcs necessitaria la versió 2 per fer les mateixes fallades que la versió 1?
+c.  Relacioneu-ho amb la demo `loc.c` de 06a.
+d.  I si la matriu es guardés **per columnes** (com a Fortran)?
+
+# Linux i hiperpaginació
+
+## Exercici 17 · Cert o fals
+
+Justifiqueu cada resposta en una o dues línies.
+
+1.  Si s'executen més processos, l'ús de la CPU sempre augmenta.
+2.  LRU pot patir l'anomalia de Belady.
+3.  Linux implementa LRU exacte.
+4.  Una fallada de pàgina menor implica llegir del disc.
+5.  `kswapd` comença a alliberar memòria quan la memòria lliure baixa per sota d'un llindar (*watermark*), abans que s'acabi.
+6.  L'OOM killer mata sempre el procés que ha fet la petició de memòria que no es pot satisfer.
+7.  Un sistema sense àrea d'intercanvi (*swap*) no pot fer reemplaçament de pàgines.
+8.  Augmentar la mida de pàgina redueix la fragmentació interna.
+9.  Amb PCID (x86) o ASID (ARM) no cal buidar la TLB a cada canvi de context.
+10. Amb reemplaçament local, un procés que hiperpagina no pot alentir els altres.
+11. La paginació anticipada (*prepaging*) sempre redueix el nombre de fallades.
+12. Una pàgina bloquejada amb `mlock()` no pot ser triada com a víctima.
