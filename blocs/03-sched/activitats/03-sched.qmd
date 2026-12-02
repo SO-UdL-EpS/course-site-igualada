@@ -1,0 +1,494 @@
+---
+title: "Justícia, CFS i EEVDF"
+author: "Jordi Mateo Fornés"
+format: udl-course-html
+---
+
+::: {.objectius title="Objectius"}
+-   Calcular repartiments max-min, per loteria i per stride.
+-   Calcular el temps virtual $V(t)$ i els *tags* de WFQ i WF²Q, i el lag respecte de GPS.
+-   Calcular quanta i prioritats de l'O(1), i `vruntime` i *slices* de CFS amb els pesos reals.
+-   Resoldre planificacions EEVDF.
+:::
+
+
+
+## Convenis i dades de referència
+
+::: {.concepte title="Lag"}
+$\text{lag}_i(t) = \text{servei ideal}_i(t) - \text{servei rebut}_i(t)$. Positiu: se li deu servei. Negatiu: ha rebut més del que li toca.
+:::
+
+::: {.concepte title="Pesos de CFS (taula del kernel)"}
+| `nice` | −10 | −5 | 0 | 1 | 2 | 5 | 10 | 19 |
+|:------:|:---:|:--:|:-:|:-:|:-:|:-:|:--:|:--:|
+| $w$ | 9548 | 3121 | 1024 | 820 | 655 | 335 | 110 | 15 |
+
+$v_i \mathrel{+}= \Delta t \cdot 1024 / w_i$, només mentre el procés s'executa.
+:::
+
+::: {.concepte title="EEVDF"}
+| Situació | Regla |
+|----------|-------|
+| Ritme del temps virtual | $dV/dt = 1/\sum w_{\text{actius}}$ |
+| Arribada d'un procés a l'instant $t$ | $ve = V(t)$ |
+| Nova petició en acabar-ne una | $ve_{nou} = vd_{anterior}$ |
+| Deadline | $vd = ve + r/w$ |
+| Elecció | $vd$ mínim entre els que tenen $ve \le V(t)$ |
+
+La CPU s'assigna en quanta d'1 tick i a cada tick es torna a decidir. Els processos fan peticions contínuament i consumeixen exactament el temps que demanen.
+:::
+
+## Problema 1 · Max-min fairness
+
+Un recurs de capacitat $C = 15$ es reparteix entre quatre processos amb demandes $d = (2, 4, 5, 8)$.
+
+1.  Calcula el repartiment max-min just, ronda a ronda.
+2.  Comprova que és max-min just: es pot augmentar la part d'algú sense reduir la d'un altre que en tingui menys o igual?
+3.  Si el procés de demanda 2 marxa, com queda el repartiment?
+
+<details>
+<summary><strong>Solució: max-min</strong></summary>
+
+::: {.solucio title="max-min"}
+| Ronda | Capacitat | Part per procés | Satisfets |
+|:-----:|:---------:|:---------------:|-----------|
+| 1 | 15 | $15/4 = 3.75$ | P1 (vol 2) |
+| 2 | 13 | $13/3 \approx 4.33$ | P2 (vol 4) |
+| 3 | 9 | $9/2 = 4.5$ | cap: P3 i P4 en volen més |
+
+Repartiment: **2, 4, 4.5, 4.5** (suma 15).
+
+2.  P1 i P2 ja tenen tot el que demanen. P3 i P4 només poden rebre més si se'n treu a P1 o P2, que en tenen menys, o a l'altre, que en té el mateix. Per tant, és max-min just.
+3.  Sense P1: ronda 1, $15/3 = 5$ → P2 (4) satisfet; ronda 2, $11/2 = 5.5$ → P3 (5) satisfet; P4 rep $15 - 4 - 5 = 6$. Repartiment **4, 5, 6**.
+:::
+
+</details>
+
+## Problema 2 · Max-min amb pesos
+
+$C = 20$. Quatre processos amb demandes $d = (3, 10, 9, 6)$ i pesos $w = (1, 2, 1, 2)$.
+
+1.  Calcula el repartiment max-min ponderat.
+2.  Quin procés rep menys del que li tocaria si es repartís només per pesos (sense tenir en compte les demandes)? Quin en rep més?
+
+<details>
+<summary><strong>Solució: max-min amb pesos</strong></summary>
+
+::: {.solucio title="max-min amb pesos"}
+| Ronda | Capacitat | $\sum w$ dels no satisfets | Per unitat de pes | Parts (P1, P2, P3, P4) | Satisfets |
+|:-----:|:---------:|:----:|:----:|------|------|
+| 1 | 20 | 6 | $20/6 = 10/3$ | 3.33, 6.67, 3.33, 6.67 | P1 (vol 3), P4 (vol 6) |
+| 2 | 11 | 3 | $11/3$ | –, 7.33, 3.67, – | cap |
+
+Repartiment: **3, 22/3 ≈ 7.33, 11/3 ≈ 3.67, 6** (suma 20).
+
+2.  Només per pesos: $20 \cdot (1, 2, 1, 2)/6 = (3.33, 6.67, 3.33, 6.67)$. P1 i P4 en reben menys perquè no en necessiten més; el que no fan servir (0.33 + 0.67 = 1) es reparteix entre P2 i P3 en proporció 2 : 1, i per això P2 i P3 en reben més del que els tocaria només per pesos.
+:::
+
+</details>
+
+## Problema 3 · Loteria
+
+Tres processos: A amb 50 bitllets, B amb 30 i C amb 20.
+
+1.  Quina fracció de CPU rep cadascun en esperança?
+2.  En 200 quanta, quants n'espera rebre A? Quina és la desviació típica?
+3.  B fa una petició a C (un servidor) i es bloqueja esperant la resposta, cedint-li els seus bitllets. Com queda el repartiment mentre B espera?
+4.  Planificació per stride amb els mateixos bitllets: en 10 quanta, quants en rep cadascun?
+
+<details>
+<summary><strong>Solució: loteria</strong></summary>
+
+::: {.solucio title="loteria"}
+1.  Total 100 bitllets → A 50 %, B 30 %, C 20 %.
+2.  Binomial $B(200, 0.5)$: mitjana $200 \cdot 0.5 = 100$ quanta; desviació típica $\sqrt{200 \cdot 0.5 \cdot 0.5} = \sqrt{50} \approx 7.07$. Al voltant del 95 % de les vegades rebrà entre ≈ 86 i ≈ 114.
+3.  B no és actiu i C té $20 + 30 = 50$ bitllets: A 50 %, C 50 %. C treballa per a B amb la prioritat de B.
+4.  Exactament 5, 3 i 2: stride reparteix de forma determinista. La desviació és com a molt d'un quantum en qualsevol instant.
+:::
+
+</details>
+
+## Problema 4 · Stride
+
+A té 200 bitllets, B 100 i C 50. $L = 1000$. Tots comencen amb *pass* 0. Empats: ordre alfabètic.
+
+1.  Calcula els strides i planifica els 7 primers quanta.
+2.  Després del quantum 7 arriba D amb 100 bitllets. Planifica els quanta 8–14 si D comença **a)** amb *pass* 0 i **b)** amb el *pass* mínim dels actius.
+3.  Quants quanta rep D en cada cas? Quants n'hauria de rebre?
+
+<details>
+<summary><strong>Solució: stride, quanta 1–7</strong></summary>
+
+::: {.solucio title="stride, quanta 1–7"}
+Strides: A $1000/200 = 5$, B $1000/100 = 10$, C $1000/50 = 20$.
+
+| Quantum | Pass A | Pass B | Pass C | S'executa |
+|:-:|:-:|:-:|:-:|:-:|
+| 1 | 0 | 0 | 0 | **A** |
+| 2 | 5 | 0 | 0 | **B** |
+| 3 | 5 | 10 | 0 | **C** |
+| 4 | 5 | 10 | 20 | **A** |
+| 5 | 10 | 10 | 20 | **A** |
+| 6 | 15 | 10 | 20 | **B** |
+| 7 | 15 | 20 | 20 | **A** |
+
+En 7 quanta: A 4, B 2, C 1 = **200 : 100 : 50**. Després del quantum 7, tots els *pass* valen 20.
+:::
+
+</details>
+
+<details>
+<summary><strong>Solució: arribada de D</strong></summary>
+
+::: {.solucio title="arribada de D"}
+**a) D comença amb *pass* 0**
+
+| Quantum | Pass A | Pass B | Pass C | Pass D | S'executa |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 8 | 20 | 20 | 20 | 0 | **D** |
+| 9 | 20 | 20 | 20 | 10 | **D** |
+| 10 | 20 | 20 | 20 | 20 | **A** |
+| 11 | 25 | 20 | 20 | 20 | **B** |
+| 12 | 25 | 30 | 20 | 20 | **C** |
+| 13 | 25 | 30 | 40 | 20 | **D** |
+| 14 | 25 | 30 | 40 | 30 | **A** |
+
+**b) D comença amb el *pass* mínim (20)**
+
+| Quantum | Pass A | Pass B | Pass C | Pass D | S'executa |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 8 | 20 | 20 | 20 | 20 | **A** |
+| 9 | 25 | 20 | 20 | 20 | **B** |
+| 10 | 25 | 30 | 20 | 20 | **C** |
+| 11 | 25 | 30 | 40 | 20 | **D** |
+| 12 | 25 | 30 | 40 | 30 | **A** |
+| 13 | 30 | 30 | 40 | 30 | **A** |
+| 14 | 35 | 30 | 40 | 30 | **B** |
+
+3.  D té $100/450 \approx 22\,\%$ dels bitllets: en 7 quanta n'hauria de rebre ≈ 1.6. Amb *pass* 0 en rep **3** (dos seguits en arribar); amb el *pass* mínim, **1**, i el repartiment continua sent proporcional. Amb un sistema que fes hores que funciona, els *pass* serien enormes i D, amb *pass* 0, monopolitzaria la CPU molt de temps. És el `min_vruntime` de CFS.
+:::
+
+</details>
+
+## Problema 5 · GPS i temps virtual
+
+Un enllaç de capacitat $C = 1$ unitat de dades per unitat de temps es reparteix amb **GPS** entre tres fluxos:
+
+| Flux | Pes | Arribada | Dades |
+|:----:|:---:|:--------:|:-----:|
+| A | 1 | 0 | 4 |
+| B | 2 | 0 | 2 |
+| C | 1 | 2 | 2 |
+
+1.  Calcula l'instant de finalització de cada flux.
+2.  Calcula $V(t)$ a trossos: pendent a cada interval i valor als instants de canvi.
+3.  Comprova que el temps virtual de finalització de cada flux és $V(\text{arribada}) + \text{dades}/w$.
+
+<details>
+<summary><strong>Solució: GPS i V(t)</strong></summary>
+
+::: {.solucio title="GPS i V(t)"}
+| Interval | Actius | $\sum w$ | $dV/dt$ | Ritme A | Ritme B | Ritme C |
+|----------|--------|:----:|:----:|:----:|:----:|:----:|
+| $[0, 2)$ | A, B | 3 | 1/3 | 1/3 | 2/3 | – |
+| $[2, 10/3)$ | A, B, C | 4 | 1/4 | 1/4 | 1/2 | 1/4 |
+| $[10/3, 20/3)$ | A, C | 2 | 1/2 | 1/2 | – | 1/2 |
+| $[20/3, 8)$ | A | 1 | 1 | 1 | – | – |
+
+-   **B**: a $t = 2$ ha rebut $2 \cdot 2/3 = 4/3$; li queden $2/3$ a ritme $1/2$ → $4/3$ més → acaba a **$t = 10/3 \approx 3.33$**.
+-   **C**: de 2 a 10/3 rep $(4/3) \cdot 1/4 = 1/3$; li queden $5/3$ a ritme $1/2$ → $10/3$ més → acaba a **$t = 20/3 \approx 6.67$**.
+-   **A**: rep $2/3 + 1/3 + 5/3 = 8/3$ fins a $20/3$; li queden $4/3$ a ritme 1 → acaba a **$t = 8$**.
+
+$V(t)$: $V(2) = 2/3$; $V(10/3) = 2/3 + (4/3)/4 = 1$; $V(20/3) = 1 + (10/3)/2 = 8/3$; $V(8) = 8/3 + 4/3 = 4$.
+
+Comprovació: A $0 + 4/1 = 4$ ✓; B $0 + 2/2 = 1$ ✓; C $V(2) + 2/1 = 2/3 + 2 = 8/3$ ✓.
+
+El temps virtual de finalització es pot calcular **en el moment d'arribar**, sense saber qui arribarà després: aquesta és la utilitat del temps virtual.
+:::
+
+</details>
+
+## Problema 6 · WFQ contra WF²Q
+
+Enllaç d'1 paquet per unitat de temps. Tots els paquets tenen mida 1 i arriben a $t = 0$.
+
+| Flux | Pes | Paquets |
+|:----:|:---:|:-------:|
+| f | 4 | 5 |
+| a, b, c, d | 1 cadascun | 1 cadascun |
+
+Empats de $F$: per ordre alfabètic (a, b, c, d, f).
+
+1.  Calcula els instants de finalització a GPS i $V(t)$. **Atenció**: el conjunt de fluxos actius canvia.
+2.  Calcula $S$ i $F$ de cada paquet.
+3.  Planifica amb **WFQ** i amb **WF²Q**.
+4.  Calcula el lag de f a cada instant enter en tots dos casos. Quin és el pitjor lag de f?
+
+<details>
+<summary><strong>Solució: GPS i tags</strong></summary>
+
+::: {.solucio title="GPS i tags"}
+GPS: $\sum w = 8$. f rep $4/8 = 1/2$ paquet per unitat → els seus paquets acaben a 2, 4, 6, 8; cada un d'a–d rep $1/8$ → acaben a 8. A partir de $t = 8$ només queda f: rep 1 per unitat → el 5è paquet acaba a **9**.
+
+$V(t) = t/8$ fins a $t = 8$ ($V(8) = 1$); després $dV/dt = 1/4$ → $V(9) = 5/4$.
+
+| Paquet | f1 | f2 | f3 | f4 | f5 | a | b | c | d |
+|---|---|---|---|---|---|---|---|---|---|
+| $S$ | 0 | 1/4 | 1/2 | 3/4 | 1 | 0 | 0 | 0 | 0 |
+| $F$ | 1/4 | 1/2 | 3/4 | 1 | 5/4 | 1 | 1 | 1 | 1 |
+
+$S_f^k = F_f^{k-1}$ (els paquets de f ja eren a la cua) i $F = S + 1/4$. Per a a–d: $S = V(0) = 0$, $F = 0 + 1/1 = 1$.
+:::
+
+</details>
+
+<details>
+<summary><strong>Solució: planificació i lag</strong></summary>
+
+::: {.solucio title="planificació i lag"}
+| $t$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| $V(t)$ | 0 | 1/8 | 1/4 | 3/8 | 1/2 | 5/8 | 3/4 | 7/8 | 1 |
+| WFQ | f | f | f | a | b | c | d | f | f |
+| WF²Q | f | a | f | b | f | c | d | f | f |
+
+-   **WFQ**: f1, f2, f3 ($F$ = 1/4, 1/2, 3/4); a $F = 1$ empaten a, b, c, d i f4 → a, b, c, d, f4; i f5.
+-   **WF²Q**: a $t = 1$, f2 té $S = 1/4 > V = 1/8$ → no és elegible i s'envia a. Igualment a $t = 3$ (f3: $S = 1/2 > 3/8$) i a $t = 5$ (f4: $S = 3/4 > 5/8$).
+
+| $t$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Servei GPS de f | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 |
+| lag(f), WFQ | 0 | -0.5 | -1 | -1.5 | -1 | -0.5 | 0 | 0.5 | 0 | 0 |
+| lag(f), WF²Q | 0 | -0.5 | 0 | -0.5 | 0 | -0.5 | 0 | 0.5 | 0 | 0 |
+
+Pitjor lag de f: **−1.5** amb WFQ (a $t = 3$) i **−0.5** amb WF²Q. Amb WF²Q, f mai no va més de mig paquet per davant de GPS.
+:::
+
+</details>
+
+## Problema 7 · Planificador O(1)
+
+Prioritat estàtica $= 120 + \text{nice}$. Quantum: $400 \cdot (140 - s)/20$ ms si $\text{nice} < 0$, i $100 \cdot (140 - s)/20$ ms si $\text{nice} \ge 0$ (mínim 5 ms). Prioritat dinàmica $= s - (\text{bonus} - 5)$, amb $\text{bonus} \in [0, 10]$, limitada a $[100, 139]$.
+
+1.  Calcula la prioritat estàtica i el quantum de processos amb `nice` −10, 0 i 10.
+2.  Calcula la prioritat dinàmica d'un procés de `nice` 0 molt interactiu (bonus 10) i d'un de `nice` −10 limitat per CPU (bonus 0). Quin s'executa primer?
+3.  I un procés de `nice` −20 amb bonus 10?
+4.  Per què aquest mecanisme es pot enganyar?
+
+<details>
+<summary><strong>Solució: O(1)</strong></summary>
+
+::: {.solucio title="O(1)"}
+1.  | `nice` | Estàtica $s$ | Quantum |
+    |:------:|:------------:|:-------:|
+    | −10 | 110 | $400 \cdot 30/20 = 600$ ms |
+    | 0 | 120 | $100 \cdot 20/20 = 100$ ms |
+    | 10 | 130 | $100 \cdot 10/20 = 50$ ms |
+2.  `nice` 0, bonus 10: $120 - 5 = 115$. `nice` −10, bonus 0: $110 + 5 = 115$. **Empat**: tenen la mateixa prioritat dinàmica i s'executen en ordre dins de la cua del nivell 115. L'heurística d'interactivitat pot igualar 10 nivells de `nice`.
+3.  $100 - 5 = 95$ → es limita a **100**: la prioritat dinàmica dels processos normals mai entra al rang de temps real.
+4.  El bonus depèn del temps que el procés passa dormint. Un procés de càlcul que dormi una mica de tant en tant (com l'Othello de 04b) puja de prioritat sense ser interactiu.
+:::
+
+</details>
+
+## Problema 8 · CFS: `vruntime`
+
+Model simplificat: a cada tick d'1 ms s'executa el procés amb `vruntime` mínim. Empats: ordre alfabètic (els que arriben més tard, darrere).
+
+A i B tenen `nice` 0 i C `nice` 5; tots arriben a $t = 0$ amb `vruntime` 0. A l'inici del tick 6 arriba D (`nice` 0).
+
+1.  Quant creix el `vruntime` de cada procés per cada tick executat?
+2.  Planifica els ticks 0–11 si D comença amb `min_vruntime` (el `vruntime` mínim dels actius en aquell moment).
+3.  Repeteix-ho si D comencés amb `vruntime` 0. Què canvia?
+4.  Amb els quatre processos sempre preparats, quina fracció de CPU rep cadascun a la llarga?
+
+<details>
+<summary><strong>Solució: CFS amb min_vruntime</strong></summary>
+
+::: {.solucio title="CFS amb min_vruntime"}
+1.  A, B, D: $1024/1024 = 1$. C: $1024/335 \approx 3.06$.
+
+| Tick | $v_A$ | $v_B$ | $v_C$ | $v_D$ | Executa |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | – | **A** |
+| 1 | 1 | 0 | 0 | – | **B** |
+| 2 | 1 | 1 | 0 | – | **C** |
+| 3 | 1 | 1 | 3.06 | – | **A** |
+| 4 | 2 | 1 | 3.06 | – | **B** |
+| 5 | 2 | 2 | 3.06 | – | **A** |
+| 6 | 3 | 2 | 3.06 | 2 | **B** |
+| 7 | 3 | 3 | 3.06 | 2 | **D** |
+| 8 | 3 | 3 | 3.06 | 3 | **A** |
+| 9 | 4 | 3 | 3.06 | 3 | **B** |
+| 10 | 4 | 4 | 3.06 | 3 | **D** |
+| 11 | 4 | 4 | 3.06 | 4 | **C** |
+
+A l'inici del tick 6, els `vruntime` són A = 3, B = 2, C = 3.06: `min_vruntime` = 2, i D comença a 2 (empata amb B, que va davant).
+:::
+
+</details>
+
+<details>
+<summary><strong>Solució: D amb vruntime 0 i repartiment</strong></summary>
+
+::: {.solucio title="D amb vruntime 0 i repartiment"}
+| Tick | $v_A$ | $v_B$ | $v_C$ | $v_D$ | Executa |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | – | **A** |
+| 1 | 1 | 0 | 0 | – | **B** |
+| 2 | 1 | 1 | 0 | – | **C** |
+| 3 | 1 | 1 | 3.06 | – | **A** |
+| 4 | 2 | 1 | 3.06 | – | **B** |
+| 5 | 2 | 2 | 3.06 | – | **A** |
+| 6 | 3 | 2 | 3.06 | 0 | **D** |
+| 7 | 3 | 2 | 3.06 | 1 | **D** |
+| 8 | 3 | 2 | 3.06 | 2 | **B** |
+| 9 | 3 | 3 | 3.06 | 2 | **D** |
+| 10 | 3 | 3 | 3.06 | 3 | **A** |
+| 11 | 4 | 3 | 3.06 | 3 | **B** |
+
+3.  D s'executa als ticks 6 i 7 seguits i torna a passar per davant al 9: rep 3 dels 6 ticks, quan li'n toquen ≈ 1.8 (amb `min_vruntime` en rep 2). Aquí l'efecte és petit perquè els `vruntime` són petits; en un sistema que fes hores que funciona, D monopolitzaria la CPU fins a atrapar els altres.
+4.  $\sum w = 3 \cdot 1024 + 335 = 3407$: A, B i D reben $1024/3407 \approx 30\,\%$ cadascun i C $335/3407 \approx 9.8\,\%$.
+:::
+
+</details>
+
+## Problema 9 · CFS: període i *slices*
+
+1 CPU, `sched_latency` = 6 ms, `min_granularity` = 0.75 ms. Període $= \max(6,\ n \cdot 0.75)$ ms.
+
+1.  Tres processos amb `nice` 0, 1 i 2. Calcula el *slice* de cadascun.
+2.  Deu processos de `nice` 0. Calcula el període i el *slice*.
+3.  A l'apartat 1, un procés de `nice` 0 que es desperta pot haver d'esperar, com a molt, que els altres dos esgotin el seu *slice*. Quant és? Com es podria reduir a CFS? Quin efecte secundari té?
+
+<details>
+<summary><strong>Solució: slices</strong></summary>
+
+::: {.solucio title="slices"}
+1.  $\sum w = 1024 + 820 + 655 = 2499$; $n \cdot 0.75 = 2.25 < 6$ → període 6 ms. Slices: $6 \cdot 1024/2499 = 2.46$ ms, $6 \cdot 820/2499 = 1.97$ ms, $6 \cdot 655/2499 = 1.57$ ms.
+2.  $10 \cdot 0.75 = 7.5 > 6$ → període **7.5 ms**, slice **0.75 ms** cadascun.
+3.  $1.97 + 1.57 = 3.54$ ms. A CFS només es pot reduir pujant-li el pes (baixant el `nice`), però llavors també rep **més CPU**. Pes i latència van lligats: és la limitació que resol EEVDF.
+:::
+
+</details>
+
+## Problema 10 · EEVDF
+
+Planificador EEVDF amb els convenis de la secció inicial. En cas d'empat de $vd$, s'executa el procés amb l'**identificador més alt**.
+
+| Procés | Arribada | Petició $r$ | Pes $w$ |
+|:------:|:--------:|:-----------:|:-------:|
+| P1 | 0 | 2 | 1 |
+| P2 | 1 | 1 | 2 |
+| P3 | 3 | 2 | 1 |
+
+1.  Calcula $dV/dt$ als intervals $[0,1)$, $[1,3)$ i $[3, 9)$.
+2.  Omple la taula per a $t = 0, \dots, 8$: $V(t)$, $ve$ i $vd$ de cada procés, processos elegibles i procés planificat.
+3.  En quins instants el procés amb el $vd$ més petit **no** s'executa? Per què?
+4.  Quants ticks rep cada procés entre $t = 3$ i $t = 8$ (inclosos)? Compara-ho amb la fracció ideal.
+
+<details>
+<summary><strong>Solució: EEVDF</strong></summary>
+
+::: {.solucio title="EEVDF"}
+1.  $[0,1)$: només P1 → $dV/dt = 1$. $[1,3)$: P1 + P2 → $1/3$. $[3,9)$: P1 + P2 + P3 → $1/4$.
+
+| $t$ | $V$ | P1 $ve$ | P1 $vd$ | P2 $ve$ | P2 $vd$ | P3 $ve$ | P3 $vd$ | Elegibles | Executa |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 2 | – | – | – | – | P1 | **P1** |
+| 1 | 1 | 0 | 2 | 1 | 3/2 | – | – | P1, P2 | **P2** |
+| 2 | 4/3 | 0 | 2 | 3/2 | 2 | – | – | P1 | **P1** |
+| 3 | 5/3 | 2 | 4 | 3/2 | 2 | 5/3 | 11/3 | P2, P3 | **P2** |
+| 4 | 23/12 | 2 | 4 | 2 | 5/2 | 5/3 | 11/3 | P3 | **P3** |
+| 5 | 13/6 | 2 | 4 | 2 | 5/2 | 5/3 | 11/3 | P1, P2, P3 | **P2** |
+| 6 | 29/12 | 2 | 4 | 5/2 | 3 | 5/3 | 11/3 | P1, P3 | **P3** |
+| 7 | 8/3 | 2 | 4 | 5/2 | 3 | 11/3 | 17/3 | P1, P2 | **P2** |
+| 8 | 35/12 | 2 | 4 | 3 | 7/2 | 11/3 | 17/3 | P1 | **P1** |
+
+Pas a pas dels instants clau:
+
+-   $t = 1$: arriba P2 amb $ve = V = 1$, $vd = 1 + 1/2 = 3/2 < 2$ → P2 expulsa P1, que encara no ha acabat la seva petició.
+-   $t = 2$: P2 té $ve = 3/2 > V = 4/3$ → **no elegible**. P1 continua la seva petició.
+-   $t = 3$: P1 acaba la petició ($ve_{nou} = 2$, $vd = 4$). Arriba P3: $ve = V = 5/3$, $vd = 5/3 + 2 = 11/3$. P2 ($ve = 3/2 \le 5/3$, $vd = 2$) guanya.
+-   $t = 4$: P1 ($ve = 2 > 23/12$) i P2 ($ve = 2 > 23/12$) no són elegibles → P3.
+-   $t = 6$: P2 té $vd = 3$, el més petit, però $ve = 5/2 > 29/12$ → no elegible; P3 ($11/3$) davant de P1 ($4$).
+-   $t = 8$: P2 ($ve = 3 > 35/12$) i P3 ($ve = 11/3 > 35/12$) no són elegibles → P1.
+
+3.  A $t = 2$, $4$, $6$ i $8$, P2 té el $vd$ mínim (a $t = 2$, empatat amb P1, i guanyaria per identificador) però $ve > V$: ha rebut més del que li toca i ha d'esperar.
+4.  De 3 a 8 (6 ticks): P2 en rep 3, P3 2 i P1 1. Ideal: P2 $2/4 \cdot 6 = 3$, P1 i P3 $1.5$ cadascun. P3 ha rebut mig tick de més i P1 mig de menys: el lag d'EEVDF queda acotat per la mida de les peticions.
+:::
+
+</details>
+
+<details>
+<summary><strong>Solució: sense la regla d'elegibilitat</strong></summary>
+
+::: {.solucio title="sense la regla d'elegibilitat"}
+Si es triés només el $vd$ mínim (sense mirar $ve \le V$), la seqüència seria:
+
+| | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| EEVDF | P1 | P2 | P1 | P2 | P3 | P2 | P3 | P2 | P1 |
+| Només $vd$ mínim | P1 | P2 | P2 | P1 | P2 | P2 | P2 | P3 | P3 |
+
+P2 s'executaria a $t = 1, 2$ i a $t = 4, 5, 6$ seguits: ràfegues per davant del que li toca, com WFQ a 04c. Un error típic d'examen és fer aquesta segona taula.
+:::
+
+</details>
+
+## Problema 11 · EEVDF: mida de la petició i latència
+
+B ($w = 2$, petició $r_B = 4$ ms) s'està executant amb $ve_B = 6$. A $V = 7$ es desperta A ($w = 1$) amb lag 0.
+
+1.  Calcula $vd_B$ i $ve_A$.
+2.  Calcula $vd_A$ si A demana peticions de **a)** 0.5 ms, **b)** 1.5 ms, **c)** 3 ms. En quins casos A passa per davant de B?
+3.  Si A i B estan sempre preparats, quina fracció de CPU rep cadascun en els tres casos?
+4.  En el cas a), quantes peticions fa A per cada petició de B?
+5.  Al kernel, el *slice* per defecte és ≈ 0.75 ms. Quina longitud virtual ($r \cdot 1024/w$) té la petició d'un procés de `nice` 0 i d'un de `nice` 5? Quin dels dos té el deadline més lluny?
+
+<details>
+<summary><strong>Solució: latència</strong></summary>
+
+::: {.solucio title="latència"}
+1.  $vd_B = 6 + 4/2 = 8$. $ve_A = V = 7$ (lag 0) → A és elegible.
+2.  a) $vd_A = 7 + 0.5 = 7.5 < 8$ → **A primer**. b) $7 + 1.5 = 8.5 > 8$ → B acaba la petició primer. c) $7 + 3 = 10$ → B primer.
+3.  En tots tres casos, A $1/3$ i B $2/3$: la fracció la decideix el pes, no la petició.
+4.  En temps virtual, una petició de B ocupa $4/2 = 2$ i una d'A $0.5/1 = 0.5$: **4** peticions d'A per cada una de B. A rep la CPU més sovint en trossos més petits.
+5.  `nice` 0: $0.75 \cdot 1024/1024 = 0.75$. `nice` 5: $0.75 \cdot 1024/335 \approx 2.29$. El de `nice` 5 té el deadline més lluny: amb el mateix *slice*, menys pes vol dir menys freqüència.
+:::
+
+</details>
+
+## Problema 12 · Vertader o fals
+
+Justifica cada resposta en una línia.
+
+1.  A EEVDF, quan arriba un procés nou, el temps virtual avança més a poc a poc.
+2.  A EEVDF, quan arriba un procés nou, cal recalcular el $ve$ i el $vd$ de tots els altres.
+3.  A EEVDF, un procés pot aconseguir un deadline virtual més proper demanant peticions més curtes.
+4.  A EEVDF, un procés que demana peticions més curtes rep una fracció de CPU més gran.
+5.  Un procés pot tenir el deadline virtual més proper de tots i no ser planificat.
+6.  A CFS, el `vruntime` d'un procés continua creixent mentre dorm.
+7.  A CFS, un procés nou comença amb `vruntime` 0.
+8.  A CFS, un procés de `nice` 5 rep la meitat de CPU que un de `nice` 0.
+9.  Amb loteria, en 100 quanta un procés amb el 50 % dels bitllets en rep exactament 50.
+10. WF²Q pot deixar l'enllaç ocioso encara que hi hagi paquets a la cua.
+
+<details>
+<summary><strong>Solució: vertader o fals</strong></summary>
+
+::: {.solucio title="vertader o fals"}
+1.  **V.** $dV/dt = 1/\sum w$ i la suma creix.
+2.  **F.** Els $ve$ i $vd$ ja calculats no canvien; només canvia el ritme de $V$.
+3.  **V.** $vd = ve + r/w$: una $r$ més petita dona un $vd$ més proper.
+4.  **F.** La fracció la decideix el pes; la petició només canvia la freqüència.
+5.  **V.** Si no és elegible ($ve > V$): ha rebut més del que li toca.
+6.  **F.** Només avança mentre s'executa.
+7.  **F.** Comença a `min_vruntime` (i, amb `START_DEBIT`, una mica més enllà); si comencés a 0 monopolitzaria la CPU.
+8.  **F.** Pesos 1024 i 335: rep $335/1024 \approx$ un **terç**.
+9.  **F.** Només en esperança: el nombre segueix una binomial amb desviació típica 5.
+10. **F.** Mentre hi ha paquets pendents, GPS en serveix algun, i aquest té $S \le V(t)$: sempre n'hi ha un d'elegible.
+:::
+
+</details>
