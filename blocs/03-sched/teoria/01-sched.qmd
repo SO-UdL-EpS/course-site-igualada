@@ -404,6 +404,6 @@ Si en un mateix instant arriba un procés nou i un altre és expulsat per fi de 
 -   **FCFS**: simple, sense inanició, però molt sensible a l'ordre i propens a l'**efecte comboi**.
 -   **RR**: bon temps de resposta i independent de l'ordre; el quantum és un compromís entre resposta i sobrecàrrega, i el seu efecte no és monòton.
 -   Cap de les dues fa servir **informació** sobre els processos.
-
+- Per practicar: [Smart CPU Scheduler](https://smartcpuscheduler.com/) — simulador interactiu de FCFS, SJF, RR i Priority.
 
 
