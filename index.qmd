@@ -1,17 +1,151 @@
 ---
 title: "Sistemes Operatius"
-subtitle: "Grau en Enginyeria Informàtica · 2n curs · 1r semestre"
+subtitle: "Grau en Enginyeria Informàtica · 2n curs · 1r semestre · Campus Igualada"
 
 format:
   udl-course-html:
     toc: false
 ---
 
-Aquesta assignatura proporciona els coneixements necessaris per comprendre el funcionament intern dels sistemes operatius, amb Linux com a plataforma de referència. 
+```{=html}
+<div class="udl-hero">
+  <div>
+    <div class="udl-hero-eyebrow">Universitat de Lleida · Curs 2026-27 · Linux &amp; C</div>
+    <h2>Del codi d'usuari al nucli del sistema</h2>
+    <p>Materials oberts de l'assignatura de Sistemes Operatius: diapositives de teoria, laboratoris pràctics (<em>Pralabs</em>) i col·lecció d'activitats per comprendre com Linux gestiona la memòria, els processos, la planificació i l'intèrpret d'ordres.</p>
+  </div>
+  <div class="udl-hero-actions">
+    <a href="course-info/presentation-slides.html" class="udl-button">Presentació del curs</a>
+    <a href="course-info/avaluacio.html" class="udl-button udl-hero-btn-ghost">Avaluació</a>
+  </div>
+</div>
+```
+
+Aquesta assignatura proporciona els coneixements necessaris per comprendre el funcionament intern dels sistemes operatius, amb Linux com a plataforma de referència.
 
 ![Generat amb ChatGPT d’OpenAI (2026) a partir de la indicació: Crear una il·lustració educativa per a l’assignatura Sistemes Operatius, amb una estètica universitària, professional i propera, utilitzant una paleta cromàtica inspirada en la identitat visual de la Universitat de Lleida (UDL) i representant visualment els principals àmbits del temari.](assets/images/os.png)
 
-## Professorat
+## Blocs temàtics
 
-- Jordi Mateo <mailto:jordi.mateo@udl.cat>
+::: {.udl-card-grid}
 
+::: {.udl-card .udl-card-lecture}
+[Bloc 1]{.udl-card-eyebrow}
+
+### Espai d'Usuari i C
+
+Rols del SO, espai de memòria d'un procés, pila i registres, construcció de binaris en C, punters, memòria dinàmica i crides al sistema.
+
+[Anar a la teoria del Bloc 1](blocs/01-espai-usuari/teoria/01_rols_funcions.qmd){.stretched-link}
+
+::: {.udl-card-meta}
+7 sessions de teoria · 4 Pralabs · 4 activitats
+:::
+:::
+
+::: {.udl-card .udl-card-lab}
+[Bloc 2]{.udl-card-eyebrow}
+
+### Processos i Comunicació
+
+Cicle de vida de processos, `fork()`, `wait()`, `exec()`, senyals POSIX, canonades (`pipe`), redireccions (`dup2`), FIFOs i construcció d'una *minishell*.
+
+[Anar a la teoria del Bloc 2](blocs/02-proc/teoria/01-procs.qmd){.stretched-link}
+
+::: {.udl-card-meta}
+5 sessions de teoria · 3 Pralabs · 5 activitats
+:::
+:::
+
+::: {.udl-card .udl-card-assignment}
+[Bloc 3]{.udl-card-eyebrow}
+
+### Planificació i Interbloquejos
+
+Polítiques de planificació de CPU (FCFS, Round Robin, SJF, SRTF, MLFQ), mètriques de rendiment i anàlisi d'interbloquejos (*deadlocks*).
+
+[Anar a la teoria del Bloc 3](blocs/03-sched/teoria/01-sched.qmd){.stretched-link}
+
+::: {.udl-card-meta}
+6 sessions de teoria · 3 activitats
+:::
+:::
+
+::: {.udl-card .udl-card-resource}
+[Bloc 4]{.udl-card-eyebrow}
+
+### Gestió de Memòria
+
+Assignació contigua, paginació, segmentació, memòria virtual, taules de pàgines i polítiques de reemplaçament.
+
+[Anar a la teoria del Bloc 4](blocs/04-mem/teoria/01-mem.qmd){.stretched-link}
+
+::: {.udl-card-meta}
+6 sessions de teoria · 2 activitats
+:::
+:::
+
+::: {.udl-card .udl-card-news}
+[Bloc 5]{.udl-card-eyebrow}
+
+### Shell Scripting
+
+Automatització de tasques en Linux amb Bash: variables, flux de control, canonades, expressions regulars i guions d'administració.
+
+[Anar a la teoria del Bloc 5](blocs/07-shell/teoria/01-shell.qmd){.stretched-link}
+
+::: {.udl-card-meta}
+2 sessions de teoria · 4 Pralabs
+:::
+:::
+
+:::
+
+## Informació del curs i avaluació
+
+```{=html}
+<div class="udl-dashboard">
+  <div class="udl-widget">
+    <h4>Avaluació de l'assignatura</h4>
+    <div class="udl-list-row">
+      <span><strong>Exàmens escrits teòrics (T1 + T2)</strong> — Recuperables</span>
+      <span class="udl-list-row-date">25 % + 25 %</span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong>Exàmens competencials pràctics (P1, P2, P3)</strong></span>
+      <span class="udl-list-row-date">15 % + 15 % + 15 %</span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong>Projecte (PR)</strong></span>
+      <span class="udl-list-row-date">5 %</span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong><a href="course-info/contributions/contribute.html">Bonus contribucions obertes (B)</a></strong></span>
+      <span class="udl-list-row-date">Fins a +0,5 punts</span>
+    </div>
+    <p style="margin-top:0.85rem; margin-bottom:0; font-size:0.86rem;">
+      Consulta tots els detalls i la normativa completa a la pàgina d'<a href="course-info/avaluacio.html">Avaluació</a>.
+    </p>
+  </div>
+
+  <div class="udl-widget">
+    <h4>Professorat i enllaços</h4>
+    <div class="udl-list-row">
+      <span><strong>Jordi Mateo Fornés</strong></span>
+      <span class="udl-list-row-date"><a href="mailto:jordi.mateo@udl.cat">jordi.mateo@udl.cat</a></span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong>Guia docent oficial</strong></span>
+      <span class="udl-list-row-date"><a href="https://guiadocent.udl.cat/html/2026-27_105012">UdL 2026-27</a></span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong>Repositori dels materials</strong></span>
+      <span class="udl-list-row-date"><a href="https://github.com/SO-UdL-EpS/course-site-igualada">GitHub</a></span>
+    </div>
+    <div class="udl-list-row">
+      <span><strong>Col·labora-hi</strong></span>
+      <span class="udl-list-row-date"><a href="course-info/contributions/contribute.html">Com contribuir</a></span>
+    </div>
+  </div>
+</div>
+```
