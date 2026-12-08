@@ -1,0 +1,60 @@
+<!--
+  Eines d'estudi i accessibilitat per a totes les pàgines normals del web.
+  Tot es calcula en temps d'execució a partir del DOM de la pàgina (main.content,
+  encapçalaments, recompte de paraules): no hi ha cap llista de temes ni de fitxers.
+  Si una pàgina no té algun element (taules, desplegables, targetes...), el mòdul
+  corresponent simplement no fa res i la resta continua funcionant.
+-->
+<div id="udl-reading-progress" aria-hidden="true"></div>
+<div id="udl-reading-ruler" aria-hidden="true"></div>
+
+<div class="udl-a11y-bar" id="udl-a11y-bar" role="region" aria-label="Preferències de lectura i estudi">
+  <button type="button" id="udl-btn-prefs" aria-expanded="false" aria-controls="udl-prefs-panel">Preferències de lectura</button>
+</div>
+
+<div id="udl-prefs-panel" role="dialog" aria-label="Preferències de lectura" hidden>
+  <div class="udl-pp-group">
+    <div class="udl-pp-title">Text</div>
+    <button type="button" id="udl-btn-easyread" class="udl-pp-toggle" aria-pressed="false" title="Tipografia d'alta llegibilitat, també als títols, i espaiat ampli">Lectura fàcil</button>
+    <label class="udl-pp-row">Tipus de lletra
+      <select id="udl-sel-font">
+        <option value="default">Estàndard</option>
+        <option value="atkinson">Atkinson Hyperlegible</option>
+        <option value="lexend">Lexend</option>
+        <option value="opendyslexic">OpenDyslexic</option>
+      </select>
+    </label>
+    <label class="udl-pp-row">Mida del text
+      <select id="udl-sel-size">
+        <option value="100">Normal</option>
+        <option value="115">Gran</option>
+        <option value="130">Molt gran</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="udl-pp-group" id="udl-pp-guide">
+    <div class="udl-pp-title">Guia visual</div>
+    <label class="udl-pp-row">Regle de lectura
+      <select id="udl-sel-ruler">
+        <option value="off">Sense guia</option>
+        <option value="line">Línia de lectura</option>
+        <option value="mask">Màscara de lectura</option>
+      </select>
+    </label>
+    <p class="udl-pp-hint">Segueix el ratolí i també l'element que rep el focus amb el teclat.</p>
+  </div>
+
+  <div class="udl-pp-group">
+    <div class="udl-pp-title">Concentració i estudi</div>
+    <button type="button" id="udl-btn-focus" class="udl-pp-toggle" aria-pressed="false" title="Amaga els menús laterals i centra el text a la finestra actual">Mode concentració</button>
+    <button type="button" id="udl-btn-details" class="udl-pp-toggle" aria-pressed="false" title="Desplega o plega totes les solucions i respostes de la pàgina">Mostra les solucions</button>
+    <button type="button" id="udl-btn-tts" class="udl-pp-toggle" aria-pressed="false" title="Llegeix en veu alta el text seleccionat o l'apartat actual">Escolta l'apartat</button>
+  </div>
+</div>
+
+<div id="udl-focus-exit" hidden>
+  <span id="udl-focus-where">Mode concentració</span>
+  <button type="button" id="udl-btn-focus-exit">Restaura vista normal</button>
+</div>
+<div id="udl-live" class="visually-hidden" role="status" aria-live="polite"></div>
