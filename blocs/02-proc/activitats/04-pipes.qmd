@@ -22,7 +22,7 @@ Els **blocs 1 i 2** es resolen amb **paper i llapis**: per a cada exercici **dib
 :::
 
 :::{.bonapractica}
-**Convencions dels enunciats.** Els fragments són trossos de `main` sense `#include`; suposen que al començament només estan oberts els descriptors `0`, `1` i `2`, i que `pipe(p)` crea `p[0] = 3` i `p[1] = 4` si no hi ha cap altre fitxer obert. En els fragments **s'ometen les comprovacions d'error** per simpliciat; en les solucions completes sí que hi són. Quan un `exec` falla, el fill acaba amb `_exit(127)`.
+**Convencions dels enunciats.** Els fragments són trossos de `main` sense `#include`; suposen que al començament només estan oberts els descriptors `0`, `1` i `2`, i que `pipe(p)` crea `p[0] = 3` i `p[1] = 4` si no hi ha cap altre fitxer obert. En els fragments **s'ometen les comprovacions d'error** per simplicitat; en les solucions completes sí que hi són. Quan un `exec` falla, el fill acaba amb `_exit(127)`.
 :::
 
 ---

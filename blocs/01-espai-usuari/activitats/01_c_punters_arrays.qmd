@@ -7,7 +7,7 @@ lang: ca
 
 Conjunt d'exercicis per consolidar i ampliar els conceptes treballats als [Pralab 01](../pralabs/01_c_mem.qmd) i [Pralab 02](../pralabs/02_c_mem.qmd). Pots utilitzar el fòrum del campus virtual per compartir, debatre i resoldre els exercicis amb els teus companys. Explica el teu raonament, planteja els dubtes que et sorgeixin i comenta les propostes dels altres.
 
-# Consolida - Exercics bàsics
+# Consolida - Exercicis bàsics
 
 ## 1. Un punter sempre apunta a la variable
 
@@ -367,7 +367,7 @@ s
 ### Preguntes
 
 1. Què ha de retornar la funció si no troba el caràcter?
-2. Per què retornem un punter (`char *`) i no simplement el caràcter (`char`)?
+2. Per què retornem un punter (`const char *`) i no simplement el caràcter (`char`)?
 3. Per què aquest punter és `const char *` i no `char *`?
 4. Què representa `p` quan la funció acaba?
 

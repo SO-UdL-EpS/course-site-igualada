@@ -664,7 +664,7 @@ gcc -Wall -Wextra -o loteria loteria.c
 </details>
 
 
-## Alternativa per la escriptura i lectura de missatges
+## Alternativa per a l'escriptura i lectura de missatges
 
 
 :::::{.panel-tabset}
