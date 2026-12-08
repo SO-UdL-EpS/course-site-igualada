@@ -180,7 +180,7 @@ Contracte **a nivell de codi font**: noms, tipus, semàntica. `ssize_t write(int
 
 :::{.exercici}
 Quantes syscalls creus que farà el programa `hello`?
-::::
+:::
 
 <div id="strace-demo"></div>
 
@@ -331,7 +331,7 @@ AsciinemaPlayer.create(
 </script>
 
 :::{.exemple title="Exemple de syscall sense libc" .fragment}
-Aquest exemple és identic a `write(1, "Hello\n", 6)`, però sense passar per la **libc**. Posa a mà el número de syscall (1) i els arguments als registres RAX, RDI, RSI i RDX, i executa directament la instrucció syscall. Amb strace es veu exactament el mateix write(1, "Hello\n", 6) = 6, i això demostra que el kernel no distingeix qui ha preparat els registres, i que l'ABI és un contracte de registres, no de C. La variant `syscall(SYS_write, …)` fa el mateix amb la funció portable de la libc, sense assemblador.
+Aquest exemple és idèntic a `write(1, "Hello\n", 6)`, però sense passar per la **libc**. Posa a mà el número de syscall (1) i els arguments als registres RAX, RDI, RSI i RDX, i executa directament la instrucció syscall. Amb strace es veu exactament el mateix write(1, "Hello\n", 6) = 6, i això demostra que el kernel no distingeix qui ha preparat els registres, i que l'ABI és un contracte de registres, no de C. La variant `syscall(SYS_write, …)` fa el mateix amb la funció portable de la libc, sense assemblador.
 :::
 
 
@@ -353,7 +353,7 @@ No hi ha cap instrucció *passa a mode kernel i salta on vulguis*. Llavors, com 
 
 - La instrucció `syscall` / `svc` **canvia el privilegi i salta a una adreça que el programa NO tria**.
 - Aquesta adreça la fixa el **kernel en arrencar**.
-- El programa només pot demanar entra al kernel i **el kernel decideix què s'executa**.
+- El programa només pot demanar entrar al kernel i **el kernel decideix què s'executa**.
 
 ::: {.concepte title="Idea de seguretat" .fragment}
 Un únic punt d'entrada, controlat pel kernel: així no es pot saltar al mig de codi privilegiat.
@@ -407,7 +407,7 @@ AsciinemaPlayer.create(
 </script>
 
 :::{.exemple}
-La instrucció `dissassemble` permet localitzar `syscall` i `break` ens permet posar un punt d'aturada just abans. Observeu com s'atura just a la instrucció **syscall** dins de `write()`, i abans d'executar-la es veu que `rax = 1` (el número de write) i que rdi, rsi i rdx porten els arguments. Amb un `stepi` s'executa aquesta única instrucció: surt Hello per pantalla, rax passa a valer 6 (els bytes escrits) i rcx i r11 han canviat, perquè syscall els trepitja.
+La instrucció `disassemble` permet localitzar `syscall` i `break` ens permet posar un punt d'aturada just abans. Observeu com s'atura just a la instrucció **syscall** dins de `write()`, i abans d'executar-la es veu que `rax = 1` (el número de write) i que rdi, rsi i rdx porten els arguments. Amb un `stepi` s'executa aquesta única instrucció: surt Hello per pantalla, rax passa a valer 6 (els bytes escrits) i rcx i r11 han canviat, perquè syscall els trepitja.
 :::
 
 
