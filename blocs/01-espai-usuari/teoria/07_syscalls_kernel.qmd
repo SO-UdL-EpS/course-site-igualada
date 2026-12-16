@@ -124,7 +124,7 @@ Perquè el kernel deixa `-ENOSYS` (38) per defecte a `ax` i **conserva el númer
 :::
 :::
 :::{.exemple .fragment}
-Aquesta dema s'atura just a l'entrada de la **syscall**, i el `pt_regs` que veu el kernel es veu des de fora: `orig_rax = 1` és el número que va posar el programa, i `rax = -38 (-ENOSYS)` és el valor per defecte que el kernel deixa a `ax` fins que la syscall hi escrigui el resultat. Un *continue* més enllà, ja surt **Hello** i `rax = 6`, els bytes escrits.
+Aquesta demo s'atura just a l'entrada de la **syscall**, i el `pt_regs` que veu el kernel es veu des de fora: `orig_rax = 1` és el número que va posar el programa, i `rax = -38 (-ENOSYS)` és el valor per defecte que el kernel deixa a `ax` fins que la syscall hi escrigui el resultat. Un *continue* més enllà, ja surt **Hello** i `rax = 6`, els bytes escrits.
 :::
 
 # Part 2 · Espai d'adreces i excepcions {.center}

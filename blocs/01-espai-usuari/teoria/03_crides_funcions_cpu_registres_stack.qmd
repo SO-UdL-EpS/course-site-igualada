@@ -90,7 +90,7 @@ Però què fa la CPU quan executem aquesta crida?
 ::: {.column width="50%"}
 
 ::: {.concepte}
-La CPU executa instruccions una darrere l'altra **sequencialment**. 
+La CPU executa instruccions una darrere l'altra **seqüencialment**. 
 :::
 
 ::: {.concepte .fragment}

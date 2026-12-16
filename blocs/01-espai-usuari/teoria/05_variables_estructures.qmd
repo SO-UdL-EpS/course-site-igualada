@@ -356,7 +356,7 @@ Student *students = malloc(n * sizeof(Student));
 ```
 
 :::{.concepte}
-Recordeu que `malloc` retorna un punter a la memòria reservada al **heap**. El punter viu a la **stack** i apunta a *objectes del tipus Student* la memòria del **heap**.
+Recordeu que `malloc` retorna un punter a la memòria reservada al **heap**. El punter viu a la **stack** i apunta a *objectes del tipus Student* a la memòria del **heap**.
 :::
 
 ## malloc i free

@@ -59,7 +59,7 @@ editor: visual
 #### Presenteu-vos breument amb
 - Nom i cognoms
 - Què espereu aprendre en aquest curs
-- Experència prèvia amb Linux/Unix i programació en C
+- Experiència prèvia amb Linux/Unix i programació en C
 
 # Introducció al curs
 
@@ -117,7 +117,7 @@ echo $text
 ## Objectius (Globals)
 
 1.  **Entendre els Sistemes Operatius**: Com estan dissenyats i quins components (o mòduls) els formen.
-2.  **Coneixer els seus serveis**: Quines funcions proporcionen a usuaris i aplicacions.
+2.  **Conèixer els seus serveis**: Quines funcions proporcionen a usuaris i aplicacions.
 3.  **Aprendre a programar amb ells**: Com utilitzar els serveis del sistema operatiu per crear aplicacions de manera eficient, tant en espai d'usuari com de nucli.
 4.  **Avaluar críticament les seves polítiques**: Analitzar com el sistema operatiu gestiona els seus recursos (CPU, memòria) i comparar diferents mètodes per fer-ho.
 
@@ -420,7 +420,7 @@ Es considera frau acadèmic, entre d'altres:
 ## Eines necessàries
 
 -   Sistema operatiu base: **Debian 13** i **Ubuntu 24.04**.
--   Virtualització: **QEMU** (és l'eina amb la que es faran els **examens competencials**).
+-   Virtualització: **QEMU** (és l'eina amb la qual es faran els **exàmens competencials**).
     -   VMWare i VirtualBox també són vàlids per treballar-hi a casa.
 
 ## Programari necessari
@@ -437,7 +437,7 @@ Es considera frau acadèmic, entre d'altres:
 
 #### Editor / IDE {.fragment}
 
--   **NeoVim**: Els examens competencials es fan en terminal amb editor de text.
+-   **NeoVim**: Els exàmens competencials es fan en terminal amb editor de text.
 -   **Visual Studio Code**:  alternativa vàlida per qui prefereixi un IDE més complet.
 
 ## Bones pràctiques
@@ -543,7 +543,7 @@ AsciinemaPlayer.create(
 
 
 
-## Començem
+## Comencem
 
 ```{.bash code-line-numbers="false"}
 uname -a

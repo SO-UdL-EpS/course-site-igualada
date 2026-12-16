@@ -38,7 +38,7 @@ Tot arreu es parla de **IoT, BigData, Cloud, AI, Blockchain**...
 :::
 
 ::: {.fragment .concepte}
-El món esta interconnectat per xarxes i informació que es genera i es processa constantment.
+El món està interconnectat per xarxes i informació que es genera i es processa constantment.
 :::
 
 :::
@@ -159,7 +159,7 @@ Dos processos que executen el **mateix programa** són, tot i així, dos process
 
 ## Separació de responsabilitats
 
-El sistema operatiu utilitza dos nivells de privilegi del processador, mode kernel i mode usuari, per protegir l'estat crític del sistema  i per evitar que un procés alteri el funcionament d'altres processos o del propi sistema operatiu.
+El sistema operatiu utilitza dos nivells de privilegi del processador, mode kernel i mode usuari, per protegir l'estat crític del sistema i per evitar que un procés alteri el funcionament d'altres processos o del propi sistema operatiu.
 
 :::{.fragment .definicio title="Mode kernel"}
 - El kernel s'executa amb privilegis que li permeten gestionar recursos protegits i configurar els mecanismes de protecció del hardware.
@@ -622,7 +622,7 @@ Un SO és **Il·lusionista + Àrbitre + Pega**:
 
 # Auditoria d'un sistema operatiu
 
-## Anàlisis de situacions
+## Anàlisi de situacions
 Per a cadascuna determina: (a) quin dels tres papers ha fallat (Il·lusionista / Àrbitre / Pega), (b) una frase justificant per quin mecanisme dels vistos avui.
 
 :::{.exercici  .fragment title="Situació A"}
@@ -644,7 +644,7 @@ Un procés intenta escriure en una zona de memòria que no li pertany. El sistem
 ## Crea una situació
 
 :::{.repte}
-Creeu una situació on un sistema operatiu no compleixi el paper d'Ilusionista. Explica quin mecanisme ha fallat i per què.
+Creeu una situació on un sistema operatiu no compleixi el paper d'Il·lusionista. Explica quin mecanisme ha fallat i per què.
 :::
 
 ## Sistema operatiu sense separació de privilegis

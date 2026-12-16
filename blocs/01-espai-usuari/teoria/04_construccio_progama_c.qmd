@@ -187,7 +187,7 @@ gcc -E main.c -o main.i
 :::
 
 ::: {.definicio .fragment}
-`#include` significa: insereix el contingut del fitxer de capçalera en aquest punt, durant el preprocessament. El preprocessador el tracta com una **inclusió textual** del fitxer, és a dir, còpia literalment el contingut del fitxer de capçalera al fitxer font abans de compilar-lo.
+`#include` significa: insereix el contingut del fitxer de capçalera en aquest punt, durant el preprocessament. El preprocessador el tracta com una **inclusió textual** del fitxer, és a dir, copia literalment el contingut del fitxer de capçalera al fitxer font abans de compilar-lo.
 :::
 
 ::: {.concepte .fragment}
@@ -386,7 +386,7 @@ El problema **no** és del compilador. El fitxer `main.c` es podia compilar perf
 
 ### Error de compilació
 
-:::{r-fit-text}
+::: {.r-fit-text}
 `main.c` → COMPILER → error
 :::
 
@@ -401,7 +401,7 @@ int main(void)
 
 ### Error d'enllaç
 
-:::{r-fit-text}
+::: {.r-fit-text}
 `main.c` → COMPILER → `main.o`
         → LINKER → undefined reference
 :::
