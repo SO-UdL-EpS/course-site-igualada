@@ -2,10 +2,16 @@ project:
   type: website
   output-dir: docs
 
+lang: ca
+
 website:
   title: "Sistemes Operatius"
   description: "Grau en Enginyeria Informàtica · Campus Igualada"
   page-navigation: true
+  bread-crumbs: true
+  search:
+    location: navbar
+    type: overlay
   favicon: assets/logo.svg
 
   page-footer:
@@ -21,17 +27,32 @@ website:
     left:
       - text: "Inici"
         href: index.qmd
-      - text: "Guia docent"
-        href: https://guiadocent.udl.cat/html/2026-27_105012
+      - text: "Continguts"
+        menu:
+          - text: "Bloc 1 · Espai d'Usuari"
+            href: blocs/01-espai-usuari/teoria/01_rols_funcions.qmd
+          - text: "Bloc 2 · Processos"
+            href: blocs/02-proc/teoria/01-procs.qmd
+          - text: "Bloc 3 · Planificació i Interbloquejos"
+            href: blocs/03-sched/teoria/01-sched.qmd
+          - text: "Bloc 4 · Gestió de Memòria"
+            href: blocs/04-mem/teoria/01-mem.qmd
+          - text: "Bloc 5 · Shell Scripting"
+            href: blocs/07-shell/teoria/01-shell.qmd
       - text: "Avaluació"
         href: course-info/avaluacio.qmd
+      - text: "Contribueix"
+        href: course-info/contributions/contribute.qmd
+      - text: "Guia docent"
+        href: https://guiadocent.udl.cat/html/2026-27_105012
 
     right:
       - icon: github
-        href: https://github.com/SO-UdL-EpS/course-site
+        href: https://github.com/SO-UdL-EpS/course-site-igualada
   sidebar:
     logo: assets/logo.png
-    logo-alt: "AMSA Logo"
+    logo-alt: "Sistemes Operatius UdL Logo"
+    search: true
 
     style: floating
     collapse-level: 3
