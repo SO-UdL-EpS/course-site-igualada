@@ -40,6 +40,12 @@ website:
       text: "Presentació del curs"
     - href: course-info/contributions/contribute.qmd
       text: "Contribueix al curs"
+    - section: "Recursos complementaris"
+      contents:
+        - href: course-info/guia-estudi.qmd
+          text: "Guia d'estudi i resums (Blocs 1–3)"
+        - href: course-info/entrenament-interactiu.qmd
+          text: "Laboratori interactiu"
     - section: "Blocs"
       contents:
         - section: "Bloc 1 · Desenvolupament de Programari en Espai d'Usuari"
