@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-f1e454bf8c5e19ddaa5665c11ff60599.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-0dc43869c7873faae5d867f14ec675b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-5b975124e26892d07d4795f2b16397f9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-0dc43869c7873faae5d867f14ec675b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1000,7 +1000,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>“Pikachu” té 7 caràcters, i aquí hem reservat exactament 8 — el vuitè byte és pel caràcter de final de cadena <strong>‘\0’</strong>. Quan reserveu memòria per a una cadena, sempre heu de comptar aquest byte extra. En lloc de comptar caràcters a mà (fràgil: us heu d’equivocar un sol cop), la forma idiomàtica és:</p>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pikachu<span class="op">.</span>name <span class="op">=</span> malloc<span class="op">(</span> <span class="op">(</span>strlen<span class="op">(</span><span class="st">"Pikachu"</span><span class="op">)+</span><span class="dv">1</span><span class="op">)</span> <span class="op">*</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">char</span><span class="op">)</span> <span class="op">);</span></span></code></pre></div><button title="Copia al porta-retalls" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Ara anem analitzar els següents supòsits:</p>
+<p>Ara analitzarem els següents supòsits:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[]</span> <span class="op">=</span> <span class="st">"Pikachu"</span><span class="op">;</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pikachu<span class="op">.</span>name <span class="op">=</span> name<span class="op">;</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pikachu<span class="op">.</span>name <span class="op">=</span> <span class="op">&amp;</span>name<span class="op">;</span></span>
@@ -1032,7 +1032,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-definicio"></use></svg><span>Definició</span></div>
 <p><strong>malloc</strong> i <strong>calloc</strong> ens permeten reservar memòria dinàmicament. La diferència és que <code>malloc</code> no inicialitza la memòria reservada (conté brossa), mentre que <code>calloc</code> la inicialitza tota a 0.</p>
 </div>
-<p>Tota l’estructura de dades <strong>pikachu</strong> es troba a la <strong>heap</strong>: tant l’<em>id</em>, <em>height</em>, <em>weight</em> com el punter <em>name</em>. En canvi, si en algun moment fem servir un punter <code>Pokemon *pikachu</code> (com veurem més endavant amb <code>create_pokemon</code>), el propi punter <code>pikachu</code> viurà a la <strong>stack</strong>, apuntant a l’estructura sencera, que llavors sí que viurà tota ella a la <strong>heap</strong>.</p>
+<p>En aquest primer exemple (<code>struct pokemon pikachu;</code> declarat com a variable local a <code>main</code>), l’estructura <strong>pikachu</strong> es troba a la <strong>stack</strong> (tant el <em>pokemon_id</em>, <em>height</em>, <em>weight</em> com el propi punter <em>name</em>), i només la cadena reservada amb <code>strdup</code> o <code>malloc</code> viu a la <strong>heap</strong>. En canvi, quan fem servir un punter <code>Pokemon *pikachu</code> reservat dinàmicament (com veurem més endavant amb <code>create_pokemon</code>), el punter <code>pikachu</code> viurà a la <strong>stack</strong>, mentre que l’estructura sencera (<code>pokemon_id</code>, <code>height</code>, <code>weight</code> i <code>name</code>) i la cadena a la qual apunta <code>name</code> viuran totes dues a la <strong>heap</strong>.</p>
 </section>
 <section id="ús-de-typedef" class="level2">
 <h2 class="anchored" data-anchor-id="ús-de-typedef">Ús de typedef</h2>
@@ -1042,7 +1042,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">*/</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span><span class="pp"> </span><span class="co">//strdup(),</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span><span class="pp"> </span><span class="co">//strdup()</span></span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> pokemon <span class="op">{</span></span>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>          pokemon_id<span class="op">;</span></span>
@@ -1212,7 +1212,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> set_weight<span class="op">(</span>Pokemon <span class="op">*</span>pokemon<span class="op">,</span> <span class="dt">double</span> weight<span class="op">);</span></span>
 <span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif </span><span class="co">// _POKEMON_H_</span></span></code></pre></div><button title="Copia al porta-retalls" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Observeu que els <strong>setter</strong> reben un punter a la nostra estructura de dades <strong>Pokemon</strong>. Això és perquè volem modificar l’estructura de dades original i no una còpia de l’estructura de dades. En el cas dels <strong>getter</strong> no necessitem modificar l’estructura de dades original, per tant, no necessitem passar un punter però per evitar còpies innecessàries de l’estructura de dades, passem un punter.</p>
+<p>Observeu que els <strong>setters</strong> reben un punter a la nostra estructura de dades <strong>Pokemon</strong>. Això és perquè volem modificar l’estructura de dades original i no una còpia de l’estructura de dades. En el cas dels <strong>getters</strong> no necessitem modificar l’estructura de dades original, per tant, no necessitem passar un punter però per evitar còpies innecessàries de l’estructura de dades, passem un punter.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">/*</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * pokemon.c</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
@@ -1263,7 +1263,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-errorcomu"></use></svg><span>Error Comú</span></div>
 <p>La funció <strong>strcpy</strong> utilitzada en el <strong>setter</strong> de <strong>name</strong> no és segura. Pot causar <em>buffer overflow</em> si la nova cadena és més gran que la memòria actual. Una manera de solucionar aquest problema seria utilitzar <code>strncpy</code> en lloc de <code>strcpy</code>, però <code>strncpy</code> no afegeix el caràcter de finalització de cadena <strong>‘\0’</strong> si la nova cadena és més gran que la mida especificada. Per tant, és important assegurar-se que la cadena de destí té prou espai per emmagatzemar la nova cadena i el caràcter de finalització.</p>
 </div>
-<p>Ara podem utilitzar els <strong>getter</strong> i <strong>setter</strong> de la següent manera:</p>
+<p>Ara podem utilitzar els <strong>getters</strong> i <strong>setters</strong> de la següent manera:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">/*</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * main.c</span></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
@@ -1383,17 +1383,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    set_name<span class="op">(</span>p<span class="op">,</span> <span class="st">"Pikachu"</span><span class="op">);</span></span>
 <span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> get_name<span class="op">(</span>p<span class="op">));</span></span>
-<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%ld\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>    set_name<span class="op">(</span>p<span class="op">,</span> <span class="st">"Raichu"</span><span class="op">);</span></span>
 <span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> get_name<span class="op">(</span>p<span class="op">));</span></span>
-<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%ld\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
 <span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>    set_name<span class="op">(</span>p<span class="op">,</span> <span class="st">"Charizard"</span><span class="op">);</span></span>
 <span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> get_name<span class="op">(</span>p<span class="op">));</span></span>
-<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%ld\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"Pokemon name size: </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>get_name<span class="op">(</span>p<span class="op">)));</span></span>
 <span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>    destroy_pokemon<span class="op">(</span>p<span class="op">);</span></span>
 <span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a></span>

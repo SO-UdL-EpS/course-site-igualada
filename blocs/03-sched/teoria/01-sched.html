@@ -390,8 +390,8 @@ Jordi Mateo Fornés
 <li class="fragment"><strong>Productivitat</strong> (<em>throughput</em>): <span class="math inline">\(\dfrac{\text{processos completats}}{\text{temps total}}\)</span> (en processos per unitat de temps).</li>
 <li class="fragment">Per comparar polítiques usem <strong>mitjanes</strong>: <span class="math inline">\(\bar{T}_{retorn}\)</span>, <span class="math inline">\(\bar{T}_{espera}\)</span>, <span class="math inline">\(\bar{T}_{resposta}\)</span>.</li>
 </ul>
-<div class="errorcomu fragment udl-component udl-errorcomu" title="Temps de resposta» no és «temps de retorn">
-<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-errorcomu"></use></svg><span>Error Comú — Temps de resposta» no és «temps de retorn</span></div>
+<div class="errorcomu fragment udl-component udl-errorcomu" title="«Temps de resposta» no és «temps de retorn»">
+<div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-errorcomu"></use></svg><span>Error Comú — «Temps de resposta» no és «temps de retorn»</span></div>
 <p>En aquest curs, <span class="math inline">\(T_{resposta}\)</span> és el temps fins a la <strong>primera</strong> execució. Molts textos anomenen <em>response time</em> al temps de <strong>compleció</strong> d’una operació.</p>
 </div>
 </section>
@@ -1067,7 +1067,7 @@ Jordi Mateo Fornés
 </table>
 <ul>
 <li class="fragment">Respecte a FCFS: <span class="math inline">\(\bar{T}_{resposta}\)</span> passa de 4.33 a 0.33 i <span class="math inline">\(\bar{T}_N\)</span> de 2.75 a 2.20, però <span class="math inline">\(\bar{T}_{espera}\)</span> empitjora (4.33 → 4.67).</li>
-<li class="fragment">A <span class="math inline">\(t=3\)</span>: arriba C i B és expulsat alhora; per conveni C entra abans que B.</li>
+<li class="fragment">A <span class="math inline">\(t=2\)</span> (arriba B i A és expulsat) i a <span class="math inline">\(t=3\)</span> (arriba C i B és expulsat): per conveni el procés nou entra a la cua abans que l’expulsat.</li>
 </ul>
 </div>
 </section>

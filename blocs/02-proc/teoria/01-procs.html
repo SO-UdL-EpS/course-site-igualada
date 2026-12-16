@@ -340,7 +340,7 @@ AsciinemaPlayer.create(
 <tr class="even">
 <td style="text-align: left;"><strong>Qui</strong></td>
 <td style="text-align: left;">mateixa tasca</td>
-<td style="text-align: left;">un altra tasca</td>
+<td style="text-align: left;">una altra tasca</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Procés</strong></td>
@@ -409,7 +409,7 @@ AsciinemaPlayer.create(
 </div>
 <div class="exemple fragment udl-component udl-exemple" title="Com comprovar-ho">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple — Com comprovar-ho</span></div>
-<p>Linux ho compta per procés a <code>/proc/PID/status</code>: <code>voluntary_ctxt_switches</code> i <code>nonvoluntary_ctxt_switches</code> :</p>
+<p>Linux ho compta per procés a <code>/proc/PID/status</code>: <code>voluntary_ctxt_switches</code> i <code>nonvoluntary_ctxt_switches</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> ctxt /proc/<span class="va">$$</span>/status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
@@ -459,7 +459,7 @@ AsciinemaPlayer.create(
 <h2>Els estats reals de Linux</h2>
 <div class="exemple udl-component udl-exemple">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple</span></div>
-<p>Per veure ,és informació sobre els processos poder fer <code>man ps</code> i llegir la secció <strong>PROCESS STATE CODES</strong>.</p>
+<p>Per veure més informació sobre els processos podeu fer <code>man ps</code> i llegir la secció <strong>PROCESS STATE CODES</strong>.</p>
 </div>
 <table class="caption-top">
 <colgroup>
@@ -519,7 +519,7 @@ AsciinemaPlayer.create(
 </table>
 <div class="exemple udl-component udl-exemple">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple</span></div>
-<p>Podeu consultar <a href="https://elixir.bootlin.com/linux/v7.2.8/source/include/linux/sched.h#L108">sched.h</a> es representen els estats de les tasques. <strong>TASK_RUNNING</strong> indica que la tasca és runnable: pot executar-se, tant si està esperant que el planificador li assigni la CPU com si s’està executant en aquell moment. En canvi, <strong>TASK_INTERRUPTIBLE</strong> i <strong>TASK_UNINTERRUPTIBLE</strong> representen diferents formes d’espera (dormit).</p>
+<p>Podeu consultar <a href="https://elixir.bootlin.com/linux/v7.2.8/source/include/linux/sched.h#L108">sched.h</a>, on es representen els estats de les tasques. <strong>TASK_RUNNING</strong> indica que la tasca és runnable: pot executar-se, tant si està esperant que el planificador li assigni la CPU com si s’està executant en aquell moment. En canvi, <strong>TASK_INTERRUPTIBLE</strong> i <strong>TASK_UNINTERRUPTIBLE</strong> representen diferents formes d’espera (dormit).</p>
 </div>
 </section>
 <section id="r-no-vol-dir-executant-se" class="slide level2">
@@ -552,7 +552,7 @@ AsciinemaPlayer.create(
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Swapping</strong> de processos <strong>sencers</strong> (estats intercanviat)</td>
+<td style="text-align: left;"><strong>Swapping</strong> de processos <strong>sencers</strong> (estats intercanviats)</td>
 <td style="text-align: left;">Linux fa <strong>paginació</strong>: intercanvia <strong>pàgines</strong>, no processos</td>
 </tr>
 <tr class="even">
@@ -750,7 +750,7 @@ AsciinemaPlayer.create(
 <h2><code>/proc</code>: la PCB des de l’espai d’usuari</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p><code>/proc/&lt;pid&gt;/</code> és un <strong>pseudo-sistema de fitxers</strong>: el nucli genera el contingut <strong>en llegir-lo</strong>, a partir de la PCB i altres estructures. No és el «taula de processos» real.</p>
+<p><code>/proc/&lt;pid&gt;/</code> és un <strong>pseudo-sistema de fitxers</strong>: el nucli genera el contingut <strong>en llegir-lo</strong>, a partir de la PCB i altres estructures. No és la «taula de processos» real.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">

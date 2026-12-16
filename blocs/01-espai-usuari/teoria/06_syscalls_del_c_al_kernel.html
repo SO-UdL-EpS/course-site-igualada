@@ -514,7 +514,7 @@ AsciinemaPlayer.create(
 </script>
 <div class="exemple fragment udl-component udl-exemple" title="Exemple de syscall sense libc">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple — Exemple de syscall sense libc</span></div>
-<p>Aquest exemple és identic a <code>write(1, "Hello\n", 6)</code>, però sense passar per la <strong>libc</strong>. Posa a mà el número de syscall (1) i els arguments als registres RAX, RDI, RSI i RDX, i executa directament la instrucció syscall. Amb strace es veu exactament el mateix write(1, “Hello”, 6) = 6, i això demostra que el kernel no distingeix qui ha preparat els registres, i que l’ABI és un contracte de registres, no de C. La variant <code>syscall(SYS_write, …)</code> fa el mateix amb la funció portable de la libc, sense assemblador.</p>
+<p>Aquest exemple és idèntic a <code>write(1, "Hello\n", 6)</code>, però sense passar per la <strong>libc</strong>. Posa a mà el número de syscall (1) i els arguments als registres RAX, RDI, RSI i RDX, i executa directament la instrucció syscall. Amb strace es veu exactament el mateix write(1, “Hello”, 6) = 6, i això demostra que el kernel no distingeix qui ha preparat els registres, i que l’ABI és un contracte de registres, no de C. La variant <code>syscall(SYS_write, …)</code> fa el mateix amb la funció portable de la libc, sense assemblador.</p>
 </div>
 </section></section>
 <section>
@@ -539,7 +539,7 @@ AsciinemaPlayer.create(
 <ul>
 <li class="fragment">La instrucció <code>syscall</code> / <code>svc</code> <strong>canvia el privilegi i salta a una adreça que el programa NO tria</strong>.</li>
 <li class="fragment">Aquesta adreça la fixa el <strong>kernel en arrencar</strong>.</li>
-<li class="fragment">El programa només pot demanar entra al kernel i <strong>el kernel decideix què s’executa</strong>.</li>
+<li class="fragment">El programa només pot demanar entrar al kernel i <strong>el kernel decideix què s’executa</strong>.</li>
 </ul>
 <div class="concepte fragment udl-component udl-concepte" title="Idea de seguretat">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-concepte"></use></svg><span>Concepte — Idea de seguretat</span></div>
@@ -607,7 +607,7 @@ AsciinemaPlayer.create(
 </script>
 <div class="exemple udl-component udl-exemple">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-exemple"></use></svg><span>Exemple</span></div>
-<p>La instrucció <code>dissassemble</code> permet localitzar <code>syscall</code> i <code>break</code> ens permet posar un punt d’aturada just abans. Observeu com s’atura just a la instrucció <strong>syscall</strong> dins de <code>write()</code>, i abans d’executar-la es veu que <code>rax = 1</code> (el número de write) i que rdi, rsi i rdx porten els arguments. Amb un <code>stepi</code> s’executa aquesta única instrucció: surt Hello per pantalla, rax passa a valer 6 (els bytes escrits) i rcx i r11 han canviat, perquè syscall els trepitja.</p>
+<p>La instrucció <code>disassemble</code> permet localitzar <code>syscall</code> i <code>break</code> ens permet posar un punt d’aturada just abans. Observeu com s’atura just a la instrucció <strong>syscall</strong> dins de <code>write()</code>, i abans d’executar-la es veu que <code>rax = 1</code> (el número de write) i que rdi, rsi i rdx porten els arguments. Amb un <code>stepi</code> s’executa aquesta única instrucció: surt Hello per pantalla, rax passa a valer 6 (els bytes escrits) i rcx i r11 han canviat, perquè syscall els trepitja.</p>
 </div>
 </section></section>
 <section>

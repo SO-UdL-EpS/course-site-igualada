@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-f1e454bf8c5e19ddaa5665c11ff60599.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-4a81e207d8a642323bfbea91a80fca53.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-0dc43869c7873faae5d867f14ec675b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-5b975124e26892d07d4795f2b16397f9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-0dc43869c7873faae5d867f14ec675b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1041,7 +1041,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-errorcomu"></use></svg><span>Error Comú</span></div>
 <p>Comptar els elements amb <code>sizeof(v) / sizeof(v[0])</code> funciona amb un array local i <strong>falla en silenci</strong> amb un punter: el resultat és <code>sizeof(int *) / sizeof(int)</code> (<code>2</code> als nostres sistemes), no <code>5</code>. Amb memòria dinàmica has de guardar sempre la mida tu mateix.</p>
 </div>
-<p>Observa que <code>&amp;v</code> té tipus <code>int **</code>. <strong>No cal que encara sàpigues utilitzar un <code>int **</code></strong>:</p>
+<p>Observa que <code>&amp;v</code> té tipus <code>int **</code>. <strong>No cal que encara sàpigues utilitzar un <code>int **</code></strong>: ho treballarem al proper pralab.</p>
 </section>
 <section id="a.3-dues-adreces-diferents" class="level4">
 <h4 class="anchored" data-anchor-id="a.3-dues-adreces-diferents">A.3 — Dues adreces diferents</h4>
@@ -1195,7 +1195,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="solucio udl-component udl-solucio">
 <div class="udl-component-title"><svg class="udl-icon" aria-hidden="true"><use href="../../../assets/icons.svg#icon-solucio"></use></svg><span>Solució</span></div>
 <ul>
-<li>En versions recents de <code>GCC</code> és possible que aparegui un avís sobre l’ús de <code>p</code> després de <code>free</code>. Tal com <code>pointer 'p' used after 'free' [-Wuse-after-free]</code>. Vol dir que el programa fa servir <code>p</code> després d’haver alliberat el bloc</li>
+<li>En versions recents de <code>GCC</code> és possible que aparegui un avís sobre l’ús de <code>p</code> després de <code>free</code>. Tal com <code>pointer 'p' used after 'free' [-Wuse-after-free]</code>. Vol dir que el programa fa servir <code>p</code> després d’haver alliberat el bloc.</li>
 <li>Independentment de si el compilador ho detecta, el programa és incorrecte.</li>
 <li><strong>No.</strong> <code>free</code> allibera el bloc; <strong>no canvia la variable <code>p</code></strong> que conté el punter (C passa els arguments per valor: <code>free</code> rep una còpia).</li>
 <li>Després de <code>free</code>, <strong>no has d’utilitzar <code>p</code> per accedir al bloc alliberat</strong>. Si el punter continuarà existint, és habitual assignar-li <code>NULL</code> per deixar explícit que ja no apunta a una reserva vàlida.</li>

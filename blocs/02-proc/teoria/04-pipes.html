@@ -214,18 +214,18 @@ Jordi Mateo Fornés
 </section>
 <section id="implementació-de-les-pipes" class="slide level2">
 <h2>Implementació de les Pipes</h2>
-<p>Les pipes es poden implementar com a buffers circulars basats en memòria assignada pel sistema operatiu. Aquestes pipes es coneixen com a pipes sense nom i són transitòries. Una pipe <em>sense nom</em> deixa d’existir quan tots els processos que la tenen assiganda <strong>acaben</strong> o <strong>tanquen</strong> els seus descriptors associats a la pipe.</p>
+<p>Les pipes es poden implementar com a buffers circulars basats en memòria assignada pel sistema operatiu. Aquestes pipes es coneixen com a pipes sense nom i són transitòries. Una pipe <em>sense nom</em> deixa d’existir quan tots els processos que la tenen assignada <strong>acaben</strong> o <strong>tanquen</strong> els seus descriptors associats a la pipe.</p>
 <div style="text-align:center">
 <p><img data-src="figures/04/pipe.png" style="width:30.0%"></p>
 </div>
-<p>Els pipes es creen en el moment que s’obren mitjançant la crida a sistema <code>pipe()</code> <em>(unistd.h)</em> o amb la sintaxis <code>|</code>.</p>
+<p>Les pipes es creen en el moment que s’obren mitjançant la crida a sistema <code>pipe()</code> <em>(unistd.h)</em> o amb la sintaxi <code>|</code>.</p>
 </section>
 <section id="creació-de-pipes" class="slide level2">
 <h2>Creació de Pipes</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a aria-label="1"></a><span class="dt">int</span> pipe<span class="op">(</span><span class="dt">int</span> desc<span class="op">[</span><span class="dv">2</span><span class="op">]);</span>                                                                                                </span>
 <span id="cb1-2"><a aria-label="2"></a>RETORNA<span class="op">:</span>  <span class="dv">0</span> on success                                                       </span>
 <span id="cb1-3"><a aria-label="3"></a>         <span class="op">-</span><span class="dv">1</span> on error<span class="op">:</span>    errno <span class="op">=</span> EMFILE <span class="op">(</span>no free descriptors<span class="op">)</span>                  </span>
-<span id="cb1-4"><a aria-label="4"></a>                                 EMFILE <span class="op">(</span>system file table is full<span class="op">)</span>            </span>
+<span id="cb1-4"><a aria-label="4"></a>                                 ENFILE <span class="op">(</span>system file table is full<span class="op">)</span>            </span>
 <span id="cb1-5"><a aria-label="5"></a>                                 EFAULT <span class="op">(</span>fd array is not valid<span class="op">)</span>                </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li class="fragment">La crida a sistema <code>pipe()</code>, crea dos descriptors de fitxer. Un de <em>lectura</em> <strong>(desc[0])</strong> i un d’<em>escriptura</em> <strong>(desc[1])</strong>.</li>
@@ -258,13 +258,13 @@ Jordi Mateo Fornés
 <span id="cb2-3"><a aria-label="3"></a>   pid_t   pidFill<span class="op">;</span></span>
 <span id="cb2-4"><a aria-label="4"></a>    <span class="co">/* El primer element de la matriu (fd[0]) està configurat i obert per </span></span>
 <span id="cb2-5"><a aria-label="5"></a><span class="co">    a la lectura, mentre que el segon element està configurat i obert per </span></span>
-<span id="cb2-6"><a aria-label="6"></a><span class="co">    escriure (fd[1]. Totes les dades que viatgen per la pipe es mouen </span></span>
+<span id="cb2-6"><a aria-label="6"></a><span class="co">    escriure (fd[1]). Totes les dades que viatgen per la pipe es mouen </span></span>
 <span id="cb2-7"><a aria-label="7"></a><span class="co">    pel nucli. */</span></span>
 <span id="cb2-8"><a aria-label="8"></a>    pipe<span class="op">(</span>fd<span class="op">);</span> pidFill <span class="op">=</span> fork<span class="op">();</span></span>
 <span id="cb2-9"><a aria-label="9"></a>     <span class="cf">if</span> <span class="op">(</span>pidFill <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">){</span></span>
 <span id="cb2-10"><a aria-label="10"></a>        perror<span class="op">(</span><span class="st">"fork"</span><span class="op">);</span> exit<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb2-11"><a aria-label="11"></a>     <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>pidFill <span class="op">==</span> <span class="dv">0</span><span class="op">){</span></span>
-<span id="cb2-12"><a aria-label="12"></a>         <span class="co">/*El procés fill tanca la escriptura per la pipe*/</span> close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb2-12"><a aria-label="12"></a>         <span class="co">/*El procés fill tanca l'escriptura per la pipe*/</span> close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
 <span id="cb2-13"><a aria-label="13"></a>     <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
 <span id="cb2-14"><a aria-label="14"></a>         <span class="co">/* El procés pare tanca la lectura per la pipe */</span> close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
 <span id="cb2-15"><a aria-label="15"></a>     <span class="op">}</span></span>
@@ -305,7 +305,7 @@ Jordi Mateo Fornés
 <h2>Lectura de les pipes</h2>
 <ul>
 <li class="fragment">La lectura dels <em>pipes</em> es fan mitjançant la crida a sistema: <strong>read()</strong> o la funció <strong>fscanf()</strong>.</li>
-<li class="fragment">Si un procés <strong>llegeix</strong> en un <em>pipe</em> que tingui el <strong>descriptor tancat</strong>, <span class="alert"><strong>retorna un 0, indicant la condició de final de fitxer</strong></span>.</li>
+<li class="fragment">Si un procés <strong>llegeix</strong> en un <em>pipe</em> que tingui el <strong>descriptor d’escriptura tancat</strong>, <span class="alert"><strong>retorna un 0, indicant la condició de final de fitxer</strong></span>.</li>
 <li class="fragment">Si un procés <strong>llegeix</strong> d’un <strong>pipe</strong> <em>buit es bloqueja fins que les dades estiguin disponibles</em>.</li>
 <li class="fragment">Si un procés intenta <strong>llegir</strong> <em>més dades que les disponibles</em> en un pipe, <em>es llegeixen els disponibles i es retorna el nombre de bytes llegits</em>.</li>
 </ul>
@@ -317,14 +317,14 @@ Jordi Mateo Fornés
 <h4 id="lector">Lector</h4>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb3-1"><a aria-label="1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb3-2"><a aria-label="2"></a>    <span class="dt">int</span> fd<span class="op">[</span><span class="dv">2</span><span class="op">];</span></span>
-<span id="cb3-3"><a aria-label="3"></a>    pid_t p1 <span class="op">=</span> fork<span class="op">();</span></span>
-<span id="cb3-4"><a aria-label="4"></a></span>
-<span id="cb3-5"><a aria-label="5"></a>    <span class="cf">if</span> <span class="op">(</span>p1 <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-6"><a aria-label="6"></a>    <span class="op">{</span></span>
+<span id="cb3-3"><a aria-label="3"></a>    pipe<span class="op">(</span>fd<span class="op">);</span></span>
+<span id="cb3-4"><a aria-label="4"></a>    pid_t p1 <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb3-5"><a aria-label="5"></a></span>
+<span id="cb3-6"><a aria-label="6"></a>    <span class="cf">if</span> <span class="op">(</span>p1 <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb3-7"><a aria-label="7"></a>      close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span>  </span>
 <span id="cb3-8"><a aria-label="8"></a>      <span class="dt">char</span> buf<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
 <span id="cb3-9"><a aria-label="9"></a>      read<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">],</span> buf<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>buf<span class="op">));</span></span>
-<span id="cb3-10"><a aria-label="10"></a>      printf<span class="op">(</span><span class="st">"MSG: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span>buf<span class="op">);</span></span>
+<span id="cb3-10"><a aria-label="10"></a>      printf<span class="op">(</span><span class="st">"MSG: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> buf<span class="op">);</span></span>
 <span id="cb3-11"><a aria-label="11"></a>      close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span>  </span>
 <span id="cb3-12"><a aria-label="12"></a>    <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
@@ -333,7 +333,7 @@ Jordi Mateo Fornés
 <span id="cb4-2"><a aria-label="2"></a>    close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span>  </span>
 <span id="cb4-3"><a aria-label="3"></a>    <span class="dt">char</span> msg<span class="op">[</span><span class="dv">5</span><span class="op">];</span></span>
 <span id="cb4-4"><a aria-label="4"></a>    sprintf<span class="op">(</span>msg<span class="op">,</span> <span class="st">"msg1"</span><span class="op">);</span></span>
-<span id="cb4-5"><a aria-label="5"></a>    write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> msg<span class="op">,</span> strlen<span class="op">(</span>msg<span class="op">));</span></span>
+<span id="cb4-5"><a aria-label="5"></a>    write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> msg<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>msg<span class="op">));</span></span>
 <span id="cb4-6"><a aria-label="6"></a>    close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span>  </span>
 <span id="cb4-7"><a aria-label="7"></a>    exit<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span>
 <span id="cb4-8"><a aria-label="8"></a>  <span class="op">}</span></span>
@@ -352,9 +352,9 @@ Jordi Mateo Fornés
 <span id="cb5-5"><a aria-label="5"></a>  close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
 <span id="cb5-6"><a aria-label="6"></a>  <span class="dt">char</span> buf<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
 <span id="cb5-7"><a aria-label="7"></a>  <span class="cf">while</span><span class="op">(</span>read<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">],&amp;</span>buf<span class="op">,</span><span class="kw">sizeof</span><span class="op">(</span>buf<span class="op">))){</span></span>
-<span id="cb5-8"><a aria-label="8"></a>    printf<span class="op">(</span><span class="st">"I got a message! </span></span>
-<span id="cb5-9"><a aria-label="9"></a>      It was <span class="op">%</span>s\n<span class="st">", buf);</span></span>
-<span id="cb5-10"><a aria-label="10"></a>    <span class="op">}</span></span>
+<span id="cb5-8"><a aria-label="8"></a>    printf<span class="op">(</span><span class="st">"I got a message! It was </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb5-9"><a aria-label="9"></a>        buf<span class="op">);</span></span>
+<span id="cb5-10"><a aria-label="10"></a>  <span class="op">}</span></span>
 <span id="cb5-11"><a aria-label="11"></a>  printf<span class="op">(</span><span class="st">"No more messages :(</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
 <span id="cb5-12"><a aria-label="12"></a>  close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
 <span id="cb5-13"><a aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -364,10 +364,10 @@ Jordi Mateo Fornés
 <span id="cb6-2"><a aria-label="2"></a><span class="dt">char</span> msg<span class="op">[</span><span class="dv">5</span><span class="op">];</span></span>
 <span id="cb6-3"><a aria-label="3"></a>sprintf<span class="op">(</span>msg<span class="op">,</span><span class="st">"msg1"</span><span class="op">);</span></span>
 <span id="cb6-4"><a aria-label="4"></a><span class="dt">ssize_t</span> nw <span class="op">=</span> write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> </span>
-<span id="cb6-5"><a aria-label="5"></a>    msg<span class="op">,</span> strlen<span class="op">(</span>msg<span class="op">));</span></span>
+<span id="cb6-5"><a aria-label="5"></a>    msg<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>msg<span class="op">));</span></span>
 <span id="cb6-6"><a aria-label="6"></a>sprintf<span class="op">(</span>msg<span class="op">,</span><span class="st">"msg2"</span><span class="op">);</span></span>
 <span id="cb6-7"><a aria-label="7"></a>nw <span class="op">=</span> write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> </span>
-<span id="cb6-8"><a aria-label="8"></a>    msg<span class="op">,</span> strlen<span class="op">(</span>msg<span class="op">));</span></span>
+<span id="cb6-8"><a aria-label="8"></a>    msg<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>msg<span class="op">));</span></span>
 <span id="cb6-9"><a aria-label="9"></a>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span> </span>
 <span id="cb6-10"><a aria-label="10"></a><span class="cf">while</span><span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb6-11"><a aria-label="11"></a>exit<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -385,9 +385,9 @@ Jordi Mateo Fornés
 <span id="cb7-5"><a aria-label="5"></a>  close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
 <span id="cb7-6"><a aria-label="6"></a>  <span class="dt">char</span> buf<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
 <span id="cb7-7"><a aria-label="7"></a>  <span class="cf">while</span><span class="op">(</span>read<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">],&amp;</span>buf<span class="op">,</span><span class="kw">sizeof</span><span class="op">(</span>buf<span class="op">))){</span></span>
-<span id="cb7-8"><a aria-label="8"></a>    printf<span class="op">(</span><span class="st">"I got a message! </span></span>
-<span id="cb7-9"><a aria-label="9"></a>      It was <span class="op">%</span>s\n<span class="st">", buf);</span></span>
-<span id="cb7-10"><a aria-label="10"></a>    <span class="op">}</span></span>
+<span id="cb7-8"><a aria-label="8"></a>    printf<span class="op">(</span><span class="st">"I got a message! It was </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb7-9"><a aria-label="9"></a>        buf<span class="op">);</span></span>
+<span id="cb7-10"><a aria-label="10"></a>  <span class="op">}</span></span>
 <span id="cb7-11"><a aria-label="11"></a>  printf<span class="op">(</span><span class="st">"No more messages :(</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
 <span id="cb7-12"><a aria-label="12"></a>  close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
 <span id="cb7-13"><a aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -397,10 +397,10 @@ Jordi Mateo Fornés
 <span id="cb8-2"><a aria-label="2"></a><span class="dt">char</span> msg<span class="op">[</span><span class="dv">5</span><span class="op">];</span></span>
 <span id="cb8-3"><a aria-label="3"></a>sprintf<span class="op">(</span>msg<span class="op">,</span><span class="st">"msg1"</span><span class="op">);</span></span>
 <span id="cb8-4"><a aria-label="4"></a><span class="dt">ssize_t</span> nw <span class="op">=</span> write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> </span>
-<span id="cb8-5"><a aria-label="5"></a>    msg<span class="op">,</span> strlen<span class="op">(</span>msg<span class="op">));</span></span>
+<span id="cb8-5"><a aria-label="5"></a>    msg<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>msg<span class="op">));</span></span>
 <span id="cb8-6"><a aria-label="6"></a>sprintf<span class="op">(</span>msg<span class="op">,</span><span class="st">"msg2"</span><span class="op">);</span></span>
 <span id="cb8-7"><a aria-label="7"></a>nw <span class="op">=</span> write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> </span>
-<span id="cb8-8"><a aria-label="8"></a>    msg<span class="op">,</span> strlen<span class="op">(</span>msg<span class="op">));</span></span>
+<span id="cb8-8"><a aria-label="8"></a>    msg<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>msg<span class="op">));</span></span>
 <span id="cb8-9"><a aria-label="9"></a><span class="co">//close(fd[1]);  &lt;-</span></span>
 <span id="cb8-10"><a aria-label="10"></a><span class="cf">while</span><span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb8-11"><a aria-label="11"></a>exit<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -419,16 +419,16 @@ Jordi Mateo Fornés
 <span id="cb9-6"><a aria-label="6"></a>  <span class="dt">int</span> fd<span class="op">[</span><span class="dv">2</span><span class="op">];</span> <span class="dt">int</span> r <span class="op">=</span> pipe<span class="op">(</span>fd<span class="op">);</span></span>
 <span id="cb9-7"><a aria-label="7"></a>  pid_t p1 <span class="op">=</span> fork<span class="op">();</span></span>
 <span id="cb9-8"><a aria-label="8"></a>  <span class="cf">if</span> <span class="op">(</span>p1 <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="co">/*Fill*/</span> <span class="op">}</span></span>
-<span id="cb9-9"><a aria-label="9"></a>    close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span>  </span>
-<span id="cb9-10"><a aria-label="10"></a>    signal<span class="op">(</span>SIGPIPE<span class="op">,</span> sigpipe_handler<span class="op">);</span></span>
-<span id="cb9-11"><a aria-label="11"></a>    write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="st">"Hello"</span><span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
-<span id="cb9-12"><a aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-9"><a aria-label="9"></a>  close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb9-10"><a aria-label="10"></a>  signal<span class="op">(</span>SIGPIPE<span class="op">,</span> sigpipe_handler<span class="op">);</span></span>
+<span id="cb9-11"><a aria-label="11"></a>  wait<span class="op">(</span>NULL<span class="op">);</span></span>
+<span id="cb9-12"><a aria-label="12"></a>  write<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="st">"Hello"</span><span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb9-13"><a aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:40%;">
 <h4 id="fill-2">Fill</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a aria-label="1"></a>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span>  </span>
-<span id="cb10-2"><a aria-label="2"></a>sleep<span class="op">(</span><span class="dv">2</span><span class="op">);</span>  </span>
-<span id="cb10-3"><a aria-label="3"></a>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span>  </span>
-<span id="cb10-4"><a aria-label="4"></a>exit<span class="op">(</span>EXIT_SUCCESS<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a aria-label="1"></a>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb10-2"><a aria-label="2"></a>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb10-3"><a aria-label="3"></a>exit<span class="op">(</span>EXIT_SUCCESS<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="redirecció-i-duplicats" class="slide level2">
@@ -448,7 +448,7 @@ Jordi Mateo Fornés
 <span id="cb11-2"><a aria-label="2"></a><span class="dt">int</span> dup2<span class="op">(</span><span class="dt">int</span> fdold<span class="op">,</span> <span class="dt">int</span> fdnew<span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li class="fragment"><em>dup</em>: utilitza el descriptor de fitxer lliure més petit per duplicar el descriptor de fitxer <em>fdold</em>.</li>
-<li class="fragment"><em>dup2</em>: fa que <em>fdnew</em> sigui una còpia de <em>fdold</em>, tancant <em>fdold</em> si és necessari.</li>
+<li class="fragment"><em>dup2</em>: fa que <em>fdnew</em> sigui una còpia de <em>fdold</em>, tancant <em>fdnew</em> abans si estava obert.</li>
 </ul>
 </section>
 <section id="exemple-a-linux-ls-wc--l-i" class="slide level2">
@@ -461,9 +461,9 @@ Jordi Mateo Fornés
 <h2>Exemple a linux: <code>ls | wc -l</code> (II)</h2>
 <ul>
 <li class="fragment">El <em>procés 1</em> farà un <strong>recobriment de la comanda ls</strong> i l’<strong>executarà</strong>. Per defecte la comanda <em>ls</em> imprimeix per <em>stdout</em> el llistat de fitxers i directoris del directori actual.</li>
-<li class="fragment">En aquest cas <em>la pipe (|)</em> indica que <code>ls</code> no escriurà per <strong>stdout</strong> i ho farà per la <strong>pipe</strong>. D’aquesta manera no veurem el llista de fitxers a la terminal, seran enviats a la <em>pipe</em>.</li>
+<li class="fragment">En aquest cas <em>la pipe (|)</em> indica que <code>ls</code> no escriurà per <strong>stdout</strong> i ho farà per la <strong>pipe</strong>. D’aquesta manera no veurem la llista de fitxers a la terminal, seran enviats a la <em>pipe</em>.</li>
 <li class="fragment">El <em>procés 2</em> farà un <strong>recobriment de la comanda wc -l</strong>, aquesta comanda <em>compta el nombre de línies rebudes per</em> <strong>stdin</strong>. En aquest cas, com tenim la comanda precedida d’una pipe… El procés <em>redireccionarà</em> <strong>stdin</strong> a la <strong>pipe</strong>. Per tant, llegirà el contingut escrit per la comanda <code>ls</code>.</li>
-<li class="fragment">Per defecte la comanda <code>wc -l</code> escriu a <strong>stdout</strong>, com ara no hi ha cap més <strong>pipe</strong>. Aquesta sortida <span class="alert"><strong>no es redirecciona</strong></span> i per tant únicament veurem el resultat per <strong>stdout</strong>. És a dir, el nombre de fitxers i directoris del directori actual.</li>
+<li class="fragment">Per defecte la comanda <code>wc -l</code> escriu a <strong>stdout</strong>; com que ara no hi ha cap més <strong>pipe</strong>, aquesta sortida <span class="alert"><strong>no es redirecciona</strong></span> i per tant únicament veurem el resultat per <strong>stdout</strong>. És a dir, el nombre de fitxers i directoris del directori actual.</li>
 </ul>
 </section>
 <section id="exemple-a-linux-ls-wc--l-iii" class="slide level2">
@@ -493,7 +493,7 @@ Jordi Mateo Fornés
 <section id="implementació-amb-c-ls-wc--l-1" class="slide level2">
 <h2>Implementació amb C <code>ls | wc -l</code></h2>
 <h4 id="fill-1-ls">Fill 1 (<code>ls</code>)</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a aria-label="1"></a><span class="cf">if</span> <span class="op">(</span>close<span class="op">(</span>pfd<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span>                    </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a aria-label="1"></a><span class="cf">if</span> <span class="op">(</span>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span>                    </span>
 <span id="cb13-2"><a aria-label="2"></a>    perror<span class="op">(</span><span class="st">"close 1"</span><span class="op">);</span></span>
 <span id="cb13-3"><a aria-label="3"></a></span>
 <span id="cb13-4"><a aria-label="4"></a>    <span class="co">/* Duplicate stdout on write end of pipe; </span></span>
@@ -533,7 +533,7 @@ Jordi Mateo Fornés
 <div style="text-align:center">
 <p>Com és que el programa no acaba mai?</p>
 </div>
-<p>El procés pare ha de tancar els descriptors de fitxer que no utilitza. Si no els procés fill lector de la pipe no acaba mai. Ja que no tots els processos han tancat els descriptors de fitxer associats a la <strong>pipe</strong>.</p>
+<p>El procés pare ha de tancar els descriptors de fitxer que no utilitza. Si no, el procés fill lector de la pipe no acaba mai, ja que no tots els processos han tancat els descriptors de fitxer associats a la <strong>pipe</strong>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a aria-label="1"></a><span class="co">// Pare</span></span>
 <span id="cb15-2"><a aria-label="2"></a><span class="cf">if</span> <span class="op">(</span>close<span class="op">(</span>fd<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span></span>
 <span id="cb15-3"><a aria-label="3"></a>    perror<span class="op">(</span><span class="st">"close"</span><span class="op">);</span></span>

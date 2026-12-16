@@ -301,7 +301,7 @@ Jordi Mateo Fornés
 </section>
 <section id="exemple-pràctic" class="slide level2">
 <h2>Exemple pràctic</h2>
-<p>Quants senyals estem enviant? Quines? Quina acció fa el procés quan rep els senyals?</p>
+<p>Quants senyals estem enviant? Quins? Quina acció fa el procés quan rep els senyals?</p>
 <div class="columns">
 <div class="column" style="width:20%;">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-label="1"></a><span class="fu">yes</span> <span class="op">&gt;</span> /dev/null</span>
@@ -350,14 +350,14 @@ Jordi Mateo Fornés
 </div></div>
 <ul>
 <li class="fragment"><em>Quants senyals estem enviant?</em> 3</li>
-<li class="fragment"><em>Quines?</em> SIGTSTP, SIGINT, SIGCONT</li>
-<li class="fragment"><em>Quina acció fa el procés quan rep les senyals?</em> Aturar l’execució en primer pla i portar el procés a segon pla. Arrancar l’execució en segon pla. Acabar el procés.</li>
+<li class="fragment"><em>Quins?</em> SIGTSTP, SIGCONT, SIGINT</li>
+<li class="fragment"><em>Quina acció fa el procés quan rep els senyals?</em> Aturar l’execució en primer pla i portar el procés a segon pla. Arrancar l’execució en segon pla. Acabar el procés.</li>
 </ul>
 </section>
 <section id="exemple-pràctic-pas-a-pas" class="slide level2">
 <h2>Exemple pràctic: Pas a Pas</h2>
 <ul>
-<li class="fragment"><p>La comanda <em>yes&gt;/dev/null</em> crearà un <strong>procés A</strong> i s’executa al <em>primer pla</em>, quan un usuari pitjà el <strong>ctrl-z</strong>, el kernel automàticament envia un senyal <em>SIGSTOP</em> al <strong>procés A,</strong> que modifica el seu estat d’execució a parat i també marxa del primer pla al segon pla.</p></li>
+<li class="fragment"><p>La comanda <em>yes&gt;/dev/null</em> crearà un <strong>procés A</strong> i s’executa al <em>primer pla</em>, quan un usuari pitja el <strong>ctrl-z</strong>, el kernel automàticament envia un senyal <em>SIGTSTP</em> al <strong>procés A</strong>, que modifica el seu estat d’execució a parat i també marxa del primer pla al segon pla.</p></li>
 <li class="fragment"><p>Després amb la comanda <strong>bg</strong>, el kernel tramet al procés el senyal <em>SIGCONT</em> i continua la seva execució en segon pla quan la rep. Una altra manera equivalent per realitzar aquest procés és <strong>yes&gt;/dev/null &amp;</strong> on <em>&amp;</em> ens envia l’ordre directament en execució al background.</p></li>
 <li class="fragment"><p>Observeu també com de forma similar la comanda <strong>fg</strong>; en aquest cas el kernel tramet <em>SIGCONT</em> i el procés quan rep <em>SIGCONT</em>; torna a executar-se al primer pla. Noteu que amb ctrl-c tenim un comportament similar; i el procés en primer pla és acabat en rebre el senyal <em>SIGINT</em> (<strong>ctrl+c</strong>).</p></li>
 </ul>
@@ -415,8 +415,8 @@ Jordi Mateo Fornés
 <span id="cb3-3"><a aria-label="3"></a>sighandler_t signal<span class="op">(</span><span class="dt">int</span> signum<span class="op">,</span> sighandler_t gestor<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <h4 id="valors-de-retorn">Valors de retorn</h4>
 <ul>
-<li class="fragment">En cas d’èxit retorna un <strong>punter a la anterior funció gestora del senyal</strong>.</li>
-<li class="fragment">En cas d’error, retorna <strong>SIG_ERR</strong>.</li>
+<li class="fragment">En cas d’èxit retorna un <strong>punter a l’anterior funció gestora del senyal</strong>.</li>
+<li class="fragment">En cas d’error, retorna <strong>-1</strong> (i s’assigna <code>errno</code>; no s’ha de confondre amb <code>SIG_ERR</code>, que és el valor de retorn de <code>signal()</code>).</li>
 </ul>
 </section>
 <section id="pause" class="slide level2">
@@ -425,7 +425,7 @@ Jordi Mateo Fornés
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span><span class="pp"> </span></span>
 <span id="cb4-2"><a aria-label="2"></a><span class="dt">int</span> pause<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li class="fragment">Sempré <strong>retorna -1</strong>.</li>
+<li class="fragment">Sempre <strong>retorna -1</strong>.</li>
 <li class="fragment">Es <strong>bloqueja</strong> fins que el procés rep un senyal (qualsevol).</li>
 </ul>
 </section>
@@ -518,7 +518,7 @@ Jordi Mateo Fornés
 <span id="cb5-11"><a aria-label="11"></a>    <span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> pause<span class="op">();</span></span>
 <span id="cb5-12"><a aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="center-container">
-<p>Aquesta és la sintaxis tradicional per incloure la gestió de senyals en C.</p>
+<p>Aquesta és la sintaxi tradicional per incloure la gestió de senyals en C.</p>
 </div>
 </section>
 <section id="sigaction" class="slide level2">
@@ -580,7 +580,7 @@ Jordi Mateo Fornés
 <h4 id="valors-de-retorn-1">Valors de retorn</h4>
 <ul>
 <li class="fragment">En cas d’èxit, s’ha enviat com a mínim un senyal, es retorna <strong>zero</strong>.</li>
-<li class="fragment">En cas d’error, retorna <strong>SIG_ERR</strong></li>
+<li class="fragment">En cas d’error, retorna <strong>-1</strong> (i s’assigna <code>errno</code>; no s’ha de confondre amb <code>SIG_ERR</code>, que és el valor de retorn de <code>signal()</code>)</li>
 </ul>
 </div>
 </section>
@@ -626,7 +626,7 @@ Jordi Mateo Fornés
 <span id="cb10-4"><a aria-label="4"></a>    write<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="st">"SIGINT rebut</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> <span class="dv">13</span><span class="op">);</span>  <span class="co">// write() és segura dins del handler</span></span>
 <span id="cb10-5"><a aria-label="5"></a>    free<span class="op">(</span>buf<span class="op">);</span></span>
 <span id="cb10-6"><a aria-label="6"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Una funció és <strong>async-signal-safe</strong> si no provoca comportament indefinit o corrupció de memòria.Només es poden cridar funcions que no depenguin de recursos globals compartits que puguin estar en un estat inconsistent. En aquest cas, <code>malloc()</code> i <code>free()</code> no són segures perquè poden modificar l’estat intern del gestor de memòria, acabant en corrupció de memòria <strong>heap</strong>.</p>
+<p>Una funció és <strong>async-signal-safe</strong> si no provoca comportament indefinit o corrupció de memòria. Només es poden cridar funcions que no depenguin de recursos globals compartits que puguin estar en un estat inconsistent. En aquest cas, <code>malloc()</code> i <code>free()</code> no són segures perquè poden modificar l’estat intern del gestor de memòria, acabant en corrupció de memòria <strong>heap</strong>.</p>
 </section>
 <section id="taula-resum-de-senyals" class="slide level2">
 <h2>Taula resum de senyals</h2>
@@ -654,8 +654,8 @@ Jordi Mateo Fornés
 </tr>
 <tr class="odd">
 <td>SIGCONT</td>
-<td>25</td>
-<td>Reprendre</td>
+<td>18</td>
+<td>Reprendre (x86/ARM)</td>
 <td>Continuar</td>
 </tr>
 <tr class="even">
@@ -678,7 +678,7 @@ Jordi Mateo Fornés
 </tr>
 <tr class="odd">
 <td>SIGUSR1</td>
-<td>16</td>
+<td>10</td>
 <td>Senyal definit per l’usuari</td>
 <td>Terminació</td>
 </tr>
@@ -687,7 +687,7 @@ Jordi Mateo Fornés
 </section>
 <section id="timers-al-nucli" class="slide level2">
 <h2>Timers al nucli</h2>
-<p>El nucli manté un repositor de timers (estructures internes, sovint per PCB o grup de processos) que compta el temps restant per a cada procés o alarm.</p>
+<p>El nucli manté un repositori de timers (estructures internes, sovint per PCB o grup de processos) que compta el temps restant per a cada procés o alarm.</p>
 <div class="center-container">
 <div class="cell" data-reveal="true" data-layout-align="default">
 <div class="cell-output-display">
@@ -724,7 +724,7 @@ Jordi Mateo Fornés
 <section id="alarm-a-userspace" class="slide level2">
 <h2><code>alarm()</code> a <em>userspace</em></h2>
 <p>El procés s’envia a si mateix després de <em>sec</em> segons un senyal <strong>SIGALRM</strong>. Retorna el nombre de segons pendents si hi havia una crida a <em>alarm</em> anterior, o zero en altre cas.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span><span class="pp"> C</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span></span>
 <span id="cb11-2"><a aria-label="2"></a><span class="dt">unsigned</span> <span class="dt">int</span> alarm<span class="op">(</span><span class="dt">unsigned</span> <span class="dt">int</span> sec<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">

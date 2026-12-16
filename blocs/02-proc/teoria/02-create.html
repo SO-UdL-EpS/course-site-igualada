@@ -220,8 +220,8 @@ Jordi Mateo Fornés
 <div class="columns">
 <div class="column" style="width:45%;">
 <p><code>fork()</code> crea una <strong>còpia exacta</strong> del procés actual (<em>el pare</em>). Aquesta còpia esdevé el procés <em>fill</em> i s’executa <strong>independentment</strong> i <strong>simultàniament</strong>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;sys/types.h&gt;</span><span class="pp"> # pid_t</span></span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span><span class="pp">    # fork()</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;sys/types.h&gt;</span><span class="pp"> </span><span class="co">// pid_t</span></span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span><span class="pp">    </span><span class="co">// fork()</span></span>
 <span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a>    pid_t pid <span class="op">=</span> fork<span class="op">();</span></span>
 <span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span>
@@ -388,7 +388,7 @@ Jordi Mateo Fornés
     activate K
    
     alt Error a `fork()`
-        P--xK: Retorna al pare:&lt;br&gt;RAX = -1
+        K--xP: Retorna al pare:&lt;br&gt;RAX = -1
         Note over P: `errno` s'estableix.
     end
 
@@ -465,11 +465,12 @@ Jordi Mateo Fornés
 <p><strong>Què és una Forkbomb?</strong></p>
 </div>
 <div class="callout-content">
-<p>A <strong>forkbomb</strong> és un atac de denegació de servei que crea ràpidament un nombre massiu de processos, sobrecarregant els recursos del sistema i fent-lo inoperable.</p>
+<p>Una <strong>forkbomb</strong> és un atac de denegació de servei que crea ràpidament un nombre massiu de processos, sobrecarregant els recursos del sistema i fent-lo inoperable.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>        fork<span class="op">();</span></span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -716,7 +717,7 @@ Jordi Mateo Fornés
 <span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">((</span>pid <span class="op">=</span> fork<span class="op">())</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb9-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>pid <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>  </span>
-<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"My name is Rhaenyra"</span><span class="op">)</span></span>
+<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"My name is Rhaenyra"</span><span class="op">);</span></span>
 <span id="cb9-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
 <span id="cb9-8"><a aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"My name is King Viserys"</span><span class="op">);</span></span>
 <span id="cb9-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
@@ -735,9 +736,9 @@ Jordi Mateo Fornés
 </div>
 <div class="callout-content">
 <ul>
-<li>La execució del programa és <strong>no determinista</strong>.</li>
+<li>L’execució del programa és <strong>no determinista</strong>.</li>
 <li>El procés <strong>pare</strong> i el <strong>fill</strong> poden executar-se en <strong>qualsevol ordre</strong>.</li>
-<li>L’<strong>planificador</strong> del sistema operatiu decideix quin procés s’executa en un moment donat.</li>
+<li>El <strong>planificador</strong> del sistema operatiu decideix quin procés s’executa en un moment donat.</li>
 </ul>
 </div>
 </div>
@@ -814,7 +815,7 @@ Jordi Mateo Fornés
     deactivate C
     K-&gt;&gt;K: PCB retingut 
     K--&gt;&gt;P: notificació SIGCHLD
-    P-&gt;&gt;K: Llegeix estat del Fill Reads
+    P-&gt;&gt;K: Llegeix estat del Fill
     K-&gt;&gt;K: Allibera PCB fill
     K--&gt;&gt;P: Retorna estat (42)
 </pre>
@@ -834,7 +835,7 @@ Jordi Mateo Fornés
 <span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">((</span>pid <span class="op">=</span> fork<span class="op">())</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb11-4"><a aria-hidden="true" tabindex="-1"></a>        exit<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb11-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>pid <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>  </span>
-<span id="cb11-6"><a aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">"My name is Rhaenyra"</span><span class="op">)</span></span>
+<span id="cb11-6"><a aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">"My name is Rhaenyra"</span><span class="op">);</span></span>
 <span id="cb11-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
 <span id="cb11-8"><a aria-hidden="true" tabindex="-1"></a>        wait<span class="op">(</span>NULL<span class="op">);</span></span>
 <span id="cb11-9"><a aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">"My name is King Viserys"</span><span class="op">);</span></span>
@@ -927,7 +928,7 @@ Jordi Mateo Fornés
 <ul>
 <li><code>WNOHANG</code>: No bloquejar si cap procés fill ha canviat d’estat. Això significa que la crida retorna immediatament.</li>
 <li><code>WUNTRACED</code>: També retorna per processos fills que han estat aturats (per exemple, per un senyal).</li>
-<li><code>WCONTINUED</code>: També retorna per processos fills que han estat reprès després d’haver estat aturat (<em>disponible des de Linux 2.6.10</em>).</li>
+<li><code>WCONTINUED</code>: També retorna per processos fills que han estat represos després d’haver estat aturats (<em>disponible des de Linux 2.6.10</em>).</li>
 </ul>
 </div>
 </div>
@@ -943,10 +944,10 @@ Jordi Mateo Fornés
 </div>
 <div class="callout-content">
 <ul>
-<li><span class="math inline">\(\lt -1\)</span>: Espera qualsevol procés fill el PID del qual sigui igual al valor absolut de pid.</li>
+<li><span class="math inline">\(\lt -1\)</span>: Espera qualsevol procés fill el <strong>PGID (grup de processos)</strong> del qual sigui igual al valor absolut de <code>pid</code>.</li>
 <li><span class="math inline">\(= -1\)</span>: Espera qualsevol procés fill.</li>
-<li><span class="math inline">\(= 0\)</span>: Espera qualsevol procés fill el PID del qual sigui igual al del procés que crida (el pare).</li>
-<li><span class="math inline">\(\gt 0\)</span>: Espera el procés fill específic identificat per aquest valor de pid.</li>
+<li><span class="math inline">\(= 0\)</span>: Espera qualsevol procés fill el <strong>PGID</strong> del qual sigui igual al del procés que crida (el pare).</li>
+<li><span class="math inline">\(\gt 0\)</span>: Espera el procés fill específic identificat per aquest valor de <code>pid</code>.</li>
 </ul>
 </div>
 </div>
@@ -1121,7 +1122,7 @@ Jordi Mateo Fornés
 <span id="cb15-10"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>w <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">"waitpid"</span><span class="op">);</span> exit<span class="op">(</span>EXIT_FAILURE<span class="op">);}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode c fragment code-with-copy"><code class="sourceCode c"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>WIFEXITED<span class="op">(</span>status<span class="op">))</span> <span class="op">{</span></span>
 <span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>      printf<span class="op">(</span><span class="st">"ex8: child </span><span class="sc">%d</span><span class="st"> exited, status=</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> </span>
-<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a>        w<span class="op">,</span> WEXITSTATUS<span class="op">(</span>status<span class="op">))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a>        w<span class="op">,</span> WEXITSTATUS<span class="op">(</span>status<span class="op">));</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode c fragment code-with-copy"><code class="sourceCode c"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>WIFSIGNALED<span class="op">(</span>status<span class="op">))</span> <span class="op">{</span></span>
 <span id="cb17-2"><a aria-hidden="true" tabindex="-1"></a>      printf<span class="op">(</span><span class="st">"ex8: child </span><span class="sc">%d</span><span class="st"> killed by signal </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> </span>
 <span id="cb17-3"><a aria-hidden="true" tabindex="-1"></a>        w<span class="op">,</span> WTERMSIG<span class="op">(</span>status<span class="op">));</span>    </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1130,8 +1131,10 @@ Jordi Mateo Fornés
 <span id="cb18-3"><a aria-hidden="true" tabindex="-1"></a>        w<span class="op">,</span> WSTOPSIG<span class="op">(</span>status<span class="op">));</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode c fragment code-with-copy"><code class="sourceCode c"><span id="cb19-1"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>WIFCONTINUED<span class="op">(</span>status<span class="op">))</span> <span class="op">{</span></span>
 <span id="cb19-2"><a aria-hidden="true" tabindex="-1"></a>      printf<span class="op">(</span><span class="st">"ex8: child </span><span class="sc">%d</span><span class="st"> continued</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> w<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">while</span> <span class="op">(!</span>WIFEXITED<span class="op">(</span>status<span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>WIFSIGNALED<span class="op">(</span>status<span class="op">));</span></span>
-<span id="cb20-2"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">while</span> <span class="op">(!</span>WIFEXITED<span class="op">(</span>status<span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>WIFSIGNALED<span class="op">(</span>status<span class="op">));</span></span>
+<span id="cb20-3"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-4"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
 <p><img data-src="figures/02/waitpid-signals.png"></p>
 <div class="fragment">
@@ -1183,7 +1186,7 @@ Jordi Mateo Fornés
 <span id="cb22-4"><a aria-hidden="true" tabindex="-1"></a>    tsk<span class="op">-&gt;</span>exit_state <span class="op">=</span> EXIT_ZOMBIE<span class="op">;</span>  </span>
 <span id="cb22-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>group_dead<span class="op">)</span></span>
 <span id="cb22-6"><a aria-hidden="true" tabindex="-1"></a>        tsk<span class="op">-&gt;</span>exit_state <span class="op">|=</span> EXIT_DEAD<span class="op">;</span></span>
-<span id="cb22-7"><a aria-hidden="true" tabindex="-1"></a>    tsk<span class="op">-&gt;</span>exit_signal <span class="op">:</span> SIGCHLD<span class="op">;</span></span>
+<span id="cb22-7"><a aria-hidden="true" tabindex="-1"></a>    tsk<span class="op">-&gt;</span>exit_signal <span class="op">=</span> SIGCHLD<span class="op">;</span></span>
 <span id="cb22-8"><a aria-hidden="true" tabindex="-1"></a>    do_notify_parent<span class="op">(</span>tsk<span class="op">,</span> sig<span class="op">);</span></span>
 <span id="cb22-9"><a aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
@@ -1203,14 +1206,14 @@ Jordi Mateo Fornés
     participant Fill
     participant Init
     
-    Parent-&gt;&gt;Kernel: exit() // Mor el pare
+    Pare-&gt;&gt;Kernel: exit() // Mor el pare
     Kernel-&gt;&gt;Kernel: find_zombie_children()
-    Note right of Child: Orfe, fill sense pare
-    Kernel-&gt;&gt;Child: reparent_to_init()
+    Note right of Fill: Orfe, fill sense pare
+    Kernel-&gt;&gt;Fill: reparent_to_init()
     loop Cada 0.5s
         Init-&gt;&gt;Kernel: wait()
         Kernel-&gt;&gt;Init: Retorna estat
-        Kernel-&gt;&gt;Child: release_task()
+        Kernel-&gt;&gt;Fill: release_task()
     end
 </pre>
 </div>
@@ -1233,7 +1236,7 @@ Jordi Mateo Fornés
 <th>Escenari</th>
 <th>Mecanisme del Nucli</th>
 <th>Temps</th>
-<th>Consequències</th>
+<th>Conseqüències</th>
 </tr>
 </thead>
 <tbody>
@@ -1247,7 +1250,7 @@ Jordi Mateo Fornés
 <td><strong>Pare Mort</strong></td>
 <td><code>reparent_to_init()</code> (PPID←1)</td>
 <td><span class="math inline">\(\le 1\)</span> ms</td>
-<td>- Init neteja en segon pla (<code>init</code> periodicament crida <code>wait()</code>) <br>- Alliberació asíncrona</td>
+<td>- Init neteja en segon pla (<code>init</code> periòdicament crida <code>wait()</code>) <br>- Alliberació asíncrona</td>
 </tr>
 <tr class="odd">
 <td><strong>Reinici del Sistema</strong></td>
@@ -1403,9 +1406,9 @@ Jordi Mateo Fornés
 
     Note over N: Nova execució de codi
     N--&gt;&gt;K: Syscalls Futures
-    K--&gt;&gt;N: Returna
+    K--&gt;&gt;N: Retorna
 
-    Note right of P: Els espai d'adreces original &lt;br&gt; s'ha destruït &lt;br&gt; `task_struct` és el mateix &lt;br&gt; però amb el nou codi carregat
+    Note right of P: L'espai d'adreces original &lt;br&gt; s'ha destruït &lt;br&gt; `task_struct` és el mateix &lt;br&gt; però amb el nou codi carregat
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -1414,8 +1417,8 @@ Jordi Mateo Fornés
 </div>
 </div></div>
 </section>
-<section id="familia-exec" class="slide level2">
-<h2>Familia <code>exec()</code></h2>
+<section id="família-exec" class="slide level2">
+<h2>Família <code>exec()</code></h2>
 <div class="columns">
 <div class="column" style="width:40%;">
 <p><img data-src="figures/02/env.png"></p>
@@ -1516,12 +1519,12 @@ Jordi Mateo Fornés
     deactivate K
     
     par Execució Concurrent
-        F-&gt;&gt;K: Crida `execv("/bin/ls", ["ls","-la"], NULL)`
+        F-&gt;&gt;K: Crida `execv("/bin/ls", ["ls", "-la", NULL])`
         
         activate K
-        K-&gt;&gt;K: Valida `/bin/ls` (permissos, format)
-        K-&gt;&gt;K: Esborra tota la memòria del Fill (F)**
-        K-&gt;&gt;K: Carrega `ls` a la memòria del Fill**&lt;br&gt;  (codi, dades, nova pila)
+        K-&gt;&gt;K: Valida `/bin/ls` (permisos, format)
+        K-&gt;&gt;K: Esborra tota la memòria del Fill (F)
+        K-&gt;&gt;K: Carrega `ls` a la memòria del Fill&lt;br&gt;  (codi, dades, nova pila)
         K-&gt;&gt;K: Reconfigura els registres de la CPU i el PC/IP&lt;br&gt;  al punt d'entrada de `ls`
         deactivate K
 
